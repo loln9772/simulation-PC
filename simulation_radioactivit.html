@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratoire de Radioactivité</title>
+    
+    <!-- Tailwind CSS pour le style -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- PropTypes (requis pour Recharts) -->
+    <script crossorigin src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js"></script>
+    
+    <!-- Recharts (pour les graphiques) -->
+    <script crossorigin src="https://unpkg.com/recharts@2.1.9/umd/Recharts.js"></script>
+    
+    <!-- Babel pour compiler le code React directement dans le navigateur -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-slate-100">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Importation depuis les objets globaux fournis par les liens CDN
+        const { useState, useEffect, useCallback, useMemo } = React;
+        const { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, ReferenceDot } = window.Recharts;
+
+        // =========================================
+        // CONSTANTES ET CONFIGURATIONS
+        // =========================================
+        const MODES = {
+          des: {
+            id: 'des',
+            name: 'Lancers de dés (1/6)',
+            lambda: -Math.log(5/6),
+            timeStep: 1,
+            unit: 'lancers',
+            maxTime: 30,
+            color: '#3b82f6',
+            getProb: function() { return 1/6; }
+          },
+          c14: {
+            id: 'c14',
+            name: 'Carbone-14',
+            lambda: Math.LN2 / 5700,
+            timeStep: 100,
+            unit: 'ans',
+            maxTime: 40000,
+            color: '#10b981',
+            getProb: function() {
+              return 1 - Math.exp(-this.lambda * this.timeStep);
+            }
+          }
+        };
+
+        const FOSSILS = [
+          { id: 1, name: "Carnet de l'élève", percentage: 70.7, trueAge: 2850, layer: 0, depth: "-2 m", color: '#D2B48C', icon: '📖', fact: "Le papier est fait de matière organique (bois). Si l'arbre a été abattu récemment, la datation au C14 est possible !" },
+          { id: 2, name: "Sandwich cantine", percentage: 70.7, trueAge: 2850, layer: 0, depth: "-2 m", color: '#D2B48C', icon: '🥪', fact: "La datation C14 ne fonctionne que sur ce qui a été vivant (ici, le blé du pain et la garniture)." },
+          { id: 3, name: "Stylo en bois", percentage: 50.0, trueAge: 5700, layer: 1, depth: "-5 m", color: '#CD853F', icon: '🖊️', fact: "Un stylo 100% plastique (issu du pétrole ultra-ancien) n'aurait plus de C14 mesurable !" },
+          { id: 4, name: "Squelette d'élève", percentage: 50.0, trueAge: 5700, layer: 1, depth: "-5 m", color: '#CD853F', icon: '💀', fact: "Les os contiennent du collagène, une protéine riche en carbone très utilisée par les archéologues." },
+          { id: 5, name: "Charbon (Lascaux)", percentage: 12.5, trueAge: 17100, layer: 2, depth: "-15 m", color: '#A0522D', icon: '🔥', fact: "C'est grâce au charbon de bois des torches qu'on a pu dater avec précision les peintures de la grotte de Lascaux !" },
+          { id: 6, name: "Flèche en os", percentage: 12.5, trueAge: 17100, layer: 2, depth: "-15 m", color: '#A0522D', icon: '🦴', fact: "Aux temps préhistoriques, les armes étaient souvent fabriquées à partir de bois de renne ou d'os." },
+          { id: 7, name: "Défense Mammouth", percentage: 3.1, trueAge: 28500, layer: 3, depth: "-30 m", color: '#8B4513', icon: '🦣', fact: "La limite de datation du C14 est d'environ 50 000 ans. Au-delà, il reste trop peu de noyaux radioactifs." },
+          { id: 8, name: "Crâne Néandertal", percentage: 3.1, trueAge: 28500, layer: 3, depth: "-30 m", color: '#8B4513', icon: '🗿', fact: "L'Homme de Néandertal a disparu il y a environ 30 000 ans, une période explorée avec le Carbone 14." }
+        ];
+
+        const C14_CURVE_DATA = Array.from({ length: 31 }).map((_, i) => ({
+          time: i * 2000,
+          percentage: Number((100 * Math.pow(0.5, (i * 2000) / 5700)).toFixed(1))
+        }));
+
+        // =========================================
+        // COMPOSANT PRINCIPAL
+        // =========================================
+        function RadioactivityApp() {
+          const [activeTab, setActiveTab] = useState('sim');
+
+          // État Onglet 1: Simulation
+          const [mode, setMode] = useState(MODES.des);
+          const [atoms, setAtoms] = useState([]);
+          const [history, setHistory] = useState([]);
+          const [isPlaying, setIsPlaying] = useState(false);
+          const [time, setTime] = useState(0);
+          const [initialCount, setInitialCount] = useState(100);
+
+          // État Onglet 2: Datation
+          const [selectedFossil, setSelectedFossil] = useState(null);
+          const [guess, setGuess] = useState('');
+          const [datationFeedback, setDatationFeedback] = useState(null);
+
+          // État Onglet 3: Défi
+          const [question, setQuestion] = useState(null);
+          const [score, setScore] = useState(0);
+          const [questionCount, setQuestionCount] = useState(0);
+          const [selectedOption, setSelectedOption] = useState(null);
+          const [defiFeedback, setDefiFeedback] = useState(null);
+
+          // =========================================
+          // LOGIQUE ONGLET 1: SIMULATION
+          // =========================================
+          const initSimulation = useCallback(() => {
+            const newAtoms = Array.from({ length: initialCount }).map((_, i) => ({
+              id: i,
+              active: true,
+              x: Math.random() * 90 + 5,
+              y: Math.random() * 90 + 5
+            }));
+            setAtoms(newAtoms);
+            setHistory([{ time: 0, count: initialCount }]);
+            setTime(0);
+            setIsPlaying(false);
+          }, [initialCount]);
+
+          useEffect(() => {
+            initSimulation();
+          }, [mode, initSimulation]);
+
+          const step = useCallback(() => {
+            setTime(t => {
+              const newTime = t + mode.timeStep;
+              if (newTime >= mode.maxTime) setIsPlaying(false);
+              return newTime;
+            });
+            
+            setAtoms(currentAtoms => {
+              const nextAtoms = currentAtoms.map(atom => {
+                if (!atom.active) return atom;
+                return { ...atom, active: Math.random() > mode.getProb() };
+              });
+              
+              const activeCount = nextAtoms.filter(a => a.active).length;
+              setHistory(h => [...h, { time: time + mode.timeStep, count: activeCount }]);
+              return nextAtoms;
+            });
+          }, [mode, time]);
+
+          useEffect(() => {
+            let interval;
+            if (isPlaying && time < mode.maxTime) {
+              interval = setInterval(step, mode.id === 'des' ? 500 : 100);
+            }
+            return () => clearInterval(interval);
+          }, [isPlaying, step, mode, time]);
+
+          // =========================================
+          // LOGIQUE ONGLET 2: DATATION
+          // =========================================
+          const groupedFossils = useMemo(() => {
+            return FOSSILS.reduce((acc, f) => {
+              if (!acc[f.layer]) acc[f.layer] = [];
+              acc[f.layer].push(f);
+              return acc;
+            }, {});
+          }, []);
+
+          const handleDatationSubmit = (e) => {
+            e.preventDefault();
+            const guessNum = Number(guess);
+            if (isNaN(guessNum)) return;
+            
+            const diff = guessNum - selectedFossil.trueAge;
+            const tolerance = selectedFossil.trueAge * 0.15;
+            
+            if (Math.abs(diff) <= tolerance) {
+              setDatationFeedback('correct');
+            } else if (diff > 0) {
+              setDatationFeedback('too_old');
+            } else {
+              setDatationFeedback('too_young');
+            }
+          };
+
+          // =========================================
+          // LOGIQUE ONGLET 3: DÉFI
+          // =========================================
+          const generateDefiQuestion = useCallback(() => {
+            setDefiFeedback(null);
+            setSelectedOption(null);
+            const rand = Math.random();
+            
+            if (rand < 0.5) {
+              const halfLives = [8, 14, 30, 50, 120];
+              const hl = halfLives[Math.floor(Math.random() * halfLives.length)];
+              
+              const graphData = Array.from({ length: 11 }).map((_, i) => ({
+                time: i * Math.floor(hl * 0.8),
+                percentage: Number((100 * Math.pow(0.5, (i * Math.floor(hl * 0.8)) / hl)).toFixed(1))
+              }));
+
+              setQuestion({
+                type: 'graph_interactive',
+                text: "Cliquez DIRECTEMENT SUR LE GRAPHIQUE (sur le bon repère de l'axe) pour indiquer le temps de demi-vie (t½) de cet échantillon.",
+                data: graphData,
+                answer: String(hl),
+                unit: 'jours'
+              });
+            } else if (rand < 0.8) {
+              const reactions = [
+                { eq: "²³⁵U + ¹n ➔ ¹⁴¹Ba + ⁹²Kr + 3 ¹n", type: "Fission", opts: ["Fission", "Fusion", "Chimique"] },
+                { eq: "²H + ³H ➔ ⁴He + ¹n", type: "Fusion", opts: ["Fission", "Fusion", "Chimique"] },
+                { eq: "C + O₂ ➔ CO₂", type: "Chimique", opts: ["Fission", "Fusion", "Chimique"] },
+                { eq: "⁴He + ⁴He + ⁴He ➔ ¹²C", type: "Fusion", opts: ["Fission", "Fusion", "Chimique"] },
+                { eq: "²³⁹Pu + ¹n ➔ ¹³⁵I + ⁹⁷Y + 3 ¹n", type: "Fission", opts: ["Fission", "Fusion", "Chimique"] },
+                { eq: "Cu²⁺ + 2e⁻ ➔ Cu", type: "Chimique", opts: ["Fission", "Fusion", "Chimique"] }
+              ];
+              const r = reactions[Math.floor(Math.random() * reactions.length)];
+              setQuestion({
+                type: 'reaction',
+                text: "Observez cette équation. S'agit-il d'une réaction chimique, de fusion nucléaire ou de fission nucléaire ?",
+                equation: r.eq,
+                options: r.opts,
+                answer: r.type
+              });
+            } else {
+              const initialAtoms = 1000;
+              const nHalfLives = Math.floor(Math.random() * 3) + 1;
+              const remaining = initialAtoms / Math.pow(2, nHalfLives);
+              const isPercent = Math.random() > 0.5;
+              
+              const qText = isPercent
+                ? `Si on attend ${nHalfLives} demi-vie(s), quel pourcentage de l'échantillon initial restera-t-il ?`
+                : `Un échantillon contient ${initialAtoms} noyaux radioactifs. Combien en restera-t-il après ${nHalfLives} demi-vie(s) ?`;
+                
+              const ans = isPercent ? String(100 / Math.pow(2, nHalfLives)) + "%" : String(remaining);
+              
+              let opts = new Set([ans]);
+              while(opts.size < 3) {
+                let wrongHL = Math.floor(Math.random() * 5) + 1;
+                if (wrongHL === nHalfLives) continue;
+                let wrongAns = isPercent ? String(100 / Math.pow(2, wrongHL)) + "%" : String(initialAtoms / Math.pow(2, wrongHL));
+                opts.add(wrongAns);
+              }
+              
+              setQuestion({
+                type: 'calc',
+                text: qText,
+                options: Array.from(opts).sort(() => Math.random() - 0.5),
+                answer: ans
+              });
+            }
+          }, []);
+
+          const handleDefiAnswer = (opt) => {
+            if (defiFeedback) return;
+            setSelectedOption(String(opt));
+            const isCorrect = String(opt) === question.answer;
+            setDefiFeedback(isCorrect ? 'correct' : 'incorrect');
+            if (isCorrect) setScore(s => s + 1);
+            setQuestionCount(c => c + 1);
+          };
+
+          useEffect(() => {
+            if (!question) generateDefiQuestion();
+          }, [question, generateDefiQuestion]);
+
+          return (
+            <div className="min-h-screen bg-slate-100 p-4 md:p-8 text-slate-800 font-sans">
+              <div className="max-w-6xl mx-auto">
+                
+                {/* EN-TÊTE */}
+                <header className="mb-8 text-center space-y-4">
+                  <div className="inline-flex items-center justify-center p-3 bg-white rounded-full shadow-md mb-2">
+                    <i className="fa-solid fa-chart-line text-2xl text-blue-500"></i>
+                  </div>
+                  <h1 className="text-3xl md:text-4xl font-black tracking-tight text-slate-900">
+                    Laboratoire de Radioactivité
+                  </h1>
+                  <p className="text-slate-500 font-medium">1ère Enseignement Scientifique - Simulation Interactive</p>
+                </header>
+
+                {/* NAVIGATION DES ONGLETS */}
+                <div className="flex flex-wrap justify-center gap-2 mb-8">
+                  <button 
+                    onClick={() => setActiveTab('sim')}
+                    className={`flex items-center gap-2 px-6 py-3 rounded-full font-bold transition-all ${activeTab === 'sim' ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 scale-105' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
+                  >
+                    <i className="fa-solid fa-flask"></i> Simulation
+                  </button>
+                  <button 
+                    onClick={() => setActiveTab('datation')}
+                    className={`flex items-center gap-2 px-6 py-3 rounded-full font-bold transition-all ${activeTab === 'datation' ? 'bg-amber-500 text-white shadow-lg shadow-amber-200 scale-105' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
+                  >
+                    <i className="fa-solid fa-hammer"></i> Jeu de Datation
+                  </button>
+                  <button 
+                    onClick={() => setActiveTab('defi')}
+                    className={`flex items-center gap-2 px-6 py-3 rounded-full font-bold transition-all ${activeTab === 'defi' ? 'bg-purple-600 text-white shadow-lg shadow-purple-200 scale-105' : 'bg-white text-slate-600 hover:bg-slate-50'}`}
+                  >
+                    <i className="fa-solid fa-trophy"></i> Mode Défi
+                  </button>
+                </div>
+
+                {/* ONGLET 1 : SIMULATION */}
+                {activeTab === 'sim' && (
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-in fade-in duration-500">
+                    <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col gap-6">
+                      <h2 className="text-xl font-bold flex items-center gap-2 border-b pb-4">
+                        <i className="fa-solid fa-sliders text-slate-500"></i> Paramètres
+                      </h2>
+
+                      <div className="space-y-3">
+                        <label className="text-sm font-bold text-slate-500 uppercase tracking-wider">Modèle de désintégration</label>
+                        <div className="grid grid-cols-2 gap-2">
+                          {Object.values(MODES).map(m => (
+                            <button
+                              key={m.id}
+                              onClick={() => setMode(m)}
+                              className={`p-3 rounded-xl text-sm font-bold transition-all border-2 ${mode.id === m.id ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-slate-100 hover:border-slate-300'}`}
+                            >
+                              {m.name}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        <label className="text-sm font-bold text-slate-500 uppercase tracking-wider">Quantité Initiale (N₀)</label>
+                        <input 
+                          type="range" 
+                          min="10" max="500" step="10"
+                          value={initialCount}
+                          onChange={(e) => setInitialCount(Number(e.target.value))}
+                          disabled={time > 0}
+                          className="w-full accent-blue-600"
+                        />
+                        <div className="text-right font-bold text-blue-600">{initialCount} noyaux</div>
+                      </div>
+
+                      <div className="mt-auto space-y-4 pt-6 border-t">
+                        <div className="flex justify-center gap-4">
+                          <button 
+                            onClick={() => setIsPlaying(!isPlaying)}
+                            disabled={time >= mode.maxTime}
+                            className="flex-1 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-bold py-3 px-4 rounded-xl transition-colors"
+                          >
+                            <i className={`fa-solid ${isPlaying ? 'fa-pause' : 'fa-play'}`}></i>
+                            {isPlaying ? 'Pause' : 'Lecture'}
+                          </button>
+                          <button 
+                            onClick={step}
+                            disabled={isPlaying || time >= mode.maxTime}
+                            className="flex items-center justify-center bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-slate-700 font-bold p-3 rounded-xl transition-colors"
+                            title="Avancer d'un pas"
+                          >
+                            <i className="fa-solid fa-step-forward"></i>
+                          </button>
+                          <button 
+                            onClick={initSimulation}
+                            className="flex items-center justify-center bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-700 font-bold p-3 rounded-xl transition-colors"
+                            title="Réinitialiser"
+                          >
+                            <i className="fa-solid fa-rotate-left"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-2 flex flex-col gap-6">
+                      <div className="bg-slate-900 rounded-2xl p-4 aspect-video relative overflow-hidden shadow-inner border-4 border-slate-800">
+                        <div className="absolute top-4 left-4 right-4 flex justify-between z-10">
+                          <div className="bg-black/50 backdrop-blur text-white px-4 py-2 rounded-lg font-mono text-sm border border-slate-700">
+                            Temps: {time} {mode.unit}
+                          </div>
+                          <div className="bg-black/50 backdrop-blur text-blue-400 px-4 py-2 rounded-lg font-mono text-sm border border-slate-700">
+                            Restants: {atoms.filter(a => a.active).length} / {initialCount}
+                          </div>
+                        </div>
+
+                        {atoms.map(atom => (
+                          <div
+                            key={atom.id}
+                            className={`absolute w-3 h-3 rounded-full shadow-lg transition-colors duration-300 ${atom.active ? 'bg-blue-500 shadow-blue-500/50' : 'bg-red-500/40 shadow-none'}`}
+                            style={{
+                              left: `${atom.x}%`,
+                              top: `${atom.y}%`,
+                              transform: 'translate(-50%, -50%)',
+                              opacity: atom.active ? 1 : 0.3
+                            }}
+                          />
+                        ))}
+                      </div>
+
+                      <div className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 h-64 shrink-0">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <LineChart data={history}>
+                            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                            <XAxis dataKey="time" type="number" domain={[0, mode.maxTime]} label={{ value: `Temps (${mode.unit})`, position: 'insideBottomRight', offset: -10 }} />
+                            <YAxis domain={[0, initialCount]} />
+                            <Tooltip 
+                              labelFormatter={(value) => `${value} ${mode.unit}`}
+                              contentStyle={{ borderRadius: '0.5rem', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                            />
+                            <Line type="stepAfter" dataKey="count" stroke={mode.color} strokeWidth={3} dot={false} isAnimationActive={false} />
+                          </LineChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* ONGLET 2 : JEU DE DATATION */}
+                {activeTab === 'datation' && (
+                  <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-8 bg-slate-50 animate-in fade-in duration-500">
+                    <div className="relative rounded-2xl overflow-hidden h-[700px] border-4 border-slate-700 flex flex-col shadow-2xl">
+                      <div className="bg-sky-200 h-24 shrink-0 flex items-end justify-center pb-3 relative">
+                        <span className="text-sky-900 font-black text-xl flex items-center gap-2">Surface 🌳</span>
+                      </div>
+                      
+                      {Object.keys(groupedFossils).map((layerIndex) => (
+                        <div key={layerIndex} className="relative flex-1 group border-b-2 border-black/30 flex items-center justify-center gap-8" style={{ backgroundColor: groupedFossils[layerIndex][0].color }}>
+                           
+                           <div className="absolute left-2 top-2 text-white/70 font-bold text-sm bg-black/20 px-2 py-1 rounded">
+                             Profondeur: {groupedFossils[layerIndex][0].depth}
+                           </div>
+                           
+                           {groupedFossils[layerIndex].map(fossil => (
+                             <button
+                               key={fossil.id}
+                               onClick={() => { setSelectedFossil(fossil); setDatationFeedback(null); setGuess(''); }}
+                               className="text-5xl hover:scale-125 transition-transform drop-shadow-2xl z-10 p-4 animate-bounce hover:animate-none"
+                               title={fossil.name}
+                             >
+                               {fossil.icon}
+                             </button>
+                           ))}
+                           
+                           <div className="absolute right-4 bottom-2 text-white/40 text-xs font-black uppercase tracking-widest">
+                             Couche {parseInt(layerIndex) + 1}
+                           </div>
+                        </div>
+                      ))}
+                    </div>
+                    
+                    <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xl flex flex-col h-[700px] overflow-y-auto">
+                      <h2 className="text-2xl font-black mb-6 flex items-center gap-3 border-b pb-4 text-slate-800">
+                        <i className="fa-solid fa-magnifying-glass text-amber-500"></i>
+                        Analyse Carbone-14
+                      </h2>
+                      
+                      {selectedFossil ? (
+                        <div className="flex-1 flex flex-col gap-6 animate-in zoom-in-95 duration-300">
+                          <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                            <h3 className="font-bold text-xl flex items-center gap-3 text-slate-800">
+                              <span className="text-4xl drop-shadow-sm">{selectedFossil.icon}</span> {selectedFossil.name}
+                            </h3>
+                            <div className="mt-4 bg-amber-100 p-4 rounded-xl text-center border-2 border-amber-200 border-dashed">
+                              <p className="text-slate-700 font-bold uppercase tracking-wide text-xs">Pourcentage de ¹⁴C restant</p>
+                              <p className="font-black text-amber-600 text-3xl mt-1">{selectedFossil.percentage}%</p>
+                            </div>
+                          </div>
+
+                          <div className="bg-sky-50 p-4 rounded-xl border border-sky-200 flex gap-3 items-start shadow-sm">
+                            <i className="fa-solid fa-circle-info text-sky-600 text-xl mt-1"></i>
+                            <div>
+                              <h4 className="font-bold text-sky-800 text-sm uppercase tracking-wider mb-1">Le saviez-vous ?</h4>
+                              <p className="text-sm text-sky-900 leading-snug">{selectedFossil.fact}</p>
+                            </div>
+                          </div>
+                          
+                          <div className="bg-white p-3 rounded-2xl border border-slate-200 h-64 shrink-0 shadow-inner">
+                            <ResponsiveContainer width="100%" height="100%">
+                              <LineChart data={C14_CURVE_DATA} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis dataKey="time" tick={{fontSize: 10}} />
+                                <YAxis tick={{fontSize: 10}} />
+                                <Tooltip />
+                                <Line type="monotone" dataKey="percentage" stroke="#10b981" strokeWidth={3} dot={false} />
+                                <ReferenceLine x={5700} stroke="red" strokeDasharray="3 3" label={{ value: "t½ (5700 ans)", position: 'top', fill: 'red', fontSize: 10 }} />
+                                <ReferenceLine y={50} stroke="red" strokeDasharray="3 3" />
+                              </LineChart>
+                            </ResponsiveContainer>
+                            <p className="text-center text-xs text-slate-400 mt-2">Aide: Utilisez la courbe pour estimer l'âge</p>
+                          </div>
+
+                          <form onSubmit={handleDatationSubmit} className="mt-auto">
+                            <label className="block text-sm font-bold text-slate-700 mb-2">Votre estimation de l'âge :</label>
+                            <div className="flex gap-2">
+                              <input
+                                type="number"
+                                value={guess}
+                                onChange={(e) => setGuess(e.target.value)}
+                                placeholder="Ex: 5700"
+                                className="flex-1 p-3 rounded-xl border-2 border-slate-200 focus:border-amber-500 outline-none text-lg font-bold"
+                              />
+                              <button type="submit" className="bg-amber-500 hover:bg-amber-600 text-white px-6 font-bold rounded-xl transition-colors">
+                                Vérifier
+                              </button>
+                            </div>
+                          </form>
+
+                          {datationFeedback && (
+                            <div className={`p-4 rounded-xl flex items-center gap-3 font-bold animate-in slide-in-from-bottom-2 ${
+                              datationFeedback === 'correct' ? 'bg-green-100 text-green-700 border border-green-300' :
+                              'bg-orange-100 text-orange-700 border border-orange-300'
+                            }`}>
+                              <i className={`fa-solid text-2xl ${datationFeedback === 'correct' ? 'fa-circle-check' : 'fa-circle-xmark'}`}></i>
+                              {datationFeedback === 'correct' ? "Excellent ! L'âge est correct (à la marge d'erreur près)." :
+                               datationFeedback === 'too_old' ? "Trop vieux ! Le pourcentage restant indique un âge plus récent." :
+                               "Trop récent ! L'objet est plus vieux que ça."}
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="flex-1 flex flex-col items-center justify-center text-slate-400 border-2 border-dashed border-slate-200 rounded-xl">
+                          <i className="fa-solid fa-hammer text-6xl mb-4 opacity-50"></i>
+                          <p className="font-medium text-center px-4">Cliquez sur un artéfact enfoui pour le dater.</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* ONGLET 3 : MODE DÉFI */}
+                {activeTab === 'defi' && question && (
+                  <div className="max-w-3xl mx-auto animate-in zoom-in-95 duration-500">
+                    <div className="bg-white rounded-3xl p-8 shadow-xl border border-slate-200">
+                      
+                      <div className="flex justify-between items-center mb-8 border-b pb-4">
+                        <div className="flex items-center gap-3">
+                          <div className="bg-purple-100 p-3 rounded-lg text-purple-600 flex items-center justify-center">
+                            <i className="fa-solid fa-brain text-xl"></i>
+                          </div>
+                          <h2 className="text-2xl font-black text-slate-800">Question {questionCount + 1}</h2>
+                        </div>
+                        <div className="bg-slate-100 px-4 py-2 rounded-full font-bold text-slate-600 flex items-center gap-2">
+                          <i className="fa-solid fa-trophy text-amber-500"></i>
+                          Score : {score} / {questionCount}
+                        </div>
+                      </div>
+
+                      <h3 className="text-xl text-slate-700 font-medium mb-8 leading-relaxed">
+                        {question.text}
+                      </h3>
+
+                      <div className="mb-10 flex-1 flex flex-col justify-center items-center">
+                        
+                        {question.type === 'graph_interactive' && (
+                          <div className={`w-full h-72 md:h-96 bg-slate-50 rounded-2xl p-4 border shadow-inner transition-colors ${defiFeedback ? (defiFeedback === 'correct' ? 'border-green-400 bg-green-50' : 'border-red-400 bg-red-50') : 'border-slate-200 hover:border-blue-400 cursor-crosshair'}`}>
+                            <ResponsiveContainer width="100%" height="100%">
+                              <LineChart 
+                                data={question.data} 
+                                margin={{ top: 20, right: 30, left: 0, bottom: 20 }}
+                                onClick={(e) => {
+                                  if (!e || defiFeedback || e.activeLabel === undefined) return;
+                                  handleDefiAnswer(e.activeLabel);
+                                }}
+                              >
+                                <CartesianGrid strokeDasharray="3 3" stroke="#cbd5e1" />
+                                <XAxis dataKey="time" type="number" domain={[0, 'dataMax']} tick={{fontSize: 12}} label={{ value: `Temps (${question.unit})`, position: 'bottom', offset: 0, fontWeight: 'bold' }} />
+                                <YAxis tick={{fontSize: 12}} domain={[0, 100]} label={{ value: '% Restant', angle: -90, position: 'insideLeft', fontWeight: 'bold' }} />
+                                <Tooltip contentStyle={{borderRadius: '8px'}} labelFormatter={(l) => `${l} ${question.unit}`} />
+                                <Line type="monotone" dataKey="percentage" stroke="#10b981" strokeWidth={4} dot={{r: 6, fill: '#10b981', strokeWidth: 2, stroke: '#fff', cursor: 'pointer'}} activeDot={{r: 8, fill: '#f59e0b'}} isAnimationActive={false} />
+                                
+                                {defiFeedback && (
+                                  <React.Fragment>
+                                    <ReferenceLine x={Number(question.answer)} stroke="#3b82f6" strokeDasharray="4 4" strokeWidth={3} />
+                                    <ReferenceDot x={Number(question.answer)} y={50} r={8} fill="#3b82f6" stroke="white" strokeWidth={3} />
+                                  </React.Fragment>
+                                )}
+                                {defiFeedback && selectedOption !== question.answer && (
+                                  <ReferenceDot x={Number(selectedOption)} y={question.data.find(d => d.time === Number(selectedOption))?.percentage || 0} r={8} fill="#ef4444" stroke="white" strokeWidth={3} />
+                                )}
+                              </LineChart>
+                            </ResponsiveContainer>
+                            {!defiFeedback && <p className="text-center text-sm font-bold text-slate-400 mt-2">Cliquez sur un point de la ligne verte pour valider.</p>}
+                          </div>
+                        )}
+
+                        {question.type === 'reaction' && (
+                          <div className="bg-slate-800 text-white font-mono text-2xl md:text-3xl p-8 rounded-2xl shadow-inner w-full text-center tracking-wider my-4">
+                            {question.equation}
+                          </div>
+                        )}
+                      </div>
+
+                      {question.type !== 'graph_interactive' && (
+                        <div className={`grid gap-4 ${question.type === 'calc' ? 'grid-cols-2' : 'grid-cols-1 md:grid-cols-3'}`}>
+                          {question.options.map((opt, i) => (
+                            <button
+                              key={i}
+                              disabled={defiFeedback !== null}
+                              onClick={() => handleDefiAnswer(opt)}
+                              className={`p-4 rounded-xl text-lg font-bold transition-all border-2
+                                ${!defiFeedback ? 'bg-white border-slate-200 hover:border-purple-500 hover:bg-purple-50 hover:scale-105 hover:shadow-md text-slate-700' : ''}
+                                ${defiFeedback && opt === question.answer ? 'bg-green-500 border-green-600 text-white shadow-lg shadow-green-200 scale-105' : ''}
+                                ${defiFeedback && opt === selectedOption && opt !== question.answer ? 'bg-red-500 border-red-600 text-white' : ''}
+                                ${defiFeedback && opt !== selectedOption && opt !== question.answer ? 'bg-slate-100 border-slate-200 text-slate-400 opacity-50' : ''}
+                              `}
+                            >
+                              {opt}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
+                      {defiFeedback && (
+                        <div className="mt-8 text-center animate-in slide-in-from-bottom-4 flex flex-col items-center gap-4">
+                          {question.type === 'graph_interactive' && (
+                            <div className={`text-lg font-bold px-6 py-3 rounded-xl ${defiFeedback === 'correct' ? 'text-green-700 bg-green-100 border border-green-300' : 'text-red-700 bg-red-100 border border-red-300'}`}>
+                              {defiFeedback === 'correct' 
+                                ? `Bien joué ! t½ = ${question.answer} ${question.unit}.` 
+                                : `Oups, vous avez cliqué sur ${selectedOption} ${question.unit}. La bonne réponse était t½ = ${question.answer} ${question.unit}.`}
+                            </div>
+                          )}
+                          
+                          <button
+                            onClick={generateDefiQuestion}
+                            className="flex items-center gap-2 bg-slate-800 hover:bg-black text-white px-8 py-4 rounded-full font-bold text-lg transition-transform hover:scale-105"
+                          >
+                            Question Suivante <i className="fa-solid fa-arrow-right"></i>
+                          </button>
+                        </div>
+                      )}
+
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            </div>
+          );
+        }
+
+        // Montage de l'application
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<RadioactivityApp />);
+    </script>
+</body>
+</html>

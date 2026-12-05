@@ -1,0 +1,2380 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diffraction &amp; Interférences — Lumière, Son, Eau (Terminale Spé)</title>
+<style>
+  /* =========================================================
+     DESIGN SYSTEM SCIENTIFIQUE SOMBRE (100% autonome, zéro CDN)
+     ========================================================= */
+  :root {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --surface-3: #0f172a;
+    --border: #1f2937;
+    --border-strong: #334155;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --cyan: #38bdf8;
+    --cyan-bg: rgba(56, 189, 248, 0.14);
+    --emerald: #34d399;
+    --emerald-bg: rgba(52, 211, 153, 0.14);
+    --amber: #fbbf24;
+    --amber-bg: rgba(251, 191, 36, 0.14);
+    --coral: #f87171;
+    --coral-bg: rgba(248, 113, 113, 0.15);
+    --indigo: #818cf8;
+    --indigo-bg: rgba(129, 140, 248, 0.15);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.48;
+    min-height: 100vh;
+    padding-bottom: 32px;
+  }
+
+  /* =========================================================
+     HEADER & NAVIGATION
+     ========================================================= */
+  header {
+    background: linear-gradient(135deg, #090e1a 0%, #111827 55%, #0c2d48 100%);
+    border-bottom: 1px solid var(--border-strong);
+    padding: 14px 18px;
+  }
+
+  .header-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 12px; }
+
+  .brand-icon {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(129,140,248,0.22));
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 21px;
+  }
+
+  .brand h1 { font-size: 1.15rem; font-weight: 700; color: #fff; }
+  .brand p { font-size: 0.8rem; color: #7dd3fc; }
+
+  .badge-level {
+    background: var(--emerald-bg);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    color: var(--emerald);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  nav.tabs {
+    max-width: 1320px;
+    margin: 14px auto 0;
+    padding: 0 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tab-btn {
+    flex: 1 1 180px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+  }
+
+  .tab-btn:hover { border-color: var(--cyan); color: #fff; background: var(--surface-2); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #0284c7, #4f46e5);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
+  }
+
+  /* =========================================================
+     LAYOUT & CARDS
+     ========================================================= */
+  main { max-width: 1320px; margin: 14px auto 0; padding: 0 12px; }
+
+  .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+  .grid-sim {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 960px) { .grid-sim { grid-template-columns: 1fr; } }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 15px 17px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 11px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--border-strong);
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .card-title {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #fff;
+    display: flex; align-items: center; gap: 7px;
+  }
+
+  /* =========================================================
+     SUB-MODES, TOOLBARS & CONTROLS
+     ========================================================= */
+  .mode-bar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    background: var(--surface-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: 14px;
+  }
+
+  .mode-btn {
+    padding: 7px 14px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .mode-btn:hover { color: #fff; }
+  .mode-btn.active { background: var(--cyan); color: #0b1120; font-weight: 700; }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+
+  .tool-btn {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-3);
+    color: #cbd5e1;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .tool-btn:hover { border-color: var(--cyan); color: #fff; }
+  .tool-btn.active { background: var(--cyan-bg); border-color: var(--cyan); color: var(--cyan); }
+  .tool-btn.active-amber { background: var(--amber-bg); border-color: var(--amber); color: var(--amber); }
+  .tool-btn.active-emerald { background: var(--emerald-bg); border-color: var(--emerald); color: var(--emerald); }
+  .tool-btn.active-coral { background: var(--coral-bg); border-color: var(--coral); color: var(--coral); }
+
+  .control-group { margin-bottom: 11px; }
+  .control-label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 4px;
+  }
+  .control-val {
+    font-family: var(--mono);
+    background: var(--cyan-bg);
+    color: var(--cyan);
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; height: 6px; }
+
+  select, input[type="number"], input[type="text"] {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-family: var(--font);
+    font-size: 0.86rem;
+    background: var(--surface-3);
+    color: #f8fafc;
+  }
+  select:focus, input[type="number"]:focus, input[type="text"]:focus {
+    outline: 2px solid var(--cyan); border-color: var(--cyan);
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn-cyan { background: var(--cyan); color: #0b1120; font-weight: 700; }
+  .btn-cyan:hover { background: #7dd3fc; }
+  .btn-emerald { background: var(--emerald); color: #06281e; font-weight: 700; }
+  .btn-emerald:hover { background: #6ee7b7; }
+  .btn-indigo { background: var(--indigo); color: #0b1120; font-weight: 700; }
+  .btn-coral { background: var(--coral); color: #0b1120; font-weight: 700; }
+  .btn-outline { background: var(--surface-3); border-color: var(--border-strong); color: #e2e8f0; }
+  .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); }
+  .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+  /* =========================================================
+     CANVAS, METRICS, VU-METER & BADGES
+     ========================================================= */
+  .canvas-box {
+    position: relative;
+    width: 100%;
+    background: #050811;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    touch-action: none;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .metric-box {
+    background: var(--surface-3);
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    padding: 7px 8px;
+    text-align: center;
+  }
+  .metric-label {
+    font-size: 0.68rem; color: var(--text-muted);
+    font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+  }
+  .metric-value {
+    font-family: var(--mono); font-size: 0.94rem; font-weight: 700;
+    color: var(--cyan); margin-top: 2px;
+  }
+
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px;
+    font-size: 0.76rem; font-weight: 700;
+  }
+  .pill-ok { background: var(--emerald-bg); color: var(--emerald); border: 1px solid rgba(52,211,153,0.4); }
+  .pill-warn { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(251,191,36,0.4); }
+  .pill-err { background: var(--coral-bg); color: var(--coral); border: 1px solid rgba(248,113,113,0.4); }
+  .pill-info { background: var(--cyan-bg); color: var(--cyan); border: 1px solid rgba(56,189,248,0.4); }
+
+  .audio-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    background: var(--surface-3); border: 1px solid var(--border-strong);
+    border-radius: 8px; padding: 8px 10px; margin-bottom: 10px;
+  }
+  .vu-wrap {
+    flex: 1 1 90px; height: 12px; background: #050811;
+    border-radius: 999px; overflow: hidden; border: 1px solid var(--border-strong);
+  }
+  .vu-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #34d399 0%, #fbbf24 70%, #f87171 100%);
+    transition: width 0.06s linear;
+  }
+
+  .measure-panel {
+    background: var(--surface-3);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 9px 11px;
+    margin-top: 10px;
+    font-size: 0.8rem;
+  }
+  .measure-panel-title {
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--amber); font-weight: 700; margin-bottom: 5px;
+  }
+  .measure-line {
+    display: flex; justify-content: space-between; gap: 8px;
+    padding: 2px 0; border-bottom: 1px dashed rgba(148,163,184,0.15);
+    font-family: var(--mono); font-size: 0.78rem;
+  }
+  .measure-line:last-child { border-bottom: none; }
+
+  .hint-inline { font-size: 0.76rem; color: var(--text-muted); margin-top: 5px; }
+
+  /* =========================================================
+     FORMULAS, TABLES, CALCULATORS & FUN FACTS
+     ========================================================= */
+  .formula-box {
+    background: var(--indigo-bg);
+    border-left: 4px solid var(--indigo);
+    border-radius: var(--radius-sm);
+    padding: 10px 13px;
+    margin-top: 11px;
+    font-size: 0.88rem;
+  }
+  .formula-title {
+    font-weight: 700; color: var(--indigo);
+    font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 5px;
+  }
+  .math { font-family: "Times New Roman", Georgia, serif; font-size: 1.05rem; font-style: italic; color: #f8fafc; }
+  .math-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.9em; }
+  .frac-num { border-bottom: 1.3px solid currentColor; padding: 0 4px 1px; line-height: 1.1; }
+  .frac-den { padding: 1px 4px 0; line-height: 1.1; }
+
+  .calc-steps {
+    background: #050811; border: 1px solid var(--border-strong);
+    color: #e2e8f0; font-family: var(--mono); font-size: 0.79rem;
+    padding: 10px 12px; border-radius: var(--radius-sm);
+    margin-top: 9px; line-height: 1.55; white-space: pre-wrap;
+  }
+  .input-unit-row { display: grid; grid-template-columns: 1fr 82px; gap: 6px; }
+
+  table.data-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin-top: 8px; }
+  table.data-table th, table.data-table td { border: 1px solid var(--border-strong); padding: 8px 10px; text-align: left; }
+  table.data-table th { background: var(--surface-3); color: var(--cyan); font-weight: 700; }
+
+  .svg-wrap { background: #070c18; border: 1px solid var(--border-strong); border-radius: 8px; padding: 10px; }
+  .svg-hotspot { cursor: pointer; transition: opacity 0.15s; }
+  .svg-hotspot:hover { opacity: 0.85; filter: drop-shadow(0 0 6px rgba(56,189,248,0.85)); }
+
+  .z-gauge-bar {
+    position: relative; height: 16px; border-radius: 999px; margin-top: 9px;
+    background: linear-gradient(90deg, #34d399 0%, #34d399 50%, #fbbf24 50%, #fbbf24 75%, #f87171 75%, #f87171 100%);
+  }
+  .z-marker {
+    position: absolute; top: -4px; width: 4px; height: 24px;
+    background: #fff; border-radius: 2px; transform: translateX(-50%); transition: left 0.2s;
+  }
+
+  .ff-card {
+    background: var(--surface-3); border: 1px solid var(--border-strong);
+    border-radius: var(--radius); padding: 13px 15px; cursor: pointer; transition: all 0.2s;
+  }
+  .ff-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+  .ff-head { display: flex; align-items: center; gap: 10px; }
+  .ff-head h4 { font-size: 0.9rem; color: #f8fafc; flex: 1; }
+  .ff-body { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--border-strong); font-size: 0.83rem; color: #cbd5e1; display: none; }
+  .ff-card.open .ff-body { display: block; }
+  .ff-chev { color: var(--cyan); font-weight: 700; transition: transform 0.2s; }
+  .ff-card.open .ff-chev { transform: rotate(90deg); }
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     EN-TÊTE
+     ========================================================= -->
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">🔬</div>
+      <div>
+        <h1>Diffraction &amp; Interférences — Lumière, Son, Eau</h1>
+        <p>Mesures 2D interactives (Règle A–B, Rapporteur θ, Sonde, Stroboscope) &amp; Audio Web API stabilisé</p>
+      </div>
+    </div>
+    <span class="badge-level">Terminale Spé Physique-Chimie</span>
+  </div>
+</header>
+
+<!-- =========================================================
+     NAVIGATION PAR 5 ONGLETS
+     ========================================================= -->
+<nav class="tabs" role="tablist">
+  <button class="tab-btn active" data-tab="diff" role="tab">🔦 Diffraction (Lumière · Eau · Son)</button>
+  <button class="tab-btn" data-tab="interf" role="tab">🌊 Interférences (Young · Eau · Son)</button>
+  <button class="tab-btn" data-tab="schemas" role="tab">📐 Schémas &amp; Paramètres</button>
+  <button class="tab-btn" data-tab="calc" role="tab">🧮 Calculateur ECE &amp; Précision</button>
+  <button class="tab-btn" data-tab="formules" role="tab">📚 Formules Bac &amp; Fun Facts</button>
+</nav>
+
+<main>
+
+  <!-- =========================================================
+       ONGLET 1 : DIFFRACTION (3 SOUS-MODES)
+       ========================================================= -->
+  <section id="tab-diff" class="tab-panel active">
+    <div class="mode-bar">
+      <button class="mode-btn active" data-dmode="lum">🔦 Lumière (Laser + Fente)</button>
+      <button class="mode-btn" data-dmode="eau">💧 Cuve à ondes 2D (Eau)</button>
+      <button class="mode-btn" data-dmode="son">🔊 Son &amp; Porte 2D</button>
+    </div>
+
+    <!-- 1A. DIFFRACTION LUMIÈRE -->
+    <div id="dmode-lum">
+      <div class="grid-sim">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔦 Banc optique laser &amp; Écran gradué</div>
+            <span class="status-pill pill-info" id="dl-pill">θ = 8.13 mrad</span>
+          </div>
+          <div class="canvas-box" style="height:155px; margin-bottom:10px;">
+            <canvas id="cv-dl-top"></canvas>
+          </div>
+          <div class="canvas-box" style="height:190px; cursor:ew-resize;" title="Glisse les 2 curseurs jaunes pour mesurer L !">
+            <canvas id="cv-dl-screen"></canvas>
+          </div>
+          <div class="hint-inline" id="dl-ruler-hint">📏 Glisse les curseurs A et B sur l'écran pour mesurer la largeur de la tache centrale L.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">🎛️ Paramètres du banc laser</div></div>
+          <div class="control-group">
+            <div class="control-label"><span>Longueur d'onde λ</span><span class="control-val" id="dl-lbl-lam">650 nm</span></div>
+            <input type="range" id="dl-lam" min="380" max="750" step="2" value="650">
+            <div class="btn-row">
+              <button class="btn btn-outline btn-sm dl-qwl" data-wl="405">🟣 405 nm</button>
+              <button class="btn btn-outline btn-sm dl-qwl" data-wl="532">🟢 532 nm</button>
+              <button class="btn btn-outline btn-sm dl-qwl" data-wl="650">🔴 650 nm</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Largeur de fente a</span><span class="control-val" id="dl-lbl-a">80 µm</span></div>
+            <input type="range" id="dl-a" min="20" max="250" step="5" value="80">
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Distance fente → écran D</span><span class="control-val" id="dl-lbl-D">1.50 m</span></div>
+            <input type="range" id="dl-D" min="0.50" max="3.00" step="0.05" value="1.50">
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-box"><div class="metric-label">Demi-angle θ</div><div class="metric-value" id="dl-val-th">8.13 mrad</div></div>
+            <div class="metric-box"><div class="metric-label">Largeur L (théorique)</div><div class="metric-value" id="dl-val-L">24.4 mm</div></div>
+            <div class="metric-box"><div class="metric-label">Mesure A–B</div><div class="metric-value" id="dl-val-ab" style="color:var(--amber);">24.4 mm</div></div>
+          </div>
+          <div class="formula-box">
+            <div class="formula-title">Relations de diffraction (petits angles)</div>
+            <div class="math-row">
+              <span class="math">θ = <span class="frac"><span class="frac-num">λ</span><span class="frac-den">a</span></span></span>
+              <span class="math">L = <span class="frac"><span class="frac-num">2 · λ · D</span><span class="frac-den">a</span></span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1B. CUVE À ONDES 2D (DIFFRACTION EAU) -->
+    <div id="dmode-eau" style="display:none;">
+      <div class="grid-sim">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">💧 Cuve à ondes 2D — Diffraction (18 cm × 11 cm)</div>
+            <span id="deau-crit" class="status-pill pill-ok">a ≤ λ : Diffraction marquée</span>
+          </div>
+          <div class="toolbar">
+            <button class="tool-btn active-emerald" id="deau-btn-play">⏸️ Pause / Strobo</button>
+            <button class="tool-btn" id="deau-btn-step">⏭️ Pas (+Δt)</button>
+            <button class="tool-btn active" id="deau-btn-mode">🌊 Ondes / Intensité</button>
+            <button class="tool-btn active" id="deau-btn-grid">▦ Grille cm</button>
+            <button class="tool-btn active-amber" id="deau-btn-ruler">📏 Règle A–B</button>
+            <button class="tool-btn active-emerald" id="deau-btn-prot">📐 Rapporteur θ</button>
+          </div>
+          <div class="canvas-box" style="aspect-ratio: 720 / 440; cursor:crosshair;">
+            <canvas id="cv-deau"></canvas>
+          </div>
+          <div class="hint-inline">💡 Glisse les poignées <strong>A / B</strong> (règle jaune), la poignée <strong>θ</strong> (rapporteur vert) ou la <strong>Sonde rouge</strong> directement sur la cuve !</div>
+          <div class="canvas-box" style="height:95px; margin-top:8px;">
+            <canvas id="cv-deau-osc"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">🎛️ Contrôles &amp; Mesures TP</div></div>
+          <div class="control-group">
+            <div class="control-label"><span>Fréquence f</span><span class="control-val" id="deau-lbl-f">10.0 Hz</span></div>
+            <input type="range" id="deau-f" min="4" max="20" step="0.5" value="10">
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Célérité v</span><span class="control-val" id="deau-lbl-v">25.0 cm/s</span></div>
+            <input type="range" id="deau-v" min="15" max="40" step="1" value="25">
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Largeur de fente a</span><span class="control-val" id="deau-lbl-a">2.4 cm</span></div>
+            <input type="range" id="deau-a" min="1.0" max="8.0" step="0.2" value="2.4">
+          </div>
+
+          <div class="measure-panel">
+            <div class="measure-panel-title">📏 Mesures Règle A–B &amp; Rapporteur θ</div>
+            <div class="measure-line"><span>Longueur d'onde λ = v/f</span><span id="deau-m-lam" style="color:var(--cyan);">2.50 cm</span></div>
+            <div class="measure-line"><span>Règle A–B : distance d</span><span id="deau-m-d" style="color:var(--amber);">0.00 cm</span></div>
+            <div class="measure-line"><span>Δx / Δy | Rapport d/λ</span><span id="deau-m-dxy">0 / 0 | 0.00 λ</span></div>
+            <div class="measure-line"><span>Rapporteur θ mesuré</span><span id="deau-m-th" style="color:var(--emerald);">0.0° (0.00 rad)</span></div>
+            <div class="measure-line"><span>Angle théorique θ_th = λ/a</span><span id="deau-m-thth">—</span></div>
+          </div>
+
+          <div class="measure-panel">
+            <div class="measure-panel-title">🔴 Sonde de hauteur d'eau</div>
+            <div class="measure-line"><span>Position (x, y) depuis fente</span><span id="deau-s-xy">0.0 cm, 0.0 cm</span></div>
+            <div class="measure-line"><span>Distance r à la fente</span><span id="deau-s-r">0.0 cm</span></div>
+            <div class="measure-line"><span>Amplitude relative</span><span id="deau-s-amp">100 %</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1C. SON & PORTE 2D -->
+    <div id="dmode-son" style="display:none;">
+      <div class="grid-sim">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔊 Diffraction sonore par une porte 2D (9,0 m × 5,5 m)</div>
+            <span id="dson-crit" class="status-pill pill-ok">Diffraction marquée</span>
+          </div>
+          <div class="audio-bar">
+            <button class="btn btn-coral btn-sm" id="dson-btn-audio">🔇 Activer l'audio</button>
+            <div style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:#cbd5e1;">
+              <span>Vol.</span>
+              <input type="range" id="dson-vol" min="0" max="100" value="65" style="width:75px;">
+            </div>
+            <div class="vu-wrap"><div class="vu-fill" id="dson-vu"></div></div>
+            <span style="font-family:var(--mono); font-size:0.78rem; color:var(--emerald);" id="dson-db-live">78 dB</span>
+          </div>
+          <div class="toolbar">
+            <button class="tool-btn active-emerald" id="dson-btn-play">⏸️ Pause</button>
+            <button class="tool-btn" id="dson-btn-step">⏭️ Pas (+Δt)</button>
+            <button class="tool-btn active" id="dson-btn-mode">🌊 Ondes / Carte dB</button>
+            <button class="tool-btn active" id="dson-btn-grid">▦ Grille m</button>
+            <button class="tool-btn active-amber" id="dson-btn-ruler">📏 Règle A–B</button>
+            <button class="tool-btn active-emerald" id="dson-btn-prot">📐 Rapporteur θ</button>
+          </div>
+          <div class="canvas-box" style="aspect-ratio: 720 / 440; cursor:crosshair;">
+            <canvas id="cv-dson"></canvas>
+          </div>
+          <div class="canvas-box" style="height:95px; margin-top:8px;">
+            <canvas id="cv-dson-osc"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">🎛️ Paramètres acoustiques &amp; Sonomètre</div></div>
+          <div class="control-group">
+            <div class="control-label"><span>Fréquence f</span><span class="control-val" id="dson-lbl-f">400 Hz (λ = 0.85 m)</span></div>
+            <input type="range" id="dson-f" min="100" max="2000" step="20" value="400">
+            <div class="btn-row">
+              <button class="btn btn-outline btn-sm dson-qf" data-f="200">🥁 Grave 200 Hz</button>
+              <button class="btn btn-outline btn-sm dson-qf" data-f="600">🗣️ Médium 600 Hz</button>
+              <button class="btn btn-outline btn-sm dson-qf" data-f="1600">🔔 Aigu 1600 Hz</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Largeur de la porte a</span><span class="control-val" id="dson-lbl-a">0.90 m</span></div>
+            <input type="range" id="dson-a" min="0.40" max="2.50" step="0.05" value="0.90">
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Température air (v = 340 m/s)</span><span class="control-val" id="dson-lbl-v">20 °C (343 m/s)</span></div>
+            <input type="range" id="dson-T" min="0" max="40" step="1" value="15">
+          </div>
+
+          <div class="measure-panel">
+            <div class="measure-panel-title">🎤 Microphone / Sonomètre mobile</div>
+            <div class="measure-line"><span>Position (x, y)</span><span id="dson-s-xy">0.00 m, 0.00 m</span></div>
+            <div class="measure-line"><span>Distance r | Angle θ_micro</span><span id="dson-s-rth">0.00 m | 0.0°</span></div>
+            <div class="measure-line"><span>Amplitude relative | Niveau L</span><span id="dson-s-lvl" style="color:var(--emerald);">100 % | 80.0 dB</span></div>
+          </div>
+
+          <div class="measure-panel">
+            <div class="measure-panel-title">📏 Règle A–B &amp; Rapporteur θ</div>
+            <div class="measure-line"><span>Règle A–B : d | d/λ</span><span id="dson-m-d" style="color:var(--amber);">0.00 m | 0.00 λ</span></div>
+            <div class="measure-line"><span>Rapporteur θ | θ_th = λ/a</span><span id="dson-m-th" style="color:var(--emerald);">0.0° | —</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ONGLET 2 : INTERFÉRENCES (3 SOUS-MODES)
+       ========================================================= -->
+  <section id="tab-interf" class="tab-panel">
+    <div class="mode-bar">
+      <button class="mode-btn active" data-imode="young">🌈 Lumière (Fentes d'Young)</button>
+      <button class="mode-btn" data-imode="eau">💧 Cuve à ondes 2D (2 Sources)</button>
+      <button class="mode-btn" data-imode="son">🔊 Haut-parleurs Son 2D + Audio</button>
+    </div>
+
+    <!-- 2A. FENTES D'YOUNG -->
+    <div id="imode-young">
+      <div class="grid-sim">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🌈 Fentes d'Young — Franges &amp; Mesure de N interfranges</div>
+            <span id="iy-pill" class="status-pill pill-ok">CONSTRUCTIVE (δ = 0.00 λ)</span>
+          </div>
+          <div class="canvas-box" style="height:155px; margin-bottom:10px; cursor:ew-resize;" title="Glisse les curseurs A et B pour mesurer N interfranges !">
+            <canvas id="cv-iy-screen"></canvas>
+          </div>
+          <div class="canvas-box" style="height:125px;">
+            <canvas id="cv-iy-curve"></canvas>
+          </div>
+          <div class="hint-inline" id="iy-hint">📏 Glisse les curseurs A et B sur l'écran pour mesurer plusieurs interfranges (i = L_N / N).</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">🎛️ Paramètres Fentes d'Young</div></div>
+          <div class="control-group">
+            <div class="control-label"><span>Longueur d'onde λ</span><span class="control-val" id="iy-lbl-lam">633 nm</span></div>
+            <input type="range" id="iy-lam" min="380" max="750" step="2" value="633">
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Écartement entre fentes b</span><span class="control-val" id="iy-lbl-b">0.30 mm</span></div>
+            <input type="range" id="iy-b" min="0.10" max="1.00" step="0.02" value="0.30">
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Distance bifente → écran D</span><span class="control-val" id="iy-lbl-D">1.50 m</span></div>
+            <input type="range" id="iy-D" min="0.50" max="3.00" step="0.05" value="1.50">
+          </div>
+          <div class="toolbar">
+            <button class="tool-btn active" id="iy-btn-env">Enveloppe diffraction</button>
+            <button class="tool-btn" id="iy-btn-white">Lumière blanche</button>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-box"><div class="metric-label">Interfrange i</div><div class="metric-value" id="iy-val-i">3.17 mm</div></div>
+            <div class="metric-box"><div class="metric-label">Mesure A–B</div><div class="metric-value" id="iy-val-ab" style="color:var(--amber);">15.8 mm</div></div>
+            <div class="metric-box"><div class="metric-label">Nb interfranges</div><div class="metric-value" id="iy-val-ni">5.00 i</div></div>
+          </div>
+          <div class="formula-box">
+            <div class="formula-title">Interférences d'Young</div>
+            <div class="math-row">
+              <span class="math">i = <span class="frac"><span class="frac-num">λ · D</span><span class="frac-den">b</span></span></span>
+              <span class="math">δ = <span class="frac"><span class="frac-num">b · x</span><span class="frac-den">D</span></span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2B. CUVE À ONDES 2D (2 SOURCES EAU) -->
+    <div id="imode-eau" style="display:none;">
+      <div class="grid-sim">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">💧 Cuve à ondes 2D — Interférences S₁, S₂ (18 cm × 11 cm)</div>
+            <span id="ieau-pill" class="status-pill pill-ok">CONSTRUCTIVE</span>
+          </div>
+          <div class="toolbar">
+            <button class="tool-btn active-emerald" id="ieau-btn-play">⏸️ Pause / Strobo</button>
+            <button class="tool-btn" id="ieau-btn-step">⏭️ Pas (+Δt)</button>
+            <button class="tool-btn active" id="ieau-btn-mode">🌊 Ondes / RMS</button>
+            <button class="tool-btn active" id="ieau-btn-hyp">〰️ Hyperboles</button>
+            <button class="tool-btn active" id="ieau-btn-grid">▦ Grille cm</button>
+            <button class="tool-btn active-amber" id="ieau-btn-ruler">📏 Règle A–B</button>
+          </div>
+          <div class="canvas-box" style="aspect-ratio: 720 / 440; cursor:crosshair;">
+            <canvas id="cv-ieau"></canvas>
+          </div>
+          <div class="canvas-box" style="height:105px; margin-top:8px;">
+            <canvas id="cv-ieau-osc"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">🎛️ Contrôles &amp; Sonde 2D</div></div>
+          <div class="control-group">
+            <div class="control-label"><span>Écartement b (S₁S₂)</span><span class="control-val" id="ieau-lbl-b">5.0 cm</span></div>
+            <input type="range" id="ieau-b" min="2.0" max="9.0" step="0.2" value="5.0">
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Longueur d'onde λ</span><span class="control-val" id="ieau-lbl-lam">2.2 cm</span></div>
+            <input type="range" id="ieau-lam" min="1.0" max="4.5" step="0.1" value="2.2">
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Déphasage sources Δφ</span></div>
+            <select id="ieau-phi">
+              <option value="0">En phase (Δφ = 0)</option>
+              <option value="3.14159265">Opposition de phase (Δφ = π)</option>
+            </select>
+          </div>
+
+          <div class="measure-panel">
+            <div class="measure-panel-title">🔴 Sonde mobile S₁ / S₂</div>
+            <div class="measure-line"><span>d₁ / d₂</span><span id="ieau-s-d">0.00 / 0.00 cm</span></div>
+            <div class="measure-line"><span>Différence de marche δ = |d₂−d₁|</span><span id="ieau-s-del" style="color:var(--cyan);">0.00 cm</span></div>
+            <div class="measure-line"><span>Ordre k = δ / λ</span><span id="ieau-s-k" style="color:var(--emerald);">0.00</span></div>
+          </div>
+          <div class="measure-panel">
+            <div class="measure-panel-title">📏 Règle A–B</div>
+            <div class="measure-line"><span>Distance d | d / λ</span><span id="ieau-m-d" style="color:var(--amber);">0.00 cm | 0.00 λ</span></div>
+            <div class="measure-line"><span>Δx / Δy</span><span id="ieau-m-dxy">0.00 / 0.00 cm</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2C. HAUT-PARLEURS SON 2D + AUDIO CORRIGÉ (60 FPS) -->
+    <div id="imode-son" style="display:none;">
+      <div class="grid-sim">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔊 Interférences Sonores 2D — 2 Haut-parleurs (6,0 m × 3,7 m)</div>
+            <span id="ison-pill" class="status-pill pill-ok">CONSTRUCTIVE (Max)</span>
+          </div>
+          <div class="audio-bar">
+            <button class="btn btn-coral btn-sm" id="ison-btn-audio">🔇 Activer l'audio</button>
+            <div style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:#cbd5e1;">
+              <span>Vol.</span>
+              <input type="range" id="ison-vol" min="0" max="100" value="65" style="width:75px;">
+            </div>
+            <div class="vu-wrap"><div class="vu-fill" id="ison-vu"></div></div>
+            <span style="font-family:var(--mono); font-size:0.78rem; color:var(--emerald);" id="ison-db-live">82 dB</span>
+          </div>
+          <div class="toolbar">
+            <button class="tool-btn active" id="ison-btn-mode">📊 Carte Intensité (dB) / Ondes</button>
+            <button class="tool-btn active-emerald" id="ison-btn-play">⏸️ Pause</button>
+            <button class="tool-btn active" id="ison-btn-hyp">〰️ Hyperboles</button>
+            <button class="tool-btn active" id="ison-btn-grid">▦ Grille m</button>
+            <button class="tool-btn active-amber" id="ison-btn-ruler">📏 Règle A–B</button>
+          </div>
+          <div class="canvas-box" style="aspect-ratio: 720 / 440; cursor:crosshair;">
+            <canvas id="cv-ison"></canvas>
+          </div>
+          <div class="hint-inline">💡 Déplace le <strong>Microphone (🎤)</strong> sur les lignes sombres (destructives) et claires (constructives) pour entendre le volume chuter presque au silence !</div>
+          <div class="canvas-box" style="height:105px; margin-top:8px;">
+            <canvas id="cv-ison-osc"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">🎛️ Contrôles HP &amp; Mesures Acoustiques</div></div>
+          <div class="control-group">
+            <div class="control-label"><span>Fréquence f</span><span class="control-val" id="ison-lbl-f">680 Hz (λ = 0.50 m)</span></div>
+            <input type="range" id="ison-f" min="200" max="1200" step="10" value="680">
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Écartement b (HP₁–HP₂)</span><span class="control-val" id="ison-lbl-b">1.20 m</span></div>
+            <input type="range" id="ison-b" min="0.30" max="2.50" step="0.05" value="1.20">
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Célérité v du son</span><span class="control-val" id="ison-lbl-v">340 m/s</span></div>
+            <input type="range" id="ison-v" min="320" max="360" step="1" value="340">
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Déphasage entre HP</span></div>
+            <select id="ison-phi">
+              <option value="0">En phase (Δφ = 0)</option>
+              <option value="3.14159265">Opposition de phase (Δφ = π)</option>
+            </select>
+          </div>
+
+          <div class="measure-panel">
+            <div class="measure-panel-title">🎤 Microphone mobile (d₁, d₂, δ)</div>
+            <div class="measure-line"><span>d₁ / d₂</span><span id="ison-s-d">0.00 / 0.00 m</span></div>
+            <div class="measure-line"><span>δ = |d₂ − d₁| | δ / λ</span><span id="ison-s-del" style="color:var(--cyan);">0.00 m | 0.00</span></div>
+            <div class="measure-line"><span>Amplitude | Niveau L</span><span id="ison-s-lvl" style="color:var(--emerald);">100 % | 82.0 dB</span></div>
+          </div>
+          <div class="measure-panel">
+            <div class="measure-panel-title">📏 Règle A–B (m / cm)</div>
+            <div class="measure-line"><span>Distance d</span><span id="ison-m-d" style="color:var(--amber);">0.00 m (0.0 cm)</span></div>
+            <div class="measure-line"><span>Rapport d / λ</span><span id="ison-m-dl">0.00 λ</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ONGLET 3 : SCHÉMAS EXPÉRIMENTAUX & PARAMÈTRES
+       ========================================================= -->
+  <section id="tab-schemas" class="tab-panel">
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header">
+        <div class="card-title">📐 Schémas vectoriels interactifs des 3 dispositifs (Terminale Spé)</div>
+        <div class="mode-bar" style="margin-bottom:0;">
+          <button class="mode-btn active" data-smode="laser">1. Laser / Fente / Écran</button>
+          <button class="mode-btn" data-smode="cuve">2. Cuve à ondes + Strobo</button>
+          <button class="mode-btn" data-smode="gbf">3. GBF + 2 HP + Micro</button>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:0;">
+        <div class="svg-wrap" id="schema-svg-wrap"></div>
+        <div style="background:var(--surface-3); border:1px solid var(--border-strong); border-radius:8px; padding:14px;">
+          <div style="font-size:0.74rem; color:var(--cyan); font-weight:700; text-transform:uppercase; margin-bottom:5px;">Élément sélectionné</div>
+          <h3 id="sc-title" style="font-size:1.02rem; color:#fff; margin-bottom:7px;">Clique sur un composant du schéma</h3>
+          <p id="sc-body" style="font-size:0.85rem; color:#cbd5e1; margin-bottom:10px;">
+            Sélectionne une zone cliquable (1, 2, 3...) sur le schéma pour afficher son rôle expérimental et les conseils ECE.
+          </p>
+          <div id="sc-tip" style="font-size:0.82rem; color:var(--amber); background:var(--amber-bg); padding:8px 10px; border-radius:6px; border-left:3px solid var(--amber);">
+            💡 Astuce ECE : Toujours noter les incertitudes de lecture et vérifier l'alignement du montage.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">📊 Tableau synthétique : Influence des paramètres (λ, a, b, D, f, v)</div></div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Paramètre augmenté (↗)</th><th>Demi-angle θ = λ/a</th><th>Tache centrale L = 2λD/a</th><th>Interfrange i = λD/b</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Longueur d'onde λ ↗</strong></td><td style="color:var(--emerald);">↗ augmente</td><td style="color:var(--emerald);">↗ s'élargit</td><td style="color:var(--emerald);">↗ augmente</td></tr>
+          <tr><td><strong>Fréquence f ↗</strong> (à v cst, λ = v/f ↘)</td><td style="color:var(--coral);">↘ diminue</td><td style="color:var(--coral);">↘ se rétrécit</td><td style="color:var(--coral);">↘ diminue</td></tr>
+          <tr><td><strong>Célérité v ↗</strong> (à f cst, λ = v/f ↗)</td><td style="color:var(--emerald);">↗ augmente</td><td style="color:var(--emerald);">↗ s'élargit</td><td style="color:var(--emerald);">↗ augmente</td></tr>
+          <tr><td><strong>Largeur fente a ↗</strong></td><td style="color:var(--coral);">↘ diminue</td><td style="color:var(--coral);">↘ se rétrécit</td><td style="color:var(--text-muted);">— (enveloppe plus étroite)</td></tr>
+          <tr><td><strong>Écart entre sources b ↗</strong></td><td style="color:var(--text-muted);">—</td><td style="color:var(--text-muted);">—</td><td style="color:var(--coral);">↘ diminue (franges serrées)</td></tr>
+          <tr><td><strong>Distance D ↗</strong></td><td style="color:var(--text-muted);">— (angle inchangé)</td><td style="color:var(--emerald);">↗ s'élargit</td><td style="color:var(--emerald);">↗ augmente</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ONGLET 4 : CALCULATEUR ECE & PRÉCISION
+       ========================================================= -->
+  <section id="tab-calc" class="tab-panel">
+    <div class="grid-2">
+      <!-- 1. Diffraction -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">🔦 1. Calculateur Diffraction (θ, L, a, λ)</div></div>
+        <div class="control-group">
+          <div class="control-label"><span>Grandeur à déterminer</span></div>
+          <select id="c1-target">
+            <option value="L">Largeur tache centrale L = 2λD/a</option>
+            <option value="a">Largeur fente / fil inconnu a = 2λD/L</option>
+            <option value="lam">Longueur d'onde inconnue λ = aL/(2D)</option>
+          </select>
+        </div>
+        <div class="control-group" id="c1-g-lam">
+          <div class="control-label"><span>λ</span></div>
+          <div class="input-unit-row"><input type="number" id="c1-lam" value="650"><select id="c1-ulam"><option value="1e-9">nm</option><option value="1e-6">µm</option><option value="1">m</option></select></div>
+        </div>
+        <div class="control-group" id="c1-g-a">
+          <div class="control-label"><span>a</span></div>
+          <div class="input-unit-row"><input type="number" id="c1-a" value="80"><select id="c1-ua"><option value="1e-6">µm</option><option value="1e-3">mm</option><option value="1">m</option></select></div>
+        </div>
+        <div class="control-group">
+          <div class="control-label"><span>Distance D (m)</span></div>
+          <input type="number" id="c1-D" step="any" value="1.50">
+        </div>
+        <div class="control-group" id="c1-g-L" style="display:none;">
+          <div class="control-label"><span>Largeur L (mm)</span></div>
+          <input type="number" id="c1-L" step="any" value="24.4">
+        </div>
+        <button class="btn btn-cyan" style="width:100%;" id="btn-c1">Calculer</button>
+        <div class="calc-steps" id="out-c1"></div>
+      </div>
+
+      <!-- 2. Interférences -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">🌊 2. Calculateur Interférences (i, N interfranges, k)</div></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:8px;">
+          <div><label style="font-size:0.74rem; color:#94a3b8;">λ (nm)</label><input type="number" id="c2-lam" value="633"></div>
+          <div><label style="font-size:0.74rem; color:#94a3b8;">D (m)</label><input type="number" id="c2-D" value="1.50"></div>
+          <div><label style="font-size:0.74rem; color:#94a3b8;">b (mm)</label><input type="number" id="c2-b" value="0.30"></div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+          <div><label style="font-size:0.74rem; color:#94a3b8;">Position M : x (mm)</label><input type="number" id="c2-x" value="4.75"></div>
+          <div><label style="font-size:0.74rem; color:#94a3b8;">Mesure L_N (mm) pour N=5</label><input type="number" id="c2-ln" value="15.8"></div>
+        </div>
+        <button class="btn btn-indigo" style="width:100%;" id="btn-c2">Calculer i, δ et nature</button>
+        <div class="calc-steps" id="out-c2"></div>
+      </div>
+
+      <!-- 3. Ondes sonores & Eau -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">🔊 3. Ondes Sonores &amp; Eau (λ = v/f &amp; v(T))</div></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <div><label style="font-size:0.74rem; color:#94a3b8;">Température air T (°C)</label><input type="number" id="c3-T" value="20"></div>
+          <div><label style="font-size:0.74rem; color:#94a3b8;">Fréquence f (Hz)</label><input type="number" id="c3-f" value="680"></div>
+        </div>
+        <button class="btn btn-cyan" style="width:100%;" id="btn-c3">Calculer v(T) et λ</button>
+        <div class="calc-steps" id="out-c3"></div>
+      </div>
+
+      <!-- 4. Validation ECE -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">📏 4. Validation ECE : Incertitude &amp; Z-score</div></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <div><label style="font-size:0.74rem; color:#94a3b8;">x_exp</label><input type="number" id="c4-xexp" step="any" value="644"></div>
+          <div><label style="font-size:0.74rem; color:#94a3b8;">x_réf</label><input type="number" id="c4-xref" step="any" value="650"></div>
+          <div><label style="font-size:0.74rem; color:#94a3b8;">u(x_exp)</label><input type="number" id="c4-ux" step="any" value="5.2"></div>
+        </div>
+        <button class="btn btn-emerald" style="width:100%;" id="btn-c4">Calculer Z-score</button>
+        <div class="z-gauge-bar"><div class="z-marker" id="c4-zmark" style="left:28%;"></div></div>
+        <div class="calc-steps" id="out-c4"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ONGLET 5 : FORMULES BAC & FUN FACTS
+       ========================================================= -->
+  <section id="tab-formules" class="tab-panel">
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header"><div class="card-title">📋 Fiche Officielle Bac — Diffraction &amp; Interférences</div></div>
+      <table class="data-table">
+        <thead><tr><th>Domaine</th><th>Formules exigibles</th><th>Conditions &amp; Unités SI</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Diffraction</strong></td>
+            <td><span class="math">θ = λ / a</span> &nbsp;|&nbsp; <span class="math">L = 2·λ·D / a</span></td>
+            <td>Condition : <span class="math">a ≲ λ</span>. Petits angles (<span class="math">tan θ ≈ θ</span> en rad). λ, a, L, D en m.</td>
+          </tr>
+          <tr>
+            <td><strong>Interférences</strong></td>
+            <td><span class="math">δ = d₂ − d₁ = b·x / D</span> &nbsp;|&nbsp; <span class="math">i = λ·D / b</span></td>
+            <td>Sources <strong>cohérentes</strong> (même f, Δφ constant).<br>Constructives : <span class="math">δ = k·λ</span> ; Destructives : <span class="math">δ = (k + ½)·λ</span>.</td>
+          </tr>
+          <tr>
+            <td><strong>Ondes &amp; ECE</strong></td>
+            <td><span class="math">λ = v / f = v · T</span> &nbsp;|&nbsp; <span class="math">z = |x_exp − x_réf| / u(x_exp)</span></td>
+            <td>Compatible si <span class="math">z ≤ 2</span>. Mesure de N interfranges : <span class="math">i = L_N / N</span>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">🌍 6 Fun Facts Scientifiques (cliquez pour déplier)</div></div>
+      <div class="grid-3" style="margin-bottom:0;" id="ff-grid"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* =========================================================
+   1. UTILITAIRES GÉNÉRAUX & COULEUR SPECTRALE
+   ========================================================= */
+function setupCanvas(cv) {
+  const rect = cv.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(240, Math.floor(rect.width));
+  const h = Math.max(80, Math.floor(rect.height));
+  if (cv.width !== w * dpr || cv.height !== h * dpr) {
+    cv.width = w * dpr;
+    cv.height = h * dpr;
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+function getNormCoords(cv, clientX, clientY) {
+  const rect = cv.getBoundingClientRect();
+  return {
+    nx: Math.max(0.02, Math.min(0.98, (clientX - rect.left) / rect.width)),
+    ny: Math.max(0.02, Math.min(0.98, (clientY - rect.top) / rect.height))
+  };
+}
+
+function wlToRGB(wl) {
+  let r = 0, g = 0, b = 0;
+  if (wl >= 380 && wl < 440) { r = -(wl - 440) / 60; b = 1; }
+  else if (wl >= 440 && wl < 490) { g = (wl - 440) / 50; b = 1; }
+  else if (wl >= 490 && wl < 510) { g = 1; b = -(wl - 510) / 20; }
+  else if (wl >= 510 && wl < 580) { r = (wl - 510) / 70; g = 1; }
+  else if (wl >= 580 && wl < 645) { r = 1; g = -(wl - 645) / 65; }
+  else if (wl >= 645 && wl <= 780) { r = 1; }
+  let f = 1;
+  if (wl < 420) f = 0.3 + 0.7 * (wl - 380) / 40;
+  else if (wl > 700) f = 0.3 + 0.7 * (780 - wl) / 80;
+  const adj = c => c > 0 ? Math.round(255 * Math.pow(c * f, 0.8)) : 0;
+  return [adj(r), adj(g), adj(b)];
+}
+
+function sinc2(u) {
+  if (Math.abs(u) < 1e-6) return 1;
+  const s = Math.sin(u) / u;
+  return s * s;
+}
+
+function fmtSci(v, sig = 3) {
+  if (!isFinite(v)) return '—';
+  if (v === 0) return '0';
+  const a = Math.abs(v);
+  if (a >= 0.01 && a < 10000) return Number(v.toPrecision(sig)).toString();
+  return v.toExponential(sig - 1).replace('e', '×10^');
+}
+
+/* =========================================================
+   2. SINGLETON AUDIO MANAGER (100% STABLE, ZÉRO BUG)
+   ========================================================= */
+const AudioManager = {
+  ctx: null,
+  osc: null,
+  gain: null,
+  owner: null, // 'dson' | 'ison' | null
+  maxGain: 0.22,
+
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  },
+
+  start(owner, freq, ampRatio, volPct) {
+    if (this.owner === owner) { this.stop(); return; }
+    this.stop();
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    const target = Math.max(0.0001, Math.min(this.maxGain, ampRatio * (volPct / 100) * this.maxGain));
+    gain.gain.setTargetAtTime(target, now, 0.03);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    this.osc = osc;
+    this.gain = gain;
+    this.owner = owner;
+    this.syncButtons();
+  },
+
+  update(owner, freq, ampRatio, volPct) {
+    if (this.owner !== owner || !this.ctx || !this.osc || !this.gain) return;
+    const now = this.ctx.currentTime;
+    this.osc.frequency.setTargetAtTime(freq, now, 0.03);
+    const target = Math.max(0.0001, Math.min(this.maxGain, ampRatio * (volPct / 100) * this.maxGain));
+    this.gain.gain.setTargetAtTime(target, now, 0.03);
+  },
+
+  stop() {
+    if (this.osc && this.ctx) {
+      try {
+        const now = this.ctx.currentTime;
+        this.gain.gain.setTargetAtTime(0.0001, now, 0.015);
+        const oldOsc = this.osc;
+        setTimeout(() => { try { oldOsc.stop(); oldOsc.disconnect(); } catch (e) {} }, 60);
+      } catch (e) {}
+    }
+    this.osc = null;
+    this.gain = null;
+    this.owner = null;
+    this.syncButtons();
+  },
+
+  syncButtons() {
+    const b1 = document.getElementById('dson-btn-audio');
+    const b2 = document.getElementById('ison-btn-audio');
+    if (b1) {
+      const on = this.owner === 'dson';
+      b1.textContent = on ? '🔊 Couper l\'audio' : '🔇 Activer l\'audio';
+      b1.className = on ? 'btn btn-emerald btn-sm' : 'btn btn-coral btn-sm';
+    }
+    if (b2) {
+      const on = this.owner === 'ison';
+      b2.textContent = on ? '🔊 Couper l\'audio' : '🔇 Activer l\'audio';
+      b2.className = on ? 'btn btn-emerald btn-sm' : 'btn btn-coral btn-sm';
+    }
+  }
+};
+
+/* =========================================================
+   3. NAVIGATION ONGLETS & SOUS-MODES
+   ========================================================= */
+let activeTab = 'diff';
+let activeDMode = 'lum';
+let activeIMode = 'young';
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    AudioManager.stop();
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    activeTab = btn.dataset.tab;
+    document.getElementById('tab-' + activeTab).classList.add('active');
+    setTimeout(redrawStatic, 20);
+  });
+});
+
+document.querySelectorAll('[data-dmode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    AudioManager.stop();
+    document.querySelectorAll('[data-dmode]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeDMode = btn.dataset.dmode;
+    ['lum', 'eau', 'son'].forEach(m => {
+      document.getElementById('dmode-' + m).style.display = (m === activeDMode) ? 'block' : 'none';
+    });
+    setTimeout(redrawStatic, 20);
+  });
+});
+
+document.querySelectorAll('[data-imode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    AudioManager.stop();
+    document.querySelectorAll('[data-imode]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeIMode = btn.dataset.imode;
+    ['young', 'eau', 'son'].forEach(m => {
+      document.getElementById('imode-' + m).style.display = (m === activeIMode) ? 'block' : 'none';
+    });
+    setTimeout(redrawStatic, 20);
+  });
+});
+
+/* =========================================================
+   4. OUTILS VECTORIELS COMMUNS (GRILLE, RÈGLE A-B, RAPPORTEUR)
+   ========================================================= */
+function drawGridAndScale(ctx, w, h, worldW, worldH, unit) {
+  const stepUnit = worldW <= 10 ? 1 : 2;
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = stepUnit; x < worldW; x += stepUnit) {
+    const px = (x / worldW) * w;
+    ctx.moveTo(px, 0); ctx.lineTo(px, h);
+  }
+  for (let y = stepUnit; y < worldH; y += stepUnit) {
+    const py = (y / worldH) * h;
+    ctx.moveTo(0, py); ctx.lineTo(w, py);
+  }
+  ctx.stroke();
+
+  // Calibrated scale bar (bottom-left)
+  const barUnits = stepUnit;
+  const barPx = (barUnits / worldW) * w;
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+  ctx.fillRect(10, h - 28, barPx + 24, 20);
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(18, h - 14); ctx.lineTo(18 + barPx, h - 14);
+  ctx.moveTo(18, h - 18); ctx.lineTo(18, h - 10);
+  ctx.moveTo(18 + barPx, h - 18); ctx.lineTo(18 + barPx, h - 10);
+  ctx.stroke();
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '700 10px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(`${barUnits} ${unit}`, 18 + barPx / 2, h - 17);
+}
+
+function drawRulerAB(ctx, w, h, r, worldW, worldH, unit, lam) {
+  const ax = r.ax * w, ay = r.ay * h;
+  const bx = r.bx * w, by = r.by * h;
+  const dx = (r.bx - r.ax) * worldW;
+  const dy = (r.by - r.ay) * worldH;
+  const dist = Math.hypot(dx, dy);
+
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+
+  // Handles A and B
+  [[ax, ay, 'A'], [bx, by, 'B']].forEach(([px, py, lbl]) => {
+    ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2);
+    ctx.fillStyle = '#fbbf24'; ctx.fill();
+    ctx.strokeStyle = '#0b1120'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#0b1120'; ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(lbl, px, py + 3.5);
+  });
+
+  // Label pill at midpoint
+  const mx = (ax + bx) / 2, my = (ay + by) / 2 - 12;
+  const txt = `${dist.toFixed(2)} ${unit} (${(dist / lam).toFixed(2)} λ)`;
+  ctx.font = '700 10.5px monospace';
+  const tw = ctx.measureText(txt).width + 12;
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+  ctx.fillRect(mx - tw / 2, my - 10, tw, 17);
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1;
+  ctx.strokeRect(mx - tw / 2, my - 10, tw, 17);
+  ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center';
+  ctx.fillText(txt, mx, my + 2);
+
+  return { dist, dx: Math.abs(dx), dy: Math.abs(dy), ratio: dist / lam };
+}
+
+function drawProtractor(ctx, w, h, oxNorm, oyNorm, pHandle, thetaThRad) {
+  const ox = oxNorm * w, oy = oyNorm * h;
+  const hx = pHandle.x * w, hy = pHandle.y * h;
+  const rad = Math.min(w, h) * 0.28;
+  const ang = Math.atan2(hy - oy, Math.max(10, hx - ox));
+
+  // Reference horizontal axis
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + rad * 1.35, oy); ctx.stroke();
+
+  // Theoretical diffraction cone if valid (< 85 deg)
+  if (thetaThRad > 0 && thetaThRad < 1.45) {
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+    ctx.beginPath();
+    ctx.moveTo(ox, oy); ctx.lineTo(ox + rad * 1.4 * Math.cos(thetaThRad), oy - rad * 1.4 * Math.sin(thetaThRad));
+    ctx.moveTo(ox, oy); ctx.lineTo(ox + rad * 1.4 * Math.cos(thetaThRad), oy + rad * 1.4 * Math.sin(thetaThRad));
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // Protractor arc
+  ctx.strokeStyle = 'rgba(52, 211, 153, 0.85)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(ox, oy, rad * 0.65, Math.min(0, ang), Math.max(0, ang));
+  ctx.stroke();
+
+  // Movable ray
+  ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(hx, hy); ctx.stroke();
+
+  // Handle
+  ctx.beginPath(); ctx.arc(hx, hy, 9, 0, Math.PI * 2);
+  ctx.fillStyle = '#34d399'; ctx.fill();
+  ctx.strokeStyle = '#0b1120'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#0b1120'; ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('θ', hx, hy + 3.5);
+
+  const absRad = Math.abs(ang);
+  const absDeg = absRad * 180 / Math.PI;
+  return { absRad, absDeg };
+}
+
+function attach2DToolsPointer(cv, state) {
+  cv.addEventListener('pointerdown', (e) => {
+    cv.setPointerCapture(e.pointerId);
+    const { nx, ny } = getNormCoords(cv, e.clientX, e.clientY);
+    const dProbe = Math.hypot(nx - state.probe.x, ny - state.probe.y);
+    const dA = state.showRuler ? Math.hypot(nx - state.ruler.ax, ny - state.ruler.ay) : 9;
+    const dB = state.showRuler ? Math.hypot(nx - state.ruler.bx, ny - state.ruler.by) : 9;
+    const dP = (state.showProt && state.prot) ? Math.hypot(nx - state.prot.x, ny - state.prot.y) : 9;
+
+    const minD = Math.min(dProbe, dA, dB, dP);
+    if (minD < 0.08) {
+      if (minD === dA) state.drag = 'A';
+      else if (minD === dB) state.drag = 'B';
+      else if (minD === dP) state.drag = 'P';
+      else state.drag = 'probe';
+    } else {
+      state.drag = 'probe';
+      state.probe.x = Math.max(state.minProbeX || 0.05, nx);
+      state.probe.y = ny;
+    }
+  });
+
+  cv.addEventListener('pointermove', (e) => {
+    if (!state.drag) return;
+    const { nx, ny } = getNormCoords(cv, e.clientX, e.clientY);
+    if (state.drag === 'A') { state.ruler.ax = nx; state.ruler.ay = ny; }
+    else if (state.drag === 'B') { state.ruler.bx = nx; state.ruler.by = ny; }
+    else if (state.drag === 'P' && state.prot) { state.prot.x = Math.max((state.wallX || 0.25) + 0.05, nx); state.prot.y = ny; }
+    else if (state.drag === 'probe') { state.probe.x = Math.max(state.minProbeX || 0.05, nx); state.probe.y = ny; }
+  });
+
+  const endDrag = () => { state.drag = null; };
+  cv.addEventListener('pointerup', endDrag);
+  cv.addEventListener('pointercancel', endDrag);
+}
+
+/* =========================================================
+   5. ONGLET 1A : DIFFRACTION LUMIÈRE (LASER + FENTE)
+   ========================================================= */
+const dlState = { cA: 0.36, cB: 0.64, drag: null };
+
+function updateDL() {
+  const lamNm = parseFloat(document.getElementById('dl-lam').value);
+  const aUm = parseFloat(document.getElementById('dl-a').value);
+  const D = parseFloat(document.getElementById('dl-D').value);
+  const th = (lamNm * 1e-9) / (aUm * 1e-6);
+  const Lmm = 2 * th * D * 1000;
+  const halfMm = 45;
+  const abMm = Math.abs(dlState.cB - dlState.cA) * 2 * halfMm;
+
+  document.getElementById('dl-lbl-lam').textContent = `${lamNm} nm`;
+  document.getElementById('dl-lbl-a').textContent = `${aUm} µm`;
+  document.getElementById('dl-lbl-D').textContent = `${D.toFixed(2)} m`;
+  document.getElementById('dl-pill').textContent = `θ = ${(th * 1000).toFixed(2)} mrad`;
+  document.getElementById('dl-val-th').textContent = `${(th * 1000).toFixed(2)} mrad`;
+  document.getElementById('dl-val-L').textContent = `${Lmm.toFixed(1)} mm`;
+  document.getElementById('dl-val-ab').textContent = `${abMm.toFixed(1)} mm`;
+
+  // Top view
+  const top = setupCanvas(document.getElementById('cv-dl-top'));
+  const tctx = top.ctx, tw = top.w, thH = top.h;
+  tctx.clearRect(0, 0, tw, thH);
+  const midY = thH / 2, xLas = 32, xSlit = tw * 0.34;
+  const xScr = xSlit + tw * 0.56 * (0.45 + 0.55 * (D - 0.5) / 2.5);
+  const [r, g, b] = wlToRGB(lamNm);
+  tctx.fillStyle = '#334155'; tctx.fillRect(xLas - 22, midY - 12, 44, 24);
+  tctx.fillStyle = '#fff'; tctx.font = '700 10px sans-serif'; tctx.textAlign = 'center';
+  tctx.fillText('LASER', xLas, midY + 4);
+  tctx.strokeStyle = `rgb(${r},${g},${b})`; tctx.lineWidth = 3.5;
+  tctx.beginPath(); tctx.moveTo(xLas + 22, midY); tctx.lineTo(xSlit, midY); tctx.stroke();
+
+  const coneH = Math.min(thH * 0.42, Math.max(8, Lmm * 1.3));
+  tctx.fillStyle = `rgba(${r},${g},${b},0.35)`;
+  tctx.beginPath(); tctx.moveTo(xSlit, midY - 2); tctx.lineTo(xScr, midY - coneH); tctx.lineTo(xScr, midY + coneH); tctx.lineTo(xSlit, midY + 2); tctx.fill();
+  tctx.strokeStyle = '#94a3b8'; tctx.lineWidth = 3;
+  tctx.beginPath(); tctx.moveTo(xSlit, 14); tctx.lineTo(xSlit, midY - 6); tctx.moveTo(xSlit, midY + 6); tctx.lineTo(xSlit, thH - 14); tctx.stroke();
+  tctx.strokeStyle = '#e2e8f0'; tctx.lineWidth = 4;
+  tctx.beginPath(); tctx.moveTo(xScr, 12); tctx.lineTo(xScr, thH - 12); tctx.stroke();
+  tctx.fillStyle = '#cbd5e1'; tctx.font = '600 10.5px sans-serif';
+  tctx.fillText(`D = ${D.toFixed(2)} m`, (xSlit + xScr) / 2, thH - 6);
+
+  // Screen + I(x)
+  const scr = setupCanvas(document.getElementById('cv-dl-screen'));
+  const sctx = scr.ctx, sw = scr.w, sh = scr.h;
+  sctx.clearRect(0, 0, sw, sh);
+  for (let px = 0; px < sw; px++) {
+    const xMm = ((px / sw) - 0.5) * 2 * halfMm;
+    const u = Math.PI * (aUm * 1e-6) * (xMm * 1e-3) / ((lamNm * 1e-9) * D);
+    const vis = Math.pow(sinc2(u), 0.45);
+    sctx.fillStyle = `rgb(${Math.round(r * vis)},${Math.round(g * vis)},${Math.round(b * vis)})`;
+    sctx.fillRect(px, 16, 1, 64);
+  }
+  sctx.beginPath();
+  for (let px = 0; px < sw; px += 2) {
+    const xMm = ((px / sw) - 0.5) * 2 * halfMm;
+    const u = Math.PI * (aUm * 1e-6) * (xMm * 1e-3) / ((lamNm * 1e-9) * D);
+    const y = sh - 28 - sinc2(u) * 72;
+    if (px === 0) sctx.moveTo(px, y); else sctx.lineTo(px, y);
+  }
+  sctx.strokeStyle = `rgb(${r},${g},${b})`; sctx.lineWidth = 2; sctx.stroke();
+
+  // Ruler A & B
+  [dlState.cA, dlState.cB].forEach((c, idx) => {
+    const px = c * sw;
+    sctx.strokeStyle = '#fbbf24'; sctx.lineWidth = 2; sctx.setLineDash([4, 3]);
+    sctx.beginPath(); sctx.moveTo(px, 6); sctx.lineTo(px, sh - 22); sctx.stroke(); sctx.setLineDash([]);
+    sctx.fillStyle = '#fbbf24'; sctx.font = '700 10px monospace'; sctx.textAlign = 'center';
+    sctx.fillText(idx === 0 ? 'A' : 'B', px, 13);
+  });
+  sctx.fillStyle = '#94a3b8'; sctx.font = '10px monospace'; sctx.textAlign = 'center';
+  for (let mm = -40; mm <= 40; mm += 10) {
+    sctx.fillText(mm + 'mm', ((mm / (2 * halfMm)) + 0.5) * sw, sh - 6);
+  }
+}
+
+const cvDLScr = document.getElementById('cv-dl-screen');
+cvDLScr.addEventListener('pointerdown', (e) => {
+  cvDLScr.setPointerCapture(e.pointerId);
+  const { nx } = getNormCoords(cvDLScr, e.clientX, e.clientY);
+  dlState.drag = Math.abs(nx - dlState.cA) < Math.abs(nx - dlState.cB) ? 'A' : 'B';
+  if (dlState.drag === 'A') dlState.cA = nx; else dlState.cB = nx;
+  updateDL();
+});
+cvDLScr.addEventListener('pointermove', (e) => {
+  if (!dlState.drag) return;
+  const { nx } = getNormCoords(cvDLScr, e.clientX, e.clientY);
+  if (dlState.drag === 'A') dlState.cA = nx; else dlState.cB = nx;
+  updateDL();
+});
+cvDLScr.addEventListener('pointerup', () => { dlState.drag = null; });
+['dl-lam', 'dl-a', 'dl-D'].forEach(id => document.getElementById(id).addEventListener('input', updateDL));
+document.querySelectorAll('.dl-qwl').forEach(b => b.addEventListener('click', () => { document.getElementById('dl-lam').value = b.dataset.wl; updateDL(); }));
+
+/* =========================================================
+   6. ONGLET 1B : CUVE À ONDES 2D — DIFFRACTION EAU (OFFSCREEN HD)
+   ========================================================= */
+const offscreen = document.createElement('canvas');
+offscreen.width = 180;
+offscreen.height = 110;
+const offCtx = offscreen.getContext('2d');
+const offImg = offCtx.createImageData(180, 110);
+
+const deauState = {
+  playing: true,
+  phase: 0,
+  mode: 'wave', // 'wave' | 'intensity'
+  showGrid: true,
+  showRuler: true,
+  showProt: true,
+  wallX: 0.25,
+  minProbeX: 0.27,
+  worldW: 18, worldH: 11,
+  probe: { x: 0.62, y: 0.36 },
+  ruler: { ax: 0.42, ay: 0.78, bx: 0.70, by: 0.78 },
+  prot: { x: 0.56, y: 0.30 },
+  drag: null
+};
+attach2DToolsPointer(document.getElementById('cv-deau'), deauState);
+
+document.getElementById('deau-btn-play').addEventListener('click', (e) => {
+  deauState.playing = !deauState.playing;
+  e.target.textContent = deauState.playing ? '⏸️ Pause / Strobo' : '▶️ Lecture';
+  e.target.classList.toggle('active-emerald', deauState.playing);
+});
+document.getElementById('deau-btn-step').addEventListener('click', () => {
+  deauState.playing = false;
+  document.getElementById('deau-btn-play').textContent = '▶️ Lecture';
+  document.getElementById('deau-btn-play').classList.remove('active-emerald');
+  deauState.phase += 0.45;
+  renderDEau();
+});
+document.getElementById('deau-btn-mode').addEventListener('click', (e) => {
+  deauState.mode = deauState.mode === 'wave' ? 'intensity' : 'wave';
+  e.target.textContent = deauState.mode === 'wave' ? '🌊 Ondes / Intensité' : '📊 Intensité / Ondes';
+});
+document.getElementById('deau-btn-grid').addEventListener('click', (e) => {
+  deauState.showGrid = !deauState.showGrid; e.target.classList.toggle('active', deauState.showGrid);
+});
+document.getElementById('deau-btn-ruler').addEventListener('click', (e) => {
+  deauState.showRuler = !deauState.showRuler; e.target.classList.toggle('active-amber', deauState.showRuler);
+});
+document.getElementById('deau-btn-prot').addEventListener('click', (e) => {
+  deauState.showProt = !deauState.showProt; e.target.classList.toggle('active-emerald', deauState.showProt);
+});
+
+function renderDEau() {
+  const f = parseFloat(document.getElementById('deau-f').value);
+  const v = parseFloat(document.getElementById('deau-v').value);
+  const a = parseFloat(document.getElementById('deau-a').value);
+  const lam = v / f; // cm
+  document.getElementById('deau-lbl-f').textContent = `${f.toFixed(1)} Hz`;
+  document.getElementById('deau-lbl-v').textContent = `${v.toFixed(1)} cm/s`;
+  document.getElementById('deau-lbl-a').textContent = `${a.toFixed(1)} cm`;
+  document.getElementById('deau-m-lam').textContent = `${lam.toFixed(2)} cm`;
+
+  const crit = document.getElementById('deau-crit');
+  if (a <= lam * 1.15) { crit.className = 'status-pill pill-ok'; crit.textContent = 'a ≤ λ : Diffraction marquée'; }
+  else if (a <= lam * 2.3) { crit.className = 'status-pill pill-warn'; crit.textContent = 'a ≈ 2λ : Diffraction modérée'; }
+  else { crit.className = 'status-pill pill-info'; crit.textContent = 'a ≫ λ : Diffraction faible'; }
+
+  const ow = 180, oh = 110;
+  const wallOx = Math.round(deauState.wallX * ow);
+  const k = (2 * Math.PI) / lam;
+  const data = offImg.data;
+  const wXcm = deauState.wallX * deauState.worldW;
+  const midYcm = deauState.worldH / 2;
+
+  for (let py = 0; py < oh; py++) {
+    const yCm = (py / oh) * deauState.worldH;
+    const dy = yCm - midYcm;
+    for (let px = 0; px < ow; px++) {
+      const idx = (py * ow + px) * 4;
+      const xCm = (px / ow) * deauState.worldW;
+      let val = 0;
+      if (px < wallOx) {
+        val = deauState.mode === 'wave' ? Math.sin(k * xCm - deauState.phase) : 0.7;
+      } else {
+        const dx = Math.max(0.05, xCm - wXcm);
+        const r = Math.hypot(dx, dy);
+        const sinT = dy / r;
+        const env = Math.sqrt(sinc2(Math.PI * (a / lam) * sinT)) / Math.sqrt(1 + r * 0.22);
+        val = deauState.mode === 'wave' ? env * Math.sin(k * r - deauState.phase) : env * env * 1.8;
+      }
+      if (deauState.mode === 'wave') {
+        const c = Math.max(0, Math.min(255, Math.round(128 + val * 110)));
+        data[idx] = Math.round(c * 0.14); data[idx + 1] = Math.round(c * 0.68); data[idx + 2] = c; data[idx + 3] = 255;
+      } else {
+        const c = Math.max(0, Math.min(255, Math.round(val * 255)));
+        data[idx] = Math.round(c * 0.2); data[idx + 1] = Math.round(c * 0.85); data[idx + 2] = c; data[idx + 3] = 255;
+      }
+    }
+  }
+  offCtx.putImageData(offImg, 0, 0);
+
+  const cv = document.getElementById('cv-deau');
+  const { ctx, w, h } = setupCanvas(cv);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(offscreen, 0, 0, w, h);
+
+  if (deauState.showGrid) drawGridAndScale(ctx, w, h, deauState.worldW, deauState.worldH, 'cm');
+
+  // Barrier with slit a
+  const wx = deauState.wallX * w;
+  const slitPx = (a / deauState.worldH) * h;
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(wx - 4, 0, 8, Math.max(0, (h - slitPx) / 2));
+  ctx.fillRect(wx - 4, (h + slitPx) / 2, 8, Math.max(0, (h - slitPx) / 2));
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(wx - 4, 0, 8, Math.max(0, (h - slitPx) / 2));
+  ctx.strokeRect(wx - 4, (h + slitPx) / 2, 8, Math.max(0, (h - slitPx) / 2));
+
+  // Protractor
+  const thTh = lam / a;
+  if (deauState.showProt) {
+    const pm = drawProtractor(ctx, w, h, deauState.wallX, 0.5, deauState.prot, thTh);
+    document.getElementById('deau-m-th').textContent = `${pm.absDeg.toFixed(1)}° (${pm.absRad.toFixed(2)} rad)`;
+  }
+  document.getElementById('deau-m-thth').textContent = thTh < 1.5 ? `${(thTh * 180 / Math.PI).toFixed(1)}° (${thTh.toFixed(2)} rad)` : '> 90° (onde circulaire)';
+
+  // Ruler A-B
+  if (deauState.showRuler) {
+    const rm = drawRulerAB(ctx, w, h, deauState.ruler, deauState.worldW, deauState.worldH, 'cm', lam);
+    document.getElementById('deau-m-d').textContent = `${rm.dist.toFixed(2)} cm`;
+    document.getElementById('deau-m-dxy').textContent = `${rm.dx.toFixed(1)} / ${rm.dy.toFixed(1)} cm | ${rm.ratio.toFixed(2)} λ`;
+  }
+
+  // Probe
+  const prX = deauState.probe.x * w, prY = deauState.probe.y * h;
+  const dxCm = (deauState.probe.x - deauState.wallX) * deauState.worldW;
+  const dyCm = (deauState.probe.y - 0.5) * deauState.worldH;
+  const rCm = Math.hypot(dxCm, dyCm);
+  const ampProbe = Math.sqrt(sinc2(Math.PI * (a / lam) * (dyCm / Math.max(0.1, rCm))));
+  document.getElementById('deau-s-xy').textContent = `${dxCm.toFixed(1)} cm, ${(-dyCm).toFixed(1)} cm`;
+  document.getElementById('deau-s-r').textContent = `${rCm.toFixed(2)} cm`;
+  document.getElementById('deau-s-amp').textContent = `${Math.round(ampProbe * 100)} %`;
+
+  ctx.beginPath(); ctx.arc(prX, prY, 9, 0, Math.PI * 2);
+  ctx.fillStyle = '#f87171'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+
+  // Mini-oscilloscope y(t)
+  const osc = setupCanvas(document.getElementById('cv-deau-osc'));
+  osc.ctx.clearRect(0, 0, osc.w, osc.h);
+  osc.ctx.strokeStyle = 'rgba(148,163,184,0.25)';
+  osc.ctx.beginPath(); osc.ctx.moveTo(0, osc.h / 2); osc.ctx.lineTo(osc.w, osc.h / 2); osc.ctx.stroke();
+  osc.ctx.beginPath();
+  for (let x = 0; x < osc.w; x += 2) {
+    const y = osc.h / 2 - ampProbe * (osc.h * 0.36) * Math.sin(x * 0.055 - deauState.phase);
+    if (x === 0) osc.ctx.moveTo(x, y); else osc.ctx.lineTo(x, y);
+  }
+  osc.ctx.strokeStyle = '#38bdf8'; osc.ctx.lineWidth = 2.2; osc.ctx.stroke();
+  osc.ctx.fillStyle = '#cbd5e1'; osc.ctx.font = '700 10px sans-serif';
+  osc.ctx.fillText(`Oscilloscope sonde : y(t) — Amplitude ${Math.round(ampProbe * 100)} %`, 8, 14);
+}
+
+/* =========================================================
+   7. ONGLET 1C : SON & PORTE 2D + AUDIO PROPRE
+   ========================================================= */
+const dsonState = {
+  playing: true,
+  phase: 0,
+  mode: 'wave',
+  showGrid: true,
+  showRuler: true,
+  showProt: true,
+  wallX: 0.24,
+  minProbeX: 0.26,
+  worldW: 9.0, worldH: 5.5,
+  probe: { x: 0.65, y: 0.28 },
+  ruler: { ax: 0.40, ay: 0.80, bx: 0.72, by: 0.80 },
+  prot: { x: 0.54, y: 0.28 },
+  drag: null
+};
+attach2DToolsPointer(document.getElementById('cv-dson'), dsonState);
+
+document.getElementById('dson-btn-play').addEventListener('click', (e) => {
+  dsonState.playing = !dsonState.playing;
+  e.target.textContent = dsonState.playing ? '⏸️ Pause' : '▶️ Lecture';
+  e.target.classList.toggle('active-emerald', dsonState.playing);
+});
+document.getElementById('dson-btn-step').addEventListener('click', () => {
+  dsonState.playing = false;
+  document.getElementById('dson-btn-play').textContent = '▶️ Lecture';
+  document.getElementById('dson-btn-play').classList.remove('active-emerald');
+  dsonState.phase += 0.45;
+  renderDSon();
+});
+document.getElementById('dson-btn-mode').addEventListener('click', (e) => {
+  dsonState.mode = dsonState.mode === 'wave' ? 'intensity' : 'wave';
+  e.target.textContent = dsonState.mode === 'wave' ? '🌊 Ondes / Carte dB' : '📊 Carte dB / Ondes';
+});
+document.getElementById('dson-btn-grid').addEventListener('click', (e) => { dsonState.showGrid = !dsonState.showGrid; e.target.classList.toggle('active', dsonState.showGrid); });
+document.getElementById('dson-btn-ruler').addEventListener('click', (e) => { dsonState.showRuler = !dsonState.showRuler; e.target.classList.toggle('active-amber', dsonState.showRuler); });
+document.getElementById('dson-btn-prot').addEventListener('click', (e) => { dsonState.showProt = !dsonState.showProt; e.target.classList.toggle('active-emerald', dsonState.showProt); });
+document.querySelectorAll('.dson-qf').forEach(b => b.addEventListener('click', () => { document.getElementById('dson-f').value = b.dataset.f; }));
+document.getElementById('dson-btn-audio').addEventListener('click', () => {
+  const f = parseFloat(document.getElementById('dson-f').value);
+  const vol = parseFloat(document.getElementById('dson-vol').value);
+  AudioManager.start('dson', f, 0.5, vol);
+});
+
+function renderDSon() {
+  const f = parseFloat(document.getElementById('dson-f').value);
+  const a = parseFloat(document.getElementById('dson-a').value);
+  const T = parseFloat(document.getElementById('dson-T').value);
+  const v = 331.3 * Math.sqrt(1 + T / 273.15);
+  const lam = v / f;
+
+  document.getElementById('dson-lbl-f').textContent = `${f} Hz (λ = ${lam.toFixed(2)} m)`;
+  document.getElementById('dson-lbl-a').textContent = `${a.toFixed(2)} m`;
+  document.getElementById('dson-lbl-v').textContent = `${T} °C (${v.toFixed(0)} m/s)`;
+
+  const crit = document.getElementById('dson-crit');
+  if (a <= lam * 1.15) { crit.className = 'status-pill pill-ok'; crit.textContent = 'Diffraction marquée (a ≲ λ)'; }
+  else if (a <= lam * 2.5) { crit.className = 'status-pill pill-warn'; crit.textContent = 'Diffraction modérée'; }
+  else { crit.className = 'status-pill pill-err'; crit.textContent = 'Diffraction faible (faisceau directif)'; }
+
+  const ow = 180, oh = 110;
+  const wallOx = Math.round(dsonState.wallX * ow);
+  const k = (2 * Math.PI) / lam;
+  const data = offImg.data;
+  const wXm = dsonState.wallX * dsonState.worldW;
+  const midYm = dsonState.worldH / 2;
+
+  for (let py = 0; py < oh; py++) {
+    const yM = (py / oh) * dsonState.worldH;
+    const dy = yM - midYm;
+    for (let px = 0; px < ow; px++) {
+      const idx = (py * ow + px) * 4;
+      const xM = (px / ow) * dsonState.worldW;
+      if (px < wallOx) {
+        const val = dsonState.mode === 'wave' ? (128 + 80 * Math.sin(k * xM - dsonState.phase)) : 170;
+        data[idx] = Math.round(val * 0.25); data[idx + 1] = Math.round(val * 0.65); data[idx + 2] = Math.round(val); data[idx + 3] = 255;
+      } else {
+        const dx = Math.max(0.05, xM - wXm);
+        const r = Math.hypot(dx, dy);
+        const env = Math.sqrt(sinc2(Math.PI * (a / lam) * (dy / r))) / Math.sqrt(1 + r * 0.25);
+        if (dsonState.mode === 'wave') {
+          const c = Math.max(0, Math.min(255, Math.round(128 + env * Math.sin(k * r - dsonState.phase) * 115)));
+          data[idx] = Math.round(c * 0.18); data[idx + 1] = Math.round(c * 0.72); data[idx + 2] = c; data[idx + 3] = 255;
+        } else {
+          const c = Math.max(0, Math.min(255, Math.round(env * 255)));
+          data[idx] = c; data[idx + 1] = Math.round(c * 0.45); data[idx + 2] = Math.round(255 - c * 0.5); data[idx + 3] = 255;
+        }
+      }
+    }
+  }
+  offCtx.putImageData(offImg, 0, 0);
+
+  const cv = document.getElementById('cv-dson');
+  const { ctx, w, h } = setupCanvas(cv);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(offscreen, 0, 0, w, h);
+
+  if (dsonState.showGrid) drawGridAndScale(ctx, w, h, dsonState.worldW, dsonState.worldH, 'm');
+
+  const wx = dsonState.wallX * w;
+  const doorPx = (a / dsonState.worldH) * h;
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(wx - 5, 0, 10, Math.max(0, (h - doorPx) / 2));
+  ctx.fillRect(wx - 5, (h + doorPx) / 2, 10, Math.max(0, (h - doorPx) / 2));
+
+  const thTh = lam / a;
+  if (dsonState.showProt) {
+    const pm = drawProtractor(ctx, w, h, dsonState.wallX, 0.5, dsonState.prot, thTh);
+    document.getElementById('dson-m-th').textContent = `${pm.absDeg.toFixed(1)}° | ${thTh < 1.5 ? (thTh * 180 / Math.PI).toFixed(1) + '°' : '> 90°'}`;
+  }
+  if (dsonState.showRuler) {
+    const rm = drawRulerAB(ctx, w, h, dsonState.ruler, dsonState.worldW, dsonState.worldH, 'm', lam);
+    document.getElementById('dson-m-d').textContent = `${rm.dist.toFixed(2)} m | ${rm.ratio.toFixed(2)} λ`;
+  }
+
+  // Mic
+  const mx = dsonState.probe.x * w, my = dsonState.probe.y * h;
+  const dxM = (dsonState.probe.x - dsonState.wallX) * dsonState.worldW;
+  const dyM = (dsonState.probe.y - 0.5) * dsonState.worldH;
+  const rM = Math.hypot(dxM, dyM);
+  const angMic = Math.abs(Math.atan2(dyM, Math.max(0.05, dxM))) * 180 / Math.PI;
+  const ampMic = Math.sqrt(sinc2(Math.PI * (a / lam) * (dyM / Math.max(0.1, rM)))) / Math.sqrt(1 + rM * 0.15);
+  const dB = Math.max(30, 85 + 20 * Math.log10(Math.max(0.002, ampMic)));
+
+  document.getElementById('dson-s-xy').textContent = `${dxM.toFixed(2)} m, ${(-dyM).toFixed(2)} m`;
+  document.getElementById('dson-s-rth').textContent = `${rM.toFixed(2)} m | ${angMic.toFixed(1)}°`;
+  document.getElementById('dson-s-lvl').textContent = `${Math.round(ampMic * 100)} % | ${dB.toFixed(1)} dB`;
+  document.getElementById('dson-db-live').textContent = `${dB.toFixed(1)} dB`;
+  document.getElementById('dson-vu').style.width = `${Math.min(100, Math.round(ampMic * 100))}%`;
+
+  const vol = parseFloat(document.getElementById('dson-vol').value);
+  AudioManager.update('dson', f, ampMic, vol);
+
+  ctx.beginPath(); ctx.arc(mx, my, 11, 0, Math.PI * 2);
+  ctx.fillStyle = '#f87171'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('🎤', mx, my + 4);
+
+  // Oscilloscope p(t)
+  const osc = setupCanvas(document.getElementById('cv-dson-osc'));
+  osc.ctx.clearRect(0, 0, osc.w, osc.h);
+  osc.ctx.beginPath();
+  for (let x = 0; x < osc.w; x += 2) {
+    const y = osc.h / 2 - ampMic * (osc.h * 0.36) * Math.sin(x * 0.05 - dsonState.phase);
+    if (x === 0) osc.ctx.moveTo(x, y); else osc.ctx.lineTo(x, y);
+  }
+  osc.ctx.strokeStyle = '#34d399'; osc.ctx.lineWidth = 2.2; osc.ctx.stroke();
+  osc.ctx.fillStyle = '#cbd5e1'; osc.ctx.font = '700 10px sans-serif';
+  osc.ctx.fillText(`Oscilloscope micro : p(t) — L = ${dB.toFixed(1)} dB`, 8, 14);
+}
+
+/* =========================================================
+   8. ONGLET 2A : INTERFÉRENCES FENTES D'YOUNG
+   ========================================================= */
+const iyState = { cA: 0.50, cB: 0.76, drag: null, env: true, white: false };
+
+function updateIY() {
+  const lamNm = parseFloat(document.getElementById('iy-lam').value);
+  const bMm = parseFloat(document.getElementById('iy-b').value);
+  const D = parseFloat(document.getElementById('iy-D').value);
+  const iMm = ((lamNm * 1e-9) * D / (bMm * 1e-3)) * 1000;
+  const halfMm = 16;
+  const abMm = Math.abs(iyState.cB - iyState.cA) * 2 * halfMm;
+
+  document.getElementById('iy-lbl-lam').textContent = iyState.white ? 'Lumière blanche' : `${lamNm} nm`;
+  document.getElementById('iy-lbl-b').textContent = `${bMm.toFixed(2)} mm`;
+  document.getElementById('iy-lbl-D').textContent = `${D.toFixed(2)} m`;
+  document.getElementById('iy-val-i').textContent = `${iMm.toFixed(2)} mm`;
+  document.getElementById('iy-val-ab').textContent = `${abMm.toFixed(1)} mm`;
+  document.getElementById('iy-val-ni').textContent = `${(abMm / iMm).toFixed(2)} i`;
+
+  const scr = setupCanvas(document.getElementById('cv-iy-screen'));
+  const ctx = scr.ctx, w = scr.w, h = scr.h;
+  ctx.clearRect(0, 0, w, h);
+  const wls = [430, 470, 510, 550, 590, 630, 670];
+
+  for (let px = 0; px < w; px++) {
+    const xMm = ((px / w) - 0.5) * 2 * halfMm;
+    let R = 0, G = 0, B = 0;
+    if (iyState.white) {
+      for (const wl of wls) {
+        const c = Math.cos(Math.PI * (bMm * 1e-3) * (xMm * 1e-3) / ((wl * 1e-9) * D));
+        const env = iyState.env ? sinc2(Math.PI * 60e-6 * (xMm * 1e-3) / ((wl * 1e-9) * D)) : 1;
+        const [r, g, b] = wlToRGB(wl);
+        R += r * c * c * env; G += g * c * c * env; B += b * c * c * env;
+      }
+      R = Math.min(255, Math.round(R / 2.8)); G = Math.min(255, Math.round(G / 2.8)); B = Math.min(255, Math.round(B / 2.8));
+    } else {
+      const c = Math.cos(Math.PI * (bMm * 1e-3) * (xMm * 1e-3) / ((lamNm * 1e-9) * D));
+      const env = iyState.env ? sinc2(Math.PI * 60e-6 * (xMm * 1e-3) / ((lamNm * 1e-9) * D)) : 1;
+      const I = Math.pow(c * c * env, 0.65);
+      const [r, g, b] = wlToRGB(lamNm);
+      R = Math.round(r * I); G = Math.round(g * I); B = Math.round(b * I);
+    }
+    ctx.fillStyle = `rgb(${R},${G},${B})`;
+    ctx.fillRect(px, 18, 1, h - 40);
+  }
+
+  // Cursors A and B
+  [iyState.cA, iyState.cB].forEach((c, idx) => {
+    const px = c * w;
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(px, 14); ctx.lineTo(px, h - 20); ctx.stroke();
+    ctx.fillStyle = '#fbbf24'; ctx.font = '700 10px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(idx === 0 ? 'A' : 'B', px, 12);
+  });
+
+  // Intensity curve
+  const cur = setupCanvas(document.getElementById('cv-iy-curve'));
+  const cctx = cur.ctx;
+  cctx.clearRect(0, 0, cur.w, cur.h);
+  const [r, g, b] = wlToRGB(lamNm);
+  cctx.beginPath();
+  for (let px = 0; px < cur.w; px += 2) {
+    const xMm = ((px / cur.w) - 0.5) * 2 * halfMm;
+    const c = Math.cos(Math.PI * (bMm * 1e-3) * (xMm * 1e-3) / ((lamNm * 1e-9) * D));
+    const env = iyState.env ? sinc2(Math.PI * 60e-6 * (xMm * 1e-3) / ((lamNm * 1e-9) * D)) : 1;
+    const y = cur.h - 14 - (c * c * env) * (cur.h - 28);
+    if (px === 0) cctx.moveTo(px, y); else cctx.lineTo(px, y);
+  }
+  cctx.strokeStyle = iyState.white ? '#f8fafc' : `rgb(${r},${g},${b})`;
+  cctx.lineWidth = 2; cctx.stroke();
+}
+
+const cvIYScr = document.getElementById('cv-iy-screen');
+cvIYScr.addEventListener('pointerdown', (e) => {
+  cvIYScr.setPointerCapture(e.pointerId);
+  const { nx } = getNormCoords(cvIYScr, e.clientX, e.clientY);
+  iyState.drag = Math.abs(nx - iyState.cA) < Math.abs(nx - iyState.cB) ? 'A' : 'B';
+  if (iyState.drag === 'A') iyState.cA = nx; else iyState.cB = nx;
+  updateIY();
+});
+cvIYScr.addEventListener('pointermove', (e) => {
+  if (!iyState.drag) return;
+  const { nx } = getNormCoords(cvIYScr, e.clientX, e.clientY);
+  if (iyState.drag === 'A') iyState.cA = nx; else iyState.cB = nx;
+  updateIY();
+});
+cvIYScr.addEventListener('pointerup', () => { iyState.drag = null; });
+['iy-lam', 'iy-b', 'iy-D'].forEach(id => document.getElementById(id).addEventListener('input', updateIY));
+document.getElementById('iy-btn-env').addEventListener('click', (e) => { iyState.env = !iyState.env; e.target.classList.toggle('active', iyState.env); updateIY(); });
+document.getElementById('iy-btn-white').addEventListener('click', (e) => { iyState.white = !iyState.white; e.target.classList.toggle('active', iyState.white); updateIY(); });
+
+/* =========================================================
+   9. MOTEUR 2D INTERFÉRENCES PRÉCALCULÉ (FLOAT32ARRAY — 60 FPS)
+   Utilisé par Cuve à ondes 2D (2B) ET Haut-parleurs Son 2D (2C)
+   ========================================================= */
+function createInterfBuffer(ow, oh) {
+  return {
+    ow, oh,
+    d1: new Float32Array(ow * oh),
+    d2: new Float32Array(ow * oh),
+    lastB: -1
+  };
+}
+
+function updateInterfBuffer(buf, srcXNorm, bWorld, worldW, worldH) {
+  if (buf.lastB === bWorld) return;
+  buf.lastB = bWorld;
+  const sX = srcXNorm * worldW;
+  const s1Y = worldH / 2 - bWorld / 2;
+  const s2Y = worldH / 2 + bWorld / 2;
+  const { ow, oh, d1, d2 } = buf;
+  for (let py = 0; py < oh; py++) {
+    const y = (py / oh) * worldH;
+    const row = py * ow;
+    for (let px = 0; px < ow; px++) {
+      const x = (px / ow) * worldW;
+      d1[row + px] = Math.hypot(x - sX, y - s1Y);
+      d2[row + px] = Math.hypot(x - sX, y - s2Y);
+    }
+  }
+}
+
+function drawHyperbolasVector(ctx, w, h, srcXNorm, bWorld, worldW, worldH, lam, phi0) {
+  const sX = srcXNorm * worldW;
+  const s1Y = worldH / 2 - bWorld / 2;
+  const s2Y = worldH / 2 + bWorld / 2;
+  const maxK = Math.floor(bWorld / lam);
+
+  // Sample hyperbolas cleanly by scanning x columns for exact zero-crossings
+  const drawFamily = (isConstructive) => {
+    ctx.strokeStyle = isConstructive ? 'rgba(52, 211, 153, 0.55)' : 'rgba(248, 113, 113, 0.55)';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash(isConstructive ? [] : [4, 4]);
+
+    for (let k = -maxK; k <= maxK; k++) {
+      const shift = (phi0 > 1 ? 0.5 : 0) + (isConstructive ? 0 : 0.5);
+      const targetDel = (k + shift) * lam;
+      if (Math.abs(targetDel) >= bWorld * 0.98) continue;
+      // Hyperbola centered at (sX, worldH/2) with foci along y
+      const aHyp = Math.abs(targetDel) / 2;
+      const cHyp = bWorld / 2;
+      const bHyp = Math.sqrt(Math.max(0.0001, cHyp * cHyp - aHyp * aHyp));
+      const signY = targetDel >= 0 ? 1 : -1;
+
+      ctx.beginPath();
+      let started = false;
+      for (let t = 0; t <= 48; t++) {
+        const xOff = (t / 48) * (worldW - sX);
+        const yOff = signY * aHyp * Math.sqrt(1 + (xOff * xOff) / (bHyp * bHyp));
+        const px = ((sX + xOff) / worldW) * w;
+        const py = ((worldH / 2 + yOff) / worldH) * h;
+        if (py >= 0 && py <= h) {
+          if (!started) { ctx.moveTo(px, py); started = true; }
+          else ctx.lineTo(px, py);
+        }
+      }
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  };
+
+  drawFamily(true);
+  drawFamily(false);
+}
+
+function drawTripleOsc(cv, phase, dPhi, amp1, amp2) {
+  const { ctx, w, h } = setupCanvas(cv);
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = 'rgba(148,163,184,0.2)';
+  ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+  const mid = h / 2, sc = h * 0.21;
+
+  const plot = (fn, col, lw) => {
+    ctx.beginPath();
+    for (let x = 0; x < w; x += 2) {
+      const y = mid - fn(x * 0.045 - phase) * sc;
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke();
+  };
+  plot(t => amp1 * Math.sin(t), '#38bdf8', 1.4);
+  plot(t => amp2 * Math.sin(t + dPhi), '#a855f7', 1.4);
+  plot(t => amp1 * Math.sin(t) + amp2 * Math.sin(t + dPhi), '#fbbf24', 2.4);
+
+  ctx.fillStyle = '#cbd5e1'; ctx.font = '700 10px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('s₁(t) [cyan]  +  s₂(t) [violet]  =  Somme s₁+s₂ [jaune]', 8, 13);
+}
+
+/* --- 2B : CUVE À ONDES 2D (2 SOURCES EAU) --- */
+const ieauBuf = createInterfBuffer(180, 110);
+const ieauState = {
+  playing: true, phase: 0, mode: 'wave',
+  showHyp: true, showGrid: true, showRuler: true,
+  srcX: 0.14, worldW: 18, worldH: 11,
+  probe: { x: 0.62, y: 0.36 },
+  ruler: { ax: 0.36, ay: 0.80, bx: 0.66, by: 0.80 },
+  drag: null
+};
+attach2DToolsPointer(document.getElementById('cv-ieau'), ieauState);
+
+document.getElementById('ieau-btn-play').addEventListener('click', (e) => {
+  ieauState.playing = !ieauState.playing;
+  e.target.textContent = ieauState.playing ? '⏸️ Pause / Strobo' : '▶️ Lecture';
+  e.target.classList.toggle('active-emerald', ieauState.playing);
+});
+document.getElementById('ieau-btn-step').addEventListener('click', () => {
+  ieauState.playing = false;
+  document.getElementById('ieau-btn-play').textContent = '▶️ Lecture';
+  document.getElementById('ieau-btn-play').classList.remove('active-emerald');
+  ieauState.phase += 0.45;
+  renderIEau();
+});
+document.getElementById('ieau-btn-mode').addEventListener('click', (e) => {
+  ieauState.mode = ieauState.mode === 'wave' ? 'rms' : 'wave';
+  e.target.textContent = ieauState.mode === 'wave' ? '🌊 Ondes / RMS' : '📊 RMS / Ondes';
+});
+document.getElementById('ieau-btn-hyp').addEventListener('click', (e) => { ieauState.showHyp = !ieauState.showHyp; e.target.classList.toggle('active', ieauState.showHyp); });
+document.getElementById('ieau-btn-grid').addEventListener('click', (e) => { ieauState.showGrid = !ieauState.showGrid; e.target.classList.toggle('active', ieauState.showGrid); });
+document.getElementById('ieau-btn-ruler').addEventListener('click', (e) => { ieauState.showRuler = !ieauState.showRuler; e.target.classList.toggle('active-amber', ieauState.showRuler); });
+
+function renderIEau() {
+  const b = parseFloat(document.getElementById('ieau-b').value);
+  const lam = parseFloat(document.getElementById('ieau-lam').value);
+  const phi0 = parseFloat(document.getElementById('ieau-phi').value);
+  document.getElementById('ieau-lbl-b').textContent = `${b.toFixed(1)} cm`;
+  document.getElementById('ieau-lbl-lam').textContent = `${lam.toFixed(1)} cm`;
+
+  updateInterfBuffer(ieauBuf, ieauState.srcX, b, ieauState.worldW, ieauState.worldH);
+  const k = (2 * Math.PI) / lam;
+  const data = offImg.data;
+  const { d1, d2, ow, oh } = ieauBuf;
+  const len = ow * oh;
+
+  if (ieauState.mode === 'wave') {
+    for (let i = 0; i < len; i++) {
+      const v = Math.sin(k * d1[i] - ieauState.phase) / Math.sqrt(1 + d1[i] * 0.25) +
+                Math.sin(k * d2[i] - ieauState.phase + phi0) / Math.sqrt(1 + d2[i] * 0.25);
+      const c = Math.max(0, Math.min(255, Math.round(128 + v * 68)));
+      const idx = i * 4;
+      data[idx] = Math.round(c * 0.12); data[idx + 1] = Math.round(c * 0.68); data[idx + 2] = c; data[idx + 3] = 255;
+    }
+  } else {
+    for (let i = 0; i < len; i++) {
+      const amp = Math.abs(Math.cos(0.5 * (k * (d2[i] - d1[i]) + phi0)));
+      const c = Math.round(amp * 255);
+      const idx = i * 4;
+      data[idx] = Math.round(c * 0.15); data[idx + 1] = Math.round(c * 0.8); data[idx + 2] = c; data[idx + 3] = 255;
+    }
+  }
+  offCtx.putImageData(offImg, 0, 0);
+
+  const cv = document.getElementById('cv-ieau');
+  const { ctx, w, h } = setupCanvas(cv);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(offscreen, 0, 0, w, h);
+
+  if (ieauState.showGrid) drawGridAndScale(ctx, w, h, ieauState.worldW, ieauState.worldH, 'cm');
+  if (ieauState.showHyp) drawHyperbolasVector(ctx, w, h, ieauState.srcX, b, ieauState.worldW, ieauState.worldH, lam, phi0);
+
+  // Sources S1, S2
+  const sx = ieauState.srcX * w;
+  const s1y = (0.5 - b / (2 * ieauState.worldH)) * h;
+  const s2y = (0.5 + b / (2 * ieauState.worldH)) * h;
+  [[sx, s1y, 'S₁'], [sx, s2y, 'S₂']].forEach(([x, y, lbl]) => {
+    ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2);
+    ctx.fillStyle = '#fbbf24'; ctx.fill(); ctx.strokeStyle = '#0b1120'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#0b1120'; ctx.font = '700 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(lbl, x, y + 3);
+  });
+
+  if (ieauState.showRuler) {
+    const rm = drawRulerAB(ctx, w, h, ieauState.ruler, ieauState.worldW, ieauState.worldH, 'cm', lam);
+    document.getElementById('ieau-m-d').textContent = `${rm.dist.toFixed(2)} cm | ${rm.ratio.toFixed(2)} λ`;
+    document.getElementById('ieau-m-dxy').textContent = `${rm.dx.toFixed(2)} / ${rm.dy.toFixed(2)} cm`;
+  }
+
+  // Probe
+  const px = ieauState.probe.x * w, py = ieauState.probe.y * h;
+  const pxW = ieauState.probe.x * ieauState.worldW, pyW = ieauState.probe.y * ieauState.worldH;
+  const d1W = Math.hypot(pxW - ieauState.srcX * ieauState.worldW, pyW - (ieauState.worldH / 2 - b / 2));
+  const d2W = Math.hypot(pxW - ieauState.srcX * ieauState.worldW, pyW - (ieauState.worldH / 2 + b / 2));
+  const del = Math.abs(d2W - d1W);
+  const kEff = del / lam + (phi0 > 1 ? 0.5 : 0);
+  const frac = Math.abs(kEff - Math.round(kEff));
+  const pill = document.getElementById('ieau-pill');
+  if (frac < 0.14) { pill.className = 'status-pill pill-ok'; pill.textContent = `CONSTRUCTIVE (k ≈ ${Math.round(del / lam)})`; }
+  else if (Math.abs(frac - 0.5) < 0.14) { pill.className = 'status-pill pill-err'; pill.textContent = 'DESTRUCTIVE (Nœud)'; }
+  else { pill.className = 'status-pill pill-warn'; pill.textContent = 'INTERMÉDIAIRE'; }
+
+  document.getElementById('ieau-s-d').textContent = `${d1W.toFixed(2)} / ${d2W.toFixed(2)} cm`;
+  document.getElementById('ieau-s-del').textContent = `${del.toFixed(2)} cm`;
+  document.getElementById('ieau-s-k').textContent = (del / lam).toFixed(2);
+
+  ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2);
+  ctx.fillStyle = '#f87171'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+
+  drawTripleOsc(document.getElementById('cv-ieau-osc'), ieauState.phase, 2 * Math.PI * kEff, 1, 1);
+}
+
+/* --- 2C : HAUT-PARLEURS SON 2D + AUDIO CORRIGÉ (60 FPS) --- */
+const isonBuf = createInterfBuffer(180, 110);
+const isonState = {
+  playing: true, phase: 0, mode: 'intensity', // 'intensity' (static clear dB map) | 'wave'
+  showHyp: true, showGrid: true, showRuler: true,
+  srcX: 0.12, worldW: 6.0, worldH: 3.7,
+  probe: { x: 0.64, y: 0.34 },
+  ruler: { ax: 0.36, ay: 0.80, bx: 0.68, by: 0.80 },
+  drag: null
+};
+attach2DToolsPointer(document.getElementById('cv-ison'), isonState);
+
+document.getElementById('ison-btn-mode').addEventListener('click', (e) => {
+  isonState.mode = isonState.mode === 'intensity' ? 'wave' : 'intensity';
+  e.target.textContent = isonState.mode === 'intensity' ? '📊 Carte Intensité (dB) / Ondes' : '🌊 Ondes progressives / Carte dB';
+});
+document.getElementById('ison-btn-play').addEventListener('click', (e) => {
+  isonState.playing = !isonState.playing;
+  e.target.textContent = isonState.playing ? '⏸️ Pause' : '▶️ Lecture';
+  e.target.classList.toggle('active-emerald', isonState.playing);
+});
+document.getElementById('ison-btn-hyp').addEventListener('click', (e) => { isonState.showHyp = !isonState.showHyp; e.target.classList.toggle('active', isonState.showHyp); });
+document.getElementById('ison-btn-grid').addEventListener('click', (e) => { isonState.showGrid = !isonState.showGrid; e.target.classList.toggle('active', isonState.showGrid); });
+document.getElementById('ison-btn-ruler').addEventListener('click', (e) => { isonState.showRuler = !isonState.showRuler; e.target.classList.toggle('active-amber', isonState.showRuler); });
+document.getElementById('ison-btn-audio').addEventListener('click', () => {
+  const f = parseFloat(document.getElementById('ison-f').value);
+  const vol = parseFloat(document.getElementById('ison-vol').value);
+  AudioManager.start('ison', f, 0.5, vol);
+});
+
+function renderISon() {
+  const f = parseFloat(document.getElementById('ison-f').value);
+  const b = parseFloat(document.getElementById('ison-b').value);
+  const v = parseFloat(document.getElementById('ison-v').value);
+  const phi0 = parseFloat(document.getElementById('ison-phi').value);
+  const lam = v / f;
+
+  document.getElementById('ison-lbl-f').textContent = `${f} Hz (λ = ${lam.toFixed(2)} m)`;
+  document.getElementById('ison-lbl-b').textContent = `${b.toFixed(2)} m`;
+  document.getElementById('ison-lbl-v').textContent = `${v} m/s`;
+
+  updateInterfBuffer(isonBuf, isonState.srcX, b, isonState.worldW, isonState.worldH);
+  const k = (2 * Math.PI) / lam;
+  const data = offImg.data;
+  const { d1, d2, ow, oh } = isonBuf;
+  const len = ow * oh;
+
+  if (isonState.mode === 'intensity') {
+    for (let i = 0; i < len; i++) {
+      const amp = Math.abs(Math.cos(0.5 * (k * (d2[i] - d1[i]) + phi0)));
+      const att = 1 / Math.sqrt(1 + 0.18 * (d1[i] + d2[i]));
+      const val = Math.min(1, amp * att * 1.45);
+      const idx = i * 4;
+      // High-contrast scientific colormap: dark indigo (node) -> cyan -> bright amber/white (antinode)
+      data[idx]     = Math.round(15 + val * val * 235);
+      data[idx + 1] = Math.round(20 + val * 200);
+      data[idx + 2] = Math.round(45 + Math.sin(val * Math.PI * 0.75) * 210);
+      data[idx + 3] = 255;
+    }
+  } else {
+    for (let i = 0; i < len; i++) {
+      const s = Math.sin(k * d1[i] - isonState.phase) / Math.sqrt(1 + d1[i] * 0.4) +
+                Math.sin(k * d2[i] - isonState.phase + phi0) / Math.sqrt(1 + d2[i] * 0.4);
+      const c = Math.max(0, Math.min(255, Math.round(128 + s * 72)));
+      const idx = i * 4;
+      data[idx] = Math.round(c * 0.32); data[idx + 1] = Math.round(c * 0.52); data[idx + 2] = c; data[idx + 3] = 255;
+    }
+  }
+  offCtx.putImageData(offImg, 0, 0);
+
+  const cv = document.getElementById('cv-ison');
+  const { ctx, w, h } = setupCanvas(cv);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(offscreen, 0, 0, w, h);
+
+  if (isonState.showGrid) drawGridAndScale(ctx, w, h, isonState.worldW, isonState.worldH, 'm');
+  if (isonState.showHyp) drawHyperbolasVector(ctx, w, h, isonState.srcX, b, isonState.worldW, isonState.worldH, lam, phi0);
+
+  // Draw 2 speakers
+  const sx = isonState.srcX * w;
+  const s1y = (0.5 - b / (2 * isonState.worldH)) * h;
+  const s2y = (0.5 + b / (2 * isonState.worldH)) * h;
+  [[sx, s1y, 'HP₁'], [sx, s2y, 'HP₂']].forEach(([x, y, lbl]) => {
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(x - 14, y - 10, 22, 20);
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.strokeRect(x - 14, y - 10, 22, 20);
+    ctx.fillStyle = '#38bdf8'; ctx.font = '700 9px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(lbl, x - 3, y + 3);
+  });
+
+  if (isonState.showRuler) {
+    const rm = drawRulerAB(ctx, w, h, isonState.ruler, isonState.worldW, isonState.worldH, 'm', lam);
+    document.getElementById('ison-m-d').textContent = `${rm.dist.toFixed(2)} m (${(rm.dist * 100).toFixed(1)} cm)`;
+    document.getElementById('ison-m-dl').textContent = `${rm.ratio.toFixed(2)} λ`;
+  }
+
+  // Microphone exact physics & stable audio update
+  const mx = isonState.probe.x * w, my = isonState.probe.y * h;
+  const mxW = isonState.probe.x * isonState.worldW, myW = isonState.probe.y * isonState.worldH;
+  const d1W = Math.hypot(mxW - isonState.srcX * isonState.worldW, myW - (isonState.worldH / 2 - b / 2));
+  const d2W = Math.hypot(mxW - isonState.srcX * isonState.worldW, myW - (isonState.worldH / 2 + b / 2));
+  const del = Math.abs(d2W - d1W);
+  const kEff = del / lam + (phi0 > 1 ? 0.5 : 0);
+  const aInterf = Math.abs(Math.cos(Math.PI * kEff));
+  const attDist = 1 / Math.sqrt(1 + 0.18 * (d1W + d2W));
+  const ampTotal = Math.min(1, aInterf * attDist * 1.35);
+  const dB = Math.max(25, 85 + 20 * Math.log10(Math.max(0.001, ampTotal)));
+
+  const pill = document.getElementById('ison-pill');
+  if (aInterf > 0.82) { pill.className = 'status-pill pill-ok'; pill.textContent = 'CONSTRUCTIVE (Ventre)'; }
+  else if (aInterf < 0.25) { pill.className = 'status-pill pill-err'; pill.textContent = 'DESTRUCTIVE (Nœud)'; }
+  else { pill.className = 'status-pill pill-warn'; pill.textContent = 'INTERMÉDIAIRE'; }
+
+  document.getElementById('ison-s-d').textContent = `${d1W.toFixed(2)} / ${d2W.toFixed(2)} m`;
+  document.getElementById('ison-s-del').textContent = `${del.toFixed(2)} m | ${(del / lam).toFixed(2)}`;
+  document.getElementById('ison-s-lvl').textContent = `${Math.round(aInterf * 100)} % | ${dB.toFixed(1)} dB`;
+  document.getElementById('ison-db-live').textContent = `${dB.toFixed(1)} dB`;
+  document.getElementById('ison-vu').style.width = `${Math.round(ampTotal * 100)}%`;
+
+  const vol = parseFloat(document.getElementById('ison-vol').value);
+  AudioManager.update('ison', f, ampTotal, vol);
+
+  // Draw mic
+  ctx.beginPath(); ctx.arc(mx, my, 12, 0, Math.PI * 2);
+  ctx.fillStyle = '#34d399'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('🎤', mx, my + 4);
+
+  drawTripleOsc(document.getElementById('cv-ison-osc'), isonState.phase, 2 * Math.PI * kEff, 1, 1);
+}
+
+/* =========================================================
+   10. ONGLET 3 : SCHÉMAS SVG INTERACTIFS
+   ========================================================= */
+const SCHEMAS = {
+  laser: {
+    svg: `<svg viewBox="0 0 520 190" width="100%" height="190">
+      <rect x="18" y="77" width="76" height="36" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2" class="svg-hotspot" data-k="1"/>
+      <text x="56" y="99" fill="#fff" font-size="11" font-weight="700" text-anchor="middle" pointer-events="none">1. LASER</text>
+      <line x1="94" y1="95" x2="210" y2="95" stroke="#f87171" stroke-width="3"/>
+      <polygon points="210,95 465,38 465,152" fill="rgba(248,113,113,0.22)" class="svg-hotspot" data-k="4"/>
+      <line x1="210" y1="18" x2="210" y2="87" stroke="#94a3b8" stroke-width="5" class="svg-hotspot" data-k="2"/>
+      <line x1="210" y1="103" x2="210" y2="172" stroke="#94a3b8" stroke-width="5" class="svg-hotspot" data-k="2"/>
+      <text x="210" y="13" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="middle">2. Fente (a)</text>
+      <line x1="465" y1="18" x2="465" y2="172" stroke="#e2e8f0" stroke-width="5" class="svg-hotspot" data-k="3"/>
+      <text x="465" y="13" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="middle">3. Écran (L)</text>
+      <line x1="210" y1="182" x2="465" y2="182" stroke="#34d399" stroke-width="2"/>
+      <text x="337" y="177" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle">Distance D</text>
+      <text x="315" y="88" fill="#fda4af" font-size="11" font-weight="700" pointer-events="none">4. Demi-angle θ = λ/a</text>
+    </svg>`,
+    info: {
+      1: ['1. Laser monochromatique', 'Produit une onde lumineuse cohérente de longueur d\'onde λ unique (ex : 650 nm).', '⚠️ Ne jamais diriger le laser vers les yeux.'],
+      2: ['2. Fente ou Fil calibré (a)', 'Obstacle fin (20 à 200 µm). La figure de diffraction s\'étale perpendiculairement à la fente.', '💡 Théorème de Babinet : un fil de diamètre a donne la même figure qu\'une fente de largeur a.'],
+      3: ['3. Écran d\'observation (L)', 'On mesure la largeur L de la tache centrale entre les centres des 2 premières zones sombres.', '📏 Choisir D ≈ 1,5 à 2 m pour limiter l\'incertitude relative sur L.'],
+      4: ['4. Demi-angle de diffraction θ', 'Relié par θ = λ/a et tan(θ) ≈ θ = L/(2D), d\'où L = 2·λ·D / a.', '⚠️ Ne jamais oublier le facteur 2 dans L = 2λD/a !']
+    }
+  },
+  cuve: {
+    svg: `<svg viewBox="0 0 520 190" width="100%" height="190">
+      <rect x="35" y="24" width="450" height="142" rx="8" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2" class="svg-hotspot" data-k="3"/>
+      <circle cx="105" cy="70" r="10" fill="#fbbf24" class="svg-hotspot" data-k="1"/>
+      <circle cx="105" cy="120" r="10" fill="#fbbf24" class="svg-hotspot" data-k="1"/>
+      <text x="105" y="17" fill="#fbbf24" font-size="11" font-weight="700" text-anchor="middle">1. Vibreur (S₁, S₂)</text>
+      <rect x="345" y="48" width="110" height="34" rx="6" fill="#1e293b" stroke="#34d399" stroke-width="2" class="svg-hotspot" data-k="2"/>
+      <text x="400" y="69" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle" pointer-events="none">2. Stroboscope</text>
+      <text x="260" y="154" fill="#bae6fd" font-size="11" font-weight="700" text-anchor="middle">3. Cuve à ondes (bords absorbants)</text>
+    </svg>`,
+    info: {
+      1: ['1. Vibreur à 2 pointes (S₁, S₂)', 'Les deux pointes sont solidaires du même vibreur : elles sont cohérentes (même f, en phase).', '💡 Remplacer les pointes par une réglette droite + obstacle pour la diffraction.'],
+      2: ['2. Stroboscope', 'Éclaire la cuve à une fréquence égale à celle du vibreur pour immobiliser les crêtes d\'ondes.', '📏 Permet de mesurer λ avec une règle sur N longueurs d\'onde (N·λ).'],
+      3: ['3. Cuve à ondes', 'Ses plages inclinées amortissent les vagues sur les bords pour éviter les réflexions parasites.', '🌊 La célérité v dépend de la profondeur d\'eau.']
+    }
+  },
+  gbf: {
+    svg: `<svg viewBox="0 0 520 190" width="100%" height="190">
+      <rect x="18" y="72" width="78" height="46" rx="6" fill="#1e293b" stroke="#818cf8" stroke-width="2" class="svg-hotspot" data-k="1"/>
+      <text x="57" y="99" fill="#fff" font-size="11" font-weight="700" text-anchor="middle" pointer-events="none">1. GBF</text>
+      <line x1="96" y1="86" x2="175" y2="55" stroke="#818cf8" stroke-width="2"/>
+      <line x1="96" y1="104" x2="175" y2="135" stroke="#818cf8" stroke-width="2"/>
+      <rect x="175" y="40" width="38" height="30" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2" class="svg-hotspot" data-k="2"/>
+      <text x="194" y="59" fill="#38bdf8" font-size="10" font-weight="700" text-anchor="middle" pointer-events="none">HP₁</text>
+      <rect x="175" y="120" width="38" height="30" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2" class="svg-hotspot" data-k="2"/>
+      <text x="194" y="139" fill="#38bdf8" font-size="10" font-weight="700" text-anchor="middle" pointer-events="none">HP₂</text>
+      <circle cx="385" cy="95" r="14" fill="#34d399" class="svg-hotspot" data-k="3"/>
+      <text x="385" y="99" fill="#0b1120" font-size="12" font-weight="700" text-anchor="middle" pointer-events="none">🎤</text>
+      <text x="385" y="126" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle">3. Micro + Oscillo</text>
+    </svg>`,
+    info: {
+      1: ['1. Générateur Basse Fréquence (GBF)', 'Alimente les 2 haut-parleurs en parallèle avec un signal sinusoïdal unique de fréquence f.', '💡 Garantit la cohérence des deux sources sonores.'],
+      2: ['2. Deux Haut-Parleurs (HP₁, HP₂)', 'Émettent des ondes sonores synchrones séparées d\'une distance b.', '🔄 Inverser les bornes d\'un HP introduit un déphasage Δφ = π.'],
+      3: ['3. Microphone relié à un oscilloscope', 'En déplaçant le micro, on repère les maxima (interférences constructives) et minima (destructives).', '📏 La distance entre 2 maxima successifs sur un axe parallèle vaut i = λ·D / b.']
+    }
+  }
+};
+
+function renderSchema(k) {
+  const s = SCHEMAS[k];
+  document.getElementById('schema-svg-wrap').innerHTML = s.svg;
+  document.querySelectorAll('#schema-svg-wrap .svg-hotspot').forEach(el => {
+    el.addEventListener('click', () => {
+      const [t, b, tip] = s.info[el.dataset.k];
+      document.getElementById('sc-title').textContent = t;
+      document.getElementById('sc-body').textContent = b;
+      document.getElementById('sc-tip').textContent = tip;
+    });
+  });
+}
+document.querySelectorAll('[data-smode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-smode]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderSchema(btn.dataset.smode);
+  });
+});
+
+/* =========================================================
+   11. ONGLET 4 : 4 CALCULATEURS ECE & PRÉCISION
+   ========================================================= */
+document.getElementById('c1-target').addEventListener('change', (e) => {
+  const t = e.target.value;
+  document.getElementById('c1-g-lam').style.display = t === 'lam' ? 'none' : 'block';
+  document.getElementById('c1-g-a').style.display   = t === 'a'   ? 'none' : 'block';
+  document.getElementById('c1-g-L').style.display   = t === 'L'   ? 'none' : 'block';
+});
+document.getElementById('btn-c1').addEventListener('click', () => {
+  const t = document.getElementById('c1-target').value;
+  const lam = parseFloat(document.getElementById('c1-lam').value) * parseFloat(document.getElementById('c1-ulam').value);
+  const a   = parseFloat(document.getElementById('c1-a').value) * parseFloat(document.getElementById('c1-ua').value);
+  const D   = parseFloat(document.getElementById('c1-D').value);
+  const L   = parseFloat(document.getElementById('c1-L').value) * 1e-3;
+  let out = '';
+  if (t === 'L') {
+    const th = lam / a, res = 2 * lam * D / a;
+    out = `θ = λ / a = ${fmtSci(th, 3)} rad (${(th*1000).toFixed(2)} mrad)\nL = 2·λ·D / a = ${fmtSci(res, 3)} m = ${(res*1000).toFixed(2)} mm`;
+  } else if (t === 'a') {
+    const res = 2 * lam * D / L;
+    out = `a = 2·λ·D / L = ${fmtSci(res, 3)} m\n=> a = ${(res * 1e6).toFixed(1)} µm`;
+  } else {
+    const res = a * L / (2 * D);
+    out = `λ = a·L / (2D) = ${fmtSci(res, 3)} m\n=> λ = ${(res * 1e9).toFixed(1)} nm`;
+  }
+  document.getElementById('out-c1').textContent = out;
+});
+
+document.getElementById('btn-c2').addEventListener('click', () => {
+  const lam = parseFloat(document.getElementById('c2-lam').value) * 1e-9;
+  const D   = parseFloat(document.getElementById('c2-D').value);
+  const b   = parseFloat(document.getElementById('c2-b').value) * 1e-3;
+  const x   = parseFloat(document.getElementById('c2-x').value) * 1e-3;
+  const ln  = parseFloat(document.getElementById('c2-ln').value);
+  const i = lam * D / b;
+  const del = b * x / D;
+  const k = del / lam;
+  const frac = Math.abs(k - Math.round(k));
+  const nat = frac < 0.08 ? 'CONSTRUCTIVE' : (Math.abs(frac - 0.5) < 0.08 ? 'DESTRUCTIVE' : 'INTERMÉDIAIRE');
+  document.getElementById('out-c2').textContent =
+    `i_th = λ·D / b = ${(i * 1000).toFixed(3)} mm | i_exp (L₅/5) = ${(ln / 5).toFixed(3)} mm\n` +
+    `δ = b·x / D = ${(del * 1e9).toFixed(1)} nm => k = δ/λ = ${k.toFixed(2)}\nNature au point M : ${nat}`;
+});
+
+document.getElementById('btn-c3').addEventListener('click', () => {
+  const T = parseFloat(document.getElementById('c3-T').value);
+  const f = parseFloat(document.getElementById('c3-f').value);
+  const v = 331.3 * Math.sqrt(1 + T / 273.15);
+  const lam = v / f;
+  document.getElementById('out-c3').textContent =
+    `v(T) = 331.3·√(1 + ${T}/273.15) = ${v.toFixed(1)} m·s⁻¹\n` +
+    `λ = v / f = ${lam.toFixed(4)} m (${(lam * 100).toFixed(2)} cm)\nPériode T = ${(1000 / f).toFixed(3)} ms`;
+});
+
+document.getElementById('btn-c4').addEventListener('click', () => {
+  const xe = parseFloat(document.getElementById('c4-xexp').value);
+  const xr = parseFloat(document.getElementById('c4-xref').value);
+  const u  = parseFloat(document.getElementById('c4-ux').value);
+  const z = Math.abs(xe - xr) / u;
+  document.getElementById('c4-zmark').style.left = Math.min(98, (z / 4) * 100) + '%';
+  document.getElementById('out-c4').textContent =
+    `z = |${xe} − ${xr}| / ${u} = ${z.toFixed(2)}\n` +
+    (z <= 2 ? '✅ Résultat COMPATIBLE avec la référence (z ≤ 2).' : '❌ Résultat NON COMPATIBLE (z > 2).');
+});
+
+/* =========================================================
+   12. ONGLET 5 : 6 FUN FACTS
+   ========================================================= */
+const FUN_FACTS = [
+  ['⚫', '1. La tache de Poisson-Arago', 'En 1818, Siméon Poisson voulut ridiculiser la théorie ondulatoire de Fresnel en calculant qu\'elle prédisait un point lumineux au centre de l\'ombre d\'un disque opaque. François Arago fit l\'expérience... et la tache lumineuse apparut bien au centre !'],
+  ['🎧', '2. Casques à réduction active de bruit', 'Un micro capte le bruit extérieur et génère instantanément une onde sonore identique en opposition de phase (Δφ = π) : par interférence destructive, le bruit s\'annule dans vos oreilles.'],
+  ['🔭', '3. Le miroir géant du James Webb (6,5 m)', 'La limite de diffraction d\'un télescope est θ = 1,22·λ/D. Pour observer des galaxies lointaines dans l\'infrarouge (λ grand) avec une grande netteté, il fallait un miroir géant de 6,5 m !'],
+  ['🦋', '4. Le bleu structural du papillon Morpho', 'Ses ailes ne contiennent aucun pigment bleu : leurs nano-écailles créent des interférences constructives uniquement pour la lumière bleue.'],
+  ['🦇', '5. L\'écholocation des chauves-souris', 'Pour repérer un insecte de 5 mm sans que l\'onde ne le contourne par diffraction, la chauve-souris émet des ultrasons de λ ≤ 5 mm (f > 68 kHz).'],
+  ['🎻', '6. Acoustique des salles de concert', 'Les architectes placent des diffuseurs sur les murs pour éviter les ondes stationnaires et les zones mortes créées par les interférences destructives.']
+];
+const ffGrid = document.getElementById('ff-grid');
+FUN_FACTS.forEach(([ic, t, b], i) => {
+  const c = document.createElement('div');
+  c.className = 'ff-card' + (i < 2 ? ' open' : '');
+  c.innerHTML = `<div class="ff-head"><span style="font-size:1.4rem;">${ic}</span><h4>${t}</h4><span class="ff-chev">▸</span></div><div class="ff-body">${b}</div>`;
+  c.addEventListener('click', () => c.classList.toggle('open'));
+  ffGrid.appendChild(c);
+});
+
+/* =========================================================
+   13. BOUCLE UNIQUE 60 FPS & INITIALISATION
+   ========================================================= */
+function redrawStatic() {
+  if (activeTab === 'diff' && activeDMode === 'lum') updateDL();
+  if (activeTab === 'interf' && activeIMode === 'young') updateIY();
+}
+
+function mainLoop() {
+  if (activeTab === 'diff') {
+    if (activeDMode === 'eau') {
+      if (deauState.playing) deauState.phase += 0.16;
+      renderDEau();
+    } else if (activeDMode === 'son') {
+      if (dsonState.playing) dsonState.phase += 0.16;
+      renderDSon();
+    }
+  } else if (activeTab === 'interf') {
+    if (activeIMode === 'eau') {
+      if (ieauState.playing) ieauState.phase += 0.16;
+      renderIEau();
+    } else if (activeIMode === 'son') {
+      if (isonState.playing) isonState.phase += 0.16;
+      renderISon();
+    }
+  }
+  requestAnimationFrame(mainLoop);
+}
+
+window.addEventListener('resize', redrawStatic);
+window.addEventListener('load', () => {
+  renderSchema('laser');
+  updateDL();
+  updateIY();
+  document.getElementById('btn-c1').click();
+  document.getElementById('btn-c2').click();
+  document.getElementById('btn-c3').click();
+  document.getElementById('btn-c4').click();
+  mainLoop();
+});
+</script>
+</body>
+</html>

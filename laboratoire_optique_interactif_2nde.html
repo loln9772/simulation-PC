@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Labo Optique 2nde — La Réfraction de la lumière</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273449;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #2dd4bf;
+    --amber: #f59e0b;
+    --danger: #f43f5e;
+    --success: #10b981;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  .app-shell {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 14px;
+  }
+  .brand h1 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, #38bdf8, #2dd4bf);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand p {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .xp-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .xp-pill span.val { color: var(--amber); font-weight: 800; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    flex: 1 1 150px;
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    text-align: center;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #0284c7, #0d9488);
+    color: #fff;
+    border-color: transparent;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Layout grid */
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 780px) {
+    .lab-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .card h2 {
+    font-size: 1.05rem;
+    margin-bottom: 10px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  canvas {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    background: #090e1a;
+    border: 1px solid var(--border);
+    display: block;
+    touch-action: none;
+  }
+  .canvas-hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 6px;
+    text-align: center;
+  }
+
+  /* Controls */
+  .control-group {
+    margin-bottom: 14px;
+  }
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.86rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+  .control-label .value { color: var(--accent-2); font-weight: 700; }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  select {
+    width: 100%;
+    padding: 8px 10px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.88rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: none;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s ease, opacity 0.15s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--accent); color: #0f172a; }
+  .btn-teal { background: var(--accent-2); color: #0f172a; }
+  .btn-amber { background: var(--amber); color: #0f172a; }
+  .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { border-color: var(--accent); }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  /* Live formula readout */
+  .formula-box {
+    background: #0b1222;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    margin-top: 12px;
+  }
+  .formula-box .eq {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.92rem;
+    color: #e2e8f0;
+    margin-top: 4px;
+  }
+  .alert-tir {
+    background: rgba(244, 63, 94, 0.15);
+    border: 1px solid var(--danger);
+    color: #fda4af;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    margin-top: 10px;
+    display: none;
+  }
+
+  /* Measurements table */
+  .mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    margin-top: 10px;
+  }
+  .mini-table th, .mini-table td {
+    border: 1px solid var(--border);
+    padding: 5px 6px;
+    text-align: center;
+  }
+  .mini-table th { background: var(--surface-2); color: var(--accent); }
+
+  /* Fun Facts */
+  .facts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .fact-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color 0.2s;
+  }
+  .fact-card.read { border-color: var(--success); }
+  .fact-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+    width: fit-content;
+    background: rgba(56, 189, 248, 0.18);
+    color: #7dd3fc;
+  }
+  .fact-card h3 { font-size: 1rem; margin-bottom: 6px; color: #fff; }
+  .fact-card p { font-size: 0.88rem; color: #cbd5e1; margin-bottom: 12px; }
+
+  /* QCM */
+  .qcm-box {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .progress-bar {
+    height: 8px;
+    background: var(--bg);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+  .qcm-question {
+    font-size: 1.08rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .qcm-options {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .qcm-opt {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 11px 14px;
+    border-radius: 10px;
+    text-align: left;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .qcm-opt:hover:not(:disabled) { border-color: var(--accent); background: #2d3e58; }
+  .qcm-opt.correct { background: rgba(16, 185, 129, 0.22); border-color: var(--success); color: #a7f3d0; font-weight: 700; }
+  .qcm-opt.wrong { background: rgba(244, 63, 94, 0.2); border-color: var(--danger); color: #fecdd3; }
+  .qcm-feedback {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    display: none;
+  }
+
+  /* Mode Défi */
+  .defi-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface-2);
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+  .defi-stats {
+    display: flex;
+    gap: 16px;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .defi-mission {
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid var(--amber);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 0.95rem;
+  }
+  .defi-feedback {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    display: none;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <h1>Labo Optique Interactif — Seconde</h1>
+      <p>Chapitre : La Réfraction de la lumière • Lié au Cours et au TD</p>
+    </div>
+    <div class="xp-pill">
+      <span>Score Défi : <span class="val" id="globalScore">0</span> pts</span>
+      <span>|</span>
+      <span>QCM : <span class="val" id="globalQcm">0/8</span></span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" onclick="switchTab('refraction', this)">🔬 Labo Réfraction</button>
+    <button class="tab-btn" onclick="switchTab('funfacts', this)">💡 Fun Facts</button>
+    <button class="tab-btn" onclick="switchTab('qcm', this)">🧠 Mini-QCM</button>
+    <button class="tab-btn" onclick="switchTab('defi', this)">🏆 Mode Défi</button>
+  </nav>
+
+  <!-- ==================== TAB 1: LABO REFRACTION ==================== -->
+  <section id="tab-refraction" class="panel active">
+    <div class="lab-grid">
+      <div class="card">
+        <h2>Simulateur de Snell-Descartes</h2>
+        <canvas id="refCanvas" width="560" height="400"></canvas>
+        <p class="canvas-hint">Astuce : cliquez-glissez dans la zone supérieure pour orienter le laser. Les flèches indiquent le sens de propagation de la lumière.</p>
+      </div>
+
+      <div class="card">
+        <h2>Réglages du banc optique</h2>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Angle d'incidence i₁</span>
+            <span class="value" id="refI1Val">30.0°</span>
+          </div>
+          <input type="range" id="refI1" min="0" max="88" step="0.5" value="30">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Milieu 1 (incident)</span>
+            <span class="value" id="refN1Val">n₁ = 1.00</span>
+          </div>
+          <select id="refM1">
+            <option value="1.00" selected>Air / Vide (1,00)</option>
+            <option value="1.33">Eau (1,33)</option>
+            <option value="1.47">Huile alimentaire (1,47)</option>
+            <option value="1.50">Verre crown (1,50)</option>
+            <option value="1.62">Verre flint (1,62)</option>
+            <option value="2.42">Diamant (2,42)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Milieu 2 (réfracté)</span>
+            <span class="value" id="refN2Val">n₂ = 1.33</span>
+          </div>
+          <select id="refM2">
+            <option value="1.00">Air / Vide (1,00)</option>
+            <option value="1.33" selected>Eau (1,33)</option>
+            <option value="1.47">Huile alimentaire (1,47)</option>
+            <option value="1.50">Verre crown (1,50)</option>
+            <option value="1.62">Verre flint (1,62)</option>
+            <option value="2.42">Diamant (2,42)</option>
+          </select>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-outline" onclick="swapMedia()">⇅ Inverser milieux</button>
+          <button class="btn btn-teal" onclick="logMeasurement()">📋 Relever (TD Ex. 1)</button>
+        </div>
+
+        <div id="tirAlert" class="alert-tir">
+          ⚡ RÉFLEXION TOTALE INTERNE ! i₁ dépasse l'angle limite (<span id="tirLimit"></span>°). Aucun rayon ne passe dans le milieu 2.
+        </div>
+
+        <div class="formula-box">
+          <strong>Calcul en direct (Loi de Snell-Descartes) :</strong>
+          <div class="eq" id="refEq1">n₁ × sin(i₁) = 1.00 × sin(30.0°) = 0.500</div>
+          <div class="eq" id="refEq2">n₂ × sin(i₂) = 1.33 × sin(22.1°) = 0.500</div>
+          <div class="eq" style="color:#38bdf8; margin-top:6px;" id="refRes">→ Angle réfracté i₂ = 22.1°</div>
+        </div>
+
+        <div id="measureBox" style="display:none; margin-top:12px;">
+          <div class="control-label">
+            <span>Mesures relevées (TD Ex. 1)</span>
+            <button class="btn btn-outline" style="padding:2px 8px; font-size:0.75rem;" onclick="clearMeasurements()">Effacer</button>
+          </div>
+          <table class="mini-table">
+            <thead><tr><th>i₁ (°)</th><th>i₂ (°)</th><th>sin(i₁)</th><th>sin(i₂)</th></tr></thead>
+            <tbody id="measureBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: FUN FACTS ==================== -->
+  <section id="tab-funfacts" class="panel">
+    <div class="card" style="margin-bottom:14px;">
+      <div class="control-label" style="margin-bottom:6px;">
+        <span>Progression des découvertes sur la réfraction</span>
+        <span class="value" id="factsProgressText">0 / 6 lus</span>
+      </div>
+      <div class="progress-bar" style="margin-bottom:0;">
+        <div class="progress-fill" id="factsProgressBar"></div>
+      </div>
+    </div>
+    <div class="facts-grid" id="factsContainer"></div>
+  </section>
+
+  <!-- ==================== TAB 3: MINI-QCM ==================== -->
+  <section id="tab-qcm" class="panel">
+    <div class="card qcm-box">
+      <h2>Auto-évaluation : Maîtrisez-vous la réfraction ?</h2>
+      <div class="progress-bar"><div class="progress-fill" id="qcmProgress"></div></div>
+      <div id="qcmStage"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: MODE DEFI ==================== -->
+  <section id="tab-defi" class="panel">
+    <div class="card">
+      <div class="defi-header">
+        <div>
+          <h2 style="margin:0;">🏆 Mode Défi — Missions Réfraction</h2>
+          <span style="font-size:0.82rem; color:var(--muted);">Résolvez les missions pour gagner des points et valider l'Exercice 5 du TD !</span>
+        </div>
+        <div class="defi-stats">
+          <span>Points : <strong style="color:var(--amber);" id="defiScore">0</strong></span>
+          <span>Série : <strong style="color:var(--accent-2);" id="defiStreak">0</strong> 🔥</span>
+        </div>
+      </div>
+
+      <div class="defi-mission" id="defiMissionText"></div>
+
+      <div class="lab-grid">
+        <div>
+          <canvas id="defiCanvas" width="520" height="340"></canvas>
+        </div>
+        <div id="defiControls"></div>
+      </div>
+
+      <div id="defiFeedback" class="defi-feedback"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+// ==================== NAVIGATION ====================
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'refraction') drawRefraction();
+  if (id === 'defi') drawDefi();
+}
+
+// Helper: dessine une flèche de sens de propagation au milieu d'un rayon
+function drawRayArrow(ctx, x1, y1, x2, y2, color, size = 10) {
+  const mx = (x1 + x2) / 2;
+  const my = (y1 + y2) / 2;
+  const angle = Math.atan2(y2 - y1, x2 - x1);
+  ctx.save();
+  ctx.translate(mx, my);
+  ctx.rotate(angle);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(size * 0.7, 0);
+  ctx.lineTo(-size * 0.6, -size * 0.55);
+  ctx.lineTo(-size * 0.6, size * 0.55);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+// ==================== LABO REFRACTION ====================
+const refCanvas = document.getElementById('refCanvas');
+const refCtx = refCanvas.getContext('2d');
+const refI1El = document.getElementById('refI1');
+const refM1El = document.getElementById('refM1');
+const refM2El = document.getElementById('refM2');
+let measurements = [];
+
+function getMediumColor(n) {
+  if (n <= 1.05) return 'rgba(15, 23, 42, 0.95)';
+  if (n <= 1.36) return 'rgba(14, 116, 144, 0.35)';
+  if (n <= 1.48) return 'rgba(217, 119, 6, 0.28)';
+  if (n <= 1.65) return 'rgba(99, 102, 241, 0.30)';
+  return 'rgba(168, 85, 247, 0.35)';
+}
+
+function drawRefraction() {
+  const w = refCanvas.width, h = refCanvas.height;
+  const cx = w / 2, cy = h / 2;
+  const i1Deg = parseFloat(refI1El.value);
+  const n1 = parseFloat(refM1El.value);
+  const n2 = parseFloat(refM2El.value);
+  const i1Rad = i1Deg * Math.PI / 180;
+
+  document.getElementById('refI1Val').textContent = i1Deg.toFixed(1) + '°';
+  document.getElementById('refN1Val').textContent = 'n₁ = ' + n1.toFixed(2);
+  document.getElementById('refN2Val').textContent = 'n₂ = ' + n2.toFixed(2);
+
+  refCtx.clearRect(0, 0, w, h);
+
+  // Backgrounds
+  refCtx.fillStyle = getMediumColor(n1);
+  refCtx.fillRect(0, 0, w, cy);
+  refCtx.fillStyle = getMediumColor(n2);
+  refCtx.fillRect(0, cy, w, cy);
+
+  // Labels media
+  refCtx.fillStyle = '#94a3b8';
+  refCtx.font = 'bold 13px Segoe UI';
+  refCtx.fillText('Milieu 1 : ' + refM1El.options[refM1El.selectedIndex].text, 14, 24);
+  refCtx.fillText('Milieu 2 : ' + refM2El.options[refM2El.selectedIndex].text, 14, h - 14);
+
+  // Dioptre
+  refCtx.strokeStyle = '#cbd5e1';
+  refCtx.lineWidth = 2;
+  refCtx.beginPath();
+  refCtx.moveTo(0, cy);
+  refCtx.lineTo(w, cy);
+  refCtx.stroke();
+
+  // Normale
+  refCtx.strokeStyle = 'rgba(148, 163, 184, 0.6)';
+  refCtx.setLineDash([6, 6]);
+  refCtx.lineWidth = 1.5;
+  refCtx.beginPath();
+  refCtx.moveTo(cx, 15);
+  refCtx.lineTo(cx, h - 15);
+  refCtx.stroke();
+  refCtx.setLineDash([]);
+  refCtx.fillStyle = '#94a3b8';
+  refCtx.font = '12px Segoe UI';
+  refCtx.fillText('Normale', cx + 6, 30);
+
+  // Protractor circle
+  refCtx.strokeStyle = 'rgba(148,163,184,0.22)';
+  refCtx.beginPath();
+  refCtx.arc(cx, cy, 130, 0, Math.PI * 2);
+  refCtx.stroke();
+
+  const rayLen = 185;
+  const incX = cx - Math.sin(i1Rad) * rayLen;
+  const incY = cy - Math.cos(i1Rad) * rayLen;
+
+  // Incident ray + flèche de propagation
+  refCtx.strokeStyle = '#f43f5e';
+  refCtx.lineWidth = 3.5;
+  refCtx.beginPath();
+  refCtx.moveTo(incX, incY);
+  refCtx.lineTo(cx, cy);
+  refCtx.stroke();
+  drawRayArrow(refCtx, incX, incY, cx, cy, '#f43f5e', 11);
+
+  // Laser emitter body
+  refCtx.save();
+  refCtx.translate(incX, incY);
+  refCtx.rotate(Math.atan2(cy - incY, cx - incX));
+  refCtx.fillStyle = '#475569';
+  refCtx.fillRect(-26, -7, 28, 14);
+  refCtx.fillStyle = '#f43f5e';
+  refCtx.fillRect(-2, -4, 5, 8);
+  refCtx.restore();
+
+  // Angle i1 arc
+  refCtx.strokeStyle = '#f43f5e';
+  refCtx.lineWidth = 1.8;
+  refCtx.beginPath();
+  refCtx.arc(cx, cy, 52, -Math.PI / 2 - i1Rad, -Math.PI / 2);
+  refCtx.stroke();
+  if (i1Deg > 4) {
+    refCtx.fillStyle = '#fda4af';
+    refCtx.font = 'bold 12px Segoe UI';
+    refCtx.fillText('i₁=' + i1Deg.toFixed(1) + '°', cx - Math.sin(i1Rad / 2) * 74 - 22, cy - Math.cos(i1Rad / 2) * 74);
+  }
+
+  // Snell-Descartes calculation
+  const sinI2 = (n1 / n2) * Math.sin(i1Rad);
+  const tirAlert = document.getElementById('tirAlert');
+
+  // Reflected ray + flèche
+  const reflX = cx + Math.sin(i1Rad) * rayLen;
+  const reflY = cy - Math.cos(i1Rad) * rayLen;
+  const isTIR = sinI2 > 1;
+  const reflColor = isTIR ? '#f43f5e' : 'rgba(244, 63, 94, 0.45)';
+
+  refCtx.strokeStyle = reflColor;
+  refCtx.lineWidth = isTIR ? 3.5 : 2;
+  refCtx.beginPath();
+  refCtx.moveTo(cx, cy);
+  refCtx.lineTo(reflX, reflY);
+  refCtx.stroke();
+  drawRayArrow(refCtx, cx, cy, reflX, reflY, reflColor, isTIR ? 11 : 8);
+
+  document.getElementById('refEq1').textContent =
+    `n₁ × sin(i₁) = ${n1.toFixed(2)} × sin(${i1Deg.toFixed(1)}°) = ${(n1 * Math.sin(i1Rad)).toFixed(3)}`;
+
+  if (isTIR) {
+    const limDeg = Math.asin(n2 / n1) * 180 / Math.PI;
+    document.getElementById('tirLimit').textContent = limDeg.toFixed(1);
+    tirAlert.style.display = 'block';
+    document.getElementById('refEq2').textContent = `sin(i₂) = ${sinI2.toFixed(3)} > 1 (impossible)`;
+    document.getElementById('refRes').textContent = '→ Réflexion totale interne (pas de rayon réfracté)';
+  } else {
+    tirAlert.style.display = 'none';
+    const i2Rad = Math.asin(sinI2);
+    const i2Deg = i2Rad * 180 / Math.PI;
+    const refrX = cx + Math.sin(i2Rad) * rayLen;
+    const refrY = cy + Math.cos(i2Rad) * rayLen;
+
+    // Refracted ray + flèche
+    refCtx.strokeStyle = '#38bdf8';
+    refCtx.lineWidth = 3.5;
+    refCtx.beginPath();
+    refCtx.moveTo(cx, cy);
+    refCtx.lineTo(refrX, refrY);
+    refCtx.stroke();
+    drawRayArrow(refCtx, cx, cy, refrX, refrY, '#38bdf8', 11);
+
+    // Angle i2 arc
+    refCtx.strokeStyle = '#38bdf8';
+    refCtx.lineWidth = 1.8;
+    refCtx.beginPath();
+    refCtx.arc(cx, cy, 52, Math.PI / 2 - i2Rad, Math.PI / 2);
+    refCtx.stroke();
+    if (i2Deg > 4) {
+      refCtx.fillStyle = '#7dd3fc';
+      refCtx.font = 'bold 12px Segoe UI';
+      refCtx.fillText('i₂=' + i2Deg.toFixed(1) + '°', cx + Math.sin(i2Rad / 2) * 74 - 10, cy + Math.cos(i2Rad / 2) * 74 + 10);
+    }
+
+    document.getElementById('refEq2').textContent =
+      `n₂ × sin(i₂) = ${n2.toFixed(2)} × sin(${i2Deg.toFixed(1)}°) = ${(n2 * Math.sin(i2Rad)).toFixed(3)}`;
+    document.getElementById('refRes').textContent = `→ Angle réfracté i₂ = ${i2Deg.toFixed(1)}°`;
+  }
+
+  // Point I
+  refCtx.fillStyle = '#fff';
+  refCtx.beginPath();
+  refCtx.arc(cx, cy, 4, 0, Math.PI * 2);
+  refCtx.fill();
+}
+
+// Drag laser on refraction canvas
+let draggingRef = false;
+function updateRefFromPointer(e) {
+  const rect = refCanvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (refCanvas.width / rect.width);
+  const y = (e.clientY - rect.top) * (refCanvas.height / rect.height);
+  const cx = refCanvas.width / 2, cy = refCanvas.height / 2;
+  if (y < cy - 5) {
+    const dx = cx - x;
+    const dy = cy - y;
+    let angle = Math.atan2(dx, dy) * 180 / Math.PI;
+    angle = Math.max(0, Math.min(88, angle));
+    refI1El.value = Math.round(angle * 2) / 2;
+    drawRefraction();
+  }
+}
+refCanvas.addEventListener('pointerdown', e => { draggingRef = true; updateRefFromPointer(e); });
+window.addEventListener('pointermove', e => { if (draggingRef) updateRefFromPointer(e); });
+window.addEventListener('pointerup', () => { draggingRef = false; });
+
+refI1El.addEventListener('input', drawRefraction);
+refM1El.addEventListener('change', drawRefraction);
+refM2El.addEventListener('change', drawRefraction);
+
+function swapMedia() {
+  const tmp = refM1El.value;
+  refM1El.value = refM2El.value;
+  refM2El.value = tmp;
+  drawRefraction();
+}
+
+function logMeasurement() {
+  const i1 = parseFloat(refI1El.value);
+  const n1 = parseFloat(refM1El.value);
+  const n2 = parseFloat(refM2El.value);
+  const sinI1 = Math.sin(i1 * Math.PI / 180);
+  const sinI2 = (n1 / n2) * sinI1;
+  if (sinI2 > 1) return;
+  const i2 = Math.asin(sinI2) * 180 / Math.PI;
+  measurements.push({ i1, i2, sinI1, sinI2 });
+  if (measurements.length > 6) measurements.shift();
+  const body = document.getElementById('measureBody');
+  body.innerHTML = measurements.map(m =>
+    `<tr><td>${m.i1.toFixed(1)}</td><td>${m.i2.toFixed(1)}</td><td>${m.sinI1.toFixed(2)}</td><td>${m.sinI2.toFixed(2)}</td></tr>`
+  ).join('');
+  document.getElementById('measureBox').style.display = 'block';
+}
+function clearMeasurements() {
+  measurements = [];
+  document.getElementById('measureBox').style.display = 'none';
+}
+
+// ==================== FUN FACTS (100% RÉFRACTION) ====================
+const funFacts = [
+  {
+    tag: 'Réflexion totale',
+    title: '💎 Pourquoi le diamant brille-t-il autant ?',
+    text: 'Son indice de réfraction est gigantesque (n = 2,42). Son angle limite de réflexion totale n\'est que de 24,4° ! La lumière qui entre dans un diamant taillé rebondit plusieurs fois à l\'intérieur avant de ressortir par le dessus, créant ses éclats uniques.'
+  },
+  {
+    tag: 'Nature & Optique',
+    title: '🐠 Le poisson-archer : un génie de Snell-Descartes',
+    text: 'Ce poisson tropical chasse des insectes posés sur des branches hors de l\'eau en leur crachant un jet d\'eau. À cause de la réfraction, l\'insecte ne se trouve pas là où il semble être : le poisson corrige instinctivement son angle de tir !'
+  },
+  {
+    tag: 'Technologie',
+    title: '🌐 Internet voyage grâce à la réflexion totale',
+    text: 'Les câbles de fibre optique sous-marins transportent vos vidéos et messages sous forme d\'impulsions laser. Grâce à la réflexion totale interne, la lumière reste piégée dans un fil de verre plus fin qu\'un cheveu sur des milliers de kilomètres.'
+  },
+  {
+    tag: 'Dispersion',
+    title: '🌈 Comment naît un arc-en-ciel ?',
+    text: 'Chaque goutte de pluie se comporte comme un minuscule prisme. La lumière blanche du Soleil est réfractée en entrant dans la goutte, réfléchie au fond, puis réfractée en sortant. Comme l\'indice de l\'eau dépend de la couleur, le violet est plus dévié que le rouge !'
+  },
+  {
+    tag: 'Illusion optique',
+    title: '🏜️ Les mirages sur les routes en été',
+    text: 'Le bitume brûlant chauffe l\'air juste au-dessus de la route. L\'air chaud ayant un indice légèrement plus faible que l\'air frais, la lumière du ciel est courbée vers le haut par réfraction successive : notre cerveau croit voir une flaque d\'eau !'
+  },
+  {
+    tag: 'Vie quotidienne',
+    title: '🥤 Pourquoi une paille paraît-elle « cassée » dans un verre ?',
+    text: 'Les rayons lumineux issus de la partie immergée de la paille changent de direction en sortant de l\'eau vers l\'air. Comme notre cerveau suppose toujours que la lumière voyage en ligne droite, il reconstruit une image décalée de la paille !'
+  }
+];
+const readFacts = new Set();
+
+function renderFacts() {
+  const c = document.getElementById('factsContainer');
+  c.innerHTML = funFacts.map((f, idx) => `
+    <div class="fact-card ${readFacts.has(idx) ? 'read' : ''}">
+      <div>
+        <span class="fact-tag">${f.tag}</span>
+        <h3>${f.title}</h3>
+        <p>${f.text}</p>
+      </div>
+      <button class="btn ${readFacts.has(idx) ? 'btn-teal' : 'btn-outline'}" onclick="toggleFact(${idx})">
+        ${readFacts.has(idx) ? '✓ Anecdote retenue' : 'Marquer comme lu'}
+      </button>
+    </div>
+  `).join('');
+  document.getElementById('factsProgressText').textContent = `${readFacts.size} / ${funFacts.length} lus`;
+  document.getElementById('factsProgressBar').style.width = `${(readFacts.size / funFacts.length) * 100}%`;
+}
+function toggleFact(idx) {
+  if (readFacts.has(idx)) readFacts.delete(idx);
+  else readFacts.add(idx);
+  renderFacts();
+}
+
+// ==================== MINI-QCM (100% RÉFRACTION) ====================
+const qcmQuestions = [
+  {
+    q: 'Par rapport à quelle droite mesure-t-on toujours les angles i₁ et i₂ ?',
+    opts: ['La surface de séparation (dioptre)', 'La normale au dioptre', 'Le rayon réfléchi', 'L\'horizontale de la table'],
+    ans: 1,
+    exp: 'Les angles d\'incidence i₁ et de réfraction i₂ sont TOUJOURS mesurés par rapport à la normale (perpendiculaire au dioptre).'
+  },
+  {
+    q: 'Que vaut approximativement la vitesse de la lumière dans le vide ?',
+    opts: ['340 m/s', '3,00 × 10⁵ m/s', '3,00 × 10⁸ m/s', '1,50 × 10⁸ m/s'],
+    ans: 2,
+    exp: 'Dans le vide (et l\'air en Seconde), c ≈ 3,00 × 10⁸ m·s⁻¹, soit 300 000 km par seconde.'
+  },
+  {
+    q: 'Un rayon passe de l\'air (n₁ = 1,00) dans l\'eau (n₂ = 1,33). Comment se comporte le rayon réfracté ?',
+    opts: ['Il se rapproche de la normale (i₂ < i₁)', 'Il s\'éloigne de la normale (i₂ > i₁)', 'Il continue tout droit', 'Il subit une réflexion totale'],
+    ans: 0,
+    exp: 'L\'eau est plus réfringente que l\'air (n₂ > n₁), donc le rayon se rapproche de la normale.'
+  },
+  {
+    q: 'Quelle est la bonne écriture de la deuxième loi de Snell-Descartes ?',
+    opts: ['n₁ × i₁ = n₂ × i₂', 'n₁ / sin(i₁) = n₂ / sin(i₂)', 'n₁ × sin(i₁) = n₂ × sin(i₂)', 'n₁ + sin(i₁) = n₂ + sin(i₂)'],
+    ans: 2,
+    exp: 'La loi relie les indices et les sinus des angles : n₁ × sin(i₁) = n₂ × sin(i₂).'
+  },
+  {
+    q: 'Dans quelle situation peut-on observer une réflexion totale interne ?',
+    opts: ['Uniquement quand n₁ < n₂ (Air → Verre)', 'Uniquement quand n₁ > n₂ (Verre → Air)', 'Pour n\'importe quel couple de milieux', 'Uniquement quand i₁ = 0°'],
+    ans: 1,
+    exp: 'La réflexion totale n\'est possible que lorsque la lumière tente de passer d\'un milieu plus réfringent vers un milieu moins réfringent (n₁ > n₂).'
+  },
+  {
+    q: 'Si l\'indice de réfraction n d\'un milieu augmente, comment évolue la vitesse v de la lumière dans ce milieu ?',
+    opts: ['La vitesse augmente', 'La vitesse diminue', 'La vitesse reste égale à c', 'La lumière s\'arrête'],
+    ans: 1,
+    exp: 'Comme n = c / v, plus n est grand, plus la vitesse v = c / n de la lumière est petite.'
+  },
+  {
+    q: 'Que représente la flèche dessinée sur chaque rayon lumineux d\'un schéma optique ?',
+    opts: ['La direction de la normale', 'Le sens de propagation de la lumière', 'La valeur de l\'indice n', 'La surface du dioptre'],
+    ans: 1,
+    exp: 'En optique, chaque rayon doit porter une flèche indiquant dans quel sens voyage la lumière.'
+  },
+  {
+    q: 'Lorsqu\'un rayon arrive perpendiculairement au dioptre (i₁ = 0°), que vaut l\'angle de réfraction i₂ ?',
+    opts: ['i₂ = 90°', 'i₂ = 45°', 'i₂ = 0° (il n\'est pas dévié)', 'Il y a réflexion totale'],
+    ans: 2,
+    exp: 'Si i₁ = 0°, alors sin(i₁) = 0, donc sin(i₂) = 0 et i₂ = 0° : le rayon traverse le dioptre tout droit sans être dévié.'
+  }
+];
+
+let qcmIndex = 0, qcmScore = 0, qcmAnswered = false;
+
+function renderQcm() {
+  const stage = document.getElementById('qcmStage');
+  document.getElementById('qcmProgress').style.width = `${(qcmIndex / qcmQuestions.length) * 100}%`;
+
+  if (qcmIndex >= qcmQuestions.length) {
+    let badge = 'Apprenti Opticien 🌱';
+    if (qcmScore >= 7) badge = 'Maître Snell-Descartes 🏆';
+    else if (qcmScore >= 5) badge = 'Expert du Laser ⚡';
+    document.getElementById('globalQcm').textContent = `${qcmScore}/${qcmQuestions.length}`;
+    stage.innerHTML = `
+      <div style="text-align:center; padding:16px 0;">
+        <div style="font-size:2.2rem; margin-bottom:6px;">${qcmScore >= 6 ? '🎉' : '💪'}</div>
+        <h3 style="font-size:1.3rem; margin-bottom:6px;">Score final : ${qcmScore} / ${qcmQuestions.length}</h3>
+        <p style="color:var(--accent-2); font-weight:700; margin-bottom:14px;">Badge obtenu : ${badge}</p>
+        <p style="color:var(--muted); font-size:0.9rem; margin-bottom:16px;">Pensez à noter votre score et votre badge sur votre Fiche TD (Exercice 5) !</p>
+        <button class="btn btn-primary" onclick="restartQcm()">🔄 Recommencer le QCM</button>
+      </div>
+    `;
+    return;
+  }
+
+  const item = qcmQuestions[qcmIndex];
+  qcmAnswered = false;
+  stage.innerHTML = `
+    <div style="font-size:0.82rem; color:var(--muted); margin-bottom:6px;">Question ${qcmIndex + 1} sur ${qcmQuestions.length}</div>
+    <div class="qcm-question">${item.q}</div>
+    <div class="qcm-options">
+      ${item.opts.map((o, i) => `<button class="qcm-opt" onclick="answerQcm(${i}, this)">${o}</button>`).join('')}
+    </div>
+    <div class="qcm-feedback" id="qcmFb"></div>
+    <div class="btn-row" style="justify-content:flex-end; margin-top:14px;">
+      <button class="btn btn-primary" id="qcmNextBtn" style="display:none;" onclick="nextQcm()">Question suivante →</button>
+    </div>
+  `;
+}
+
+function answerQcm(choice, btn) {
+  if (qcmAnswered) return;
+  qcmAnswered = true;
+  const item = qcmQuestions[qcmIndex];
+  const opts = document.querySelectorAll('.qcm-opt');
+  opts.forEach((b, i) => {
+    b.disabled = true;
+    if (i === item.ans) b.classList.add('correct');
+  });
+  const fb = document.getElementById('qcmFb');
+  if (choice === item.ans) {
+    qcmScore++;
+    fb.style.background = 'rgba(16, 185, 129, 0.16)';
+    fb.style.border = '1px solid var(--success)';
+    fb.innerHTML = `<strong>Bravo !</strong> ${item.exp}`;
+  } else {
+    btn.classList.add('wrong');
+    fb.style.background = 'rgba(244, 63, 94, 0.16)';
+    fb.style.border = '1px solid var(--danger)';
+    fb.innerHTML = `<strong>Pas tout à fait.</strong> ${item.exp}`;
+  }
+  fb.style.display = 'block';
+  document.getElementById('qcmNextBtn').style.display = 'inline-flex';
+  document.getElementById('globalQcm').textContent = `${qcmScore}/${qcmQuestions.length}`;
+}
+
+function nextQcm() { qcmIndex++; renderQcm(); }
+function restartQcm() { qcmIndex = 0; qcmScore = 0; renderQcm(); }
+
+// ==================== MODE DEFI (100% RÉFRACTION) ====================
+const defiCanvas = document.getElementById('defiCanvas');
+const defiCtx = defiCanvas.getContext('2d');
+let defiScore = 0, defiStreak = 0;
+let currentDefi = null;
+
+const mysteryMaterials = [
+  { name: 'Eau', n: 1.33 },
+  { name: 'Huile', n: 1.47 },
+  { name: 'Verre crown', n: 1.50 },
+  { name: 'Diamant', n: 2.42 }
+];
+
+function generateDefi() {
+  const types = ['target', 'mystery', 'tir'];
+  const type = types[Math.floor(Math.random() * types.length)];
+  const fb = document.getElementById('defiFeedback');
+  fb.style.display = 'none';
+
+  if (type === 'target') {
+    const n2 = [1.33, 1.50, 1.62][Math.floor(Math.random() * 3)];
+    const targetI1 = 20 + Math.floor(Math.random() * 50);
+    const targetI2 = Math.asin(Math.sin(targetI1 * Math.PI / 180) / n2) * 180 / Math.PI;
+    currentDefi = { type, n1: 1.00, n2, targetI1, targetI2, userI1: 10, solved: false };
+    document.getElementById('defiMissionText').innerHTML =
+      `🎯 <strong>Mission Tir Laser :</strong> Le rayon passe de l'Air (n₁ = 1,00) vers un milieu d'indice <strong>n₂ = ${n2.toFixed(2)}</strong>. Règle l'angle d'incidence <strong>i₁</strong> pour que le rayon réfracté touche la cible dorée !`;
+    document.getElementById('defiControls').innerHTML = `
+      <div class="control-group">
+        <div class="control-label"><span>Ton angle d'incidence i₁</span><span class="value" id="defiI1Val">10°</span></div>
+        <input type="range" id="defiSlider" min="5" max="80" step="1" value="10" oninput="updateDefiSlider(this.value)">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-amber" onclick="checkDefi()">⚡ Tirer / Valider</button>
+        <button class="btn btn-outline" onclick="generateDefi()">↻ Autre défi</button>
+      </div>
+    `;
+  } else if (type === 'mystery') {
+    const mat = mysteryMaterials[Math.floor(Math.random() * mysteryMaterials.length)];
+    const i1 = [30, 40, 45, 50][Math.floor(Math.random() * 4)];
+    const i2 = Math.asin(Math.sin(i1 * Math.PI / 180) / mat.n) * 180 / Math.PI;
+    currentDefi = { type, n1: 1.00, n2: mat.n, matName: mat.name, i1, i2, solved: false };
+    document.getElementById('defiMissionText').innerHTML =
+      `🕵️ <strong>Mission Matériau Mystère :</strong> Un laser arrive de l'Air avec <strong>i₁ = ${i1}°</strong> et ressort réfracté à <strong>i₂ = ${i2.toFixed(1)}°</strong>. Utilise Snell-Descartes pour identifier ce matériau !`;
+    document.getElementById('defiControls').innerHTML = `
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:10px;">Indice : calcule n₂ = sin(i₁) / sin(i₂)</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        ${mysteryMaterials.map(m => `<button class="btn btn-outline" onclick="checkMystery('${m.name}')">${m.name} (${m.n.toFixed(2)})</button>`).join('')}
+      </div>
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn btn-outline" onclick="generateDefi()">↻ Autre défi</button>
+      </div>
+    `;
+  } else {
+    const mat = mysteryMaterials[Math.floor(Math.random() * 3)]; // Eau, Huile, Verre crown
+    const iLim = Math.asin(1.0 / mat.n) * 180 / Math.PI;
+    currentDefi = { type, n1: mat.n, n2: 1.00, matName: mat.name, iLim, userI1: 20, solved: false };
+    document.getElementById('defiMissionText').innerHTML =
+      `🌐 <strong>Mission Fibre Optique :</strong> La lumière passe de <strong>${mat.name} (n₁ = ${mat.n.toFixed(2)})</strong> vers l'Air (n₂ = 1,00). Trouve l'<strong>angle limite i_lim</strong> juste au moment où le rayon réfracté disparaît (réflexion totale) !`;
+    document.getElementById('defiControls').innerHTML = `
+      <div class="control-group">
+        <div class="control-label"><span>Ton angle d'incidence i₁</span><span class="value" id="defiI1Val">20°</span></div>
+        <input type="range" id="defiSlider" min="15" max="75" step="0.5" value="20" oninput="updateDefiSlider(this.value)">
+      </div>
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">Astuce : sin(i_lim) = n₂ / n₁</p>
+      <div class="btn-row">
+        <button class="btn btn-amber" onclick="checkDefi()">⚡ Valider l'angle limite</button>
+        <button class="btn btn-outline" onclick="generateDefi()">↻ Autre défi</button>
+      </div>
+    `;
+  }
+  drawDefi();
+}
+
+function updateDefiSlider(val) {
+  if (!currentDefi) return;
+  currentDefi.userI1 = parseFloat(val);
+  document.getElementById('defiI1Val').textContent = val + '°';
+  drawDefi();
+}
+
+function drawDefi() {
+  if (!currentDefi) return;
+  const w = defiCanvas.width, h = defiCanvas.height;
+  const cx = w / 2, cy = h / 2;
+  defiCtx.clearRect(0, 0, w, h);
+
+  // Backgrounds
+  defiCtx.fillStyle = currentDefi.n1 > 1.05 ? 'rgba(99, 102, 241, 0.25)' : '#0f172a';
+  defiCtx.fillRect(0, 0, w, cy);
+  defiCtx.fillStyle = currentDefi.n2 > 1.05 ? 'rgba(56, 189, 248, 0.22)' : '#0f172a';
+  defiCtx.fillRect(0, cy, w, cy);
+
+  // Dioptre & normale
+  defiCtx.strokeStyle = '#cbd5e1';
+  defiCtx.lineWidth = 2;
+  defiCtx.beginPath(); defiCtx.moveTo(0, cy); defiCtx.lineTo(w, cy); defiCtx.stroke();
+  defiCtx.setLineDash([5, 5]);
+  defiCtx.strokeStyle = '#64748b';
+  defiCtx.beginPath(); defiCtx.moveTo(cx, 10); defiCtx.lineTo(cx, h - 10); defiCtx.stroke();
+  defiCtx.setLineDash([]);
+
+  const i1Deg = currentDefi.type === 'mystery' ? currentDefi.i1 : currentDefi.userI1;
+  const i1Rad = i1Deg * Math.PI / 180;
+  const sinI2 = (currentDefi.n1 / currentDefi.n2) * Math.sin(i1Rad);
+  const L = 155;
+
+  // Incident ray + flèche
+  const ix = cx - Math.sin(i1Rad) * L;
+  const iy = cy - Math.cos(i1Rad) * L;
+  defiCtx.strokeStyle = '#f43f5e';
+  defiCtx.lineWidth = 3;
+  defiCtx.beginPath();
+  defiCtx.moveTo(ix, iy);
+  defiCtx.lineTo(cx, cy);
+  defiCtx.stroke();
+  drawRayArrow(defiCtx, ix, iy, cx, cy, '#f43f5e', 10);
+
+  if (sinI2 > 1) {
+    // Réflexion totale + flèche
+    const rx = cx + Math.sin(i1Rad) * L;
+    const ry = cy - Math.cos(i1Rad) * L;
+    defiCtx.strokeStyle = '#f43f5e';
+    defiCtx.lineWidth = 3;
+    defiCtx.beginPath();
+    defiCtx.moveTo(cx, cy);
+    defiCtx.lineTo(rx, ry);
+    defiCtx.stroke();
+    drawRayArrow(defiCtx, cx, cy, rx, ry, '#f43f5e', 10);
+    defiCtx.fillStyle = '#fda4af';
+    defiCtx.font = 'bold 13px Segoe UI';
+    defiCtx.fillText('⚡ Réflexion totale interne !', 16, h - 18);
+  } else {
+    const i2Rad = Math.asin(sinI2);
+    const rx = cx + Math.sin(i2Rad) * L;
+    const ry = cy + Math.cos(i2Rad) * L;
+    defiCtx.strokeStyle = '#38bdf8';
+    defiCtx.lineWidth = 3;
+    defiCtx.beginPath();
+    defiCtx.moveTo(cx, cy);
+    defiCtx.lineTo(rx, ry);
+    defiCtx.stroke();
+    drawRayArrow(defiCtx, cx, cy, rx, ry, '#38bdf8', 10);
+  }
+
+  if (currentDefi.type === 'target') {
+    const tRad = currentDefi.targetI2 * Math.PI / 180;
+    const tx = cx + Math.sin(tRad) * 130;
+    const ty = cy + Math.cos(tRad) * 130;
+    defiCtx.strokeStyle = '#f59e0b';
+    defiCtx.lineWidth = 3;
+    defiCtx.beginPath(); defiCtx.arc(tx, ty, 12, 0, Math.PI * 2); defiCtx.stroke();
+    defiCtx.fillStyle = '#f59e0b';
+    defiCtx.beginPath(); defiCtx.arc(tx, ty, 4, 0, Math.PI * 2); defiCtx.fill();
+  } else if (currentDefi.type === 'mystery') {
+    defiCtx.fillStyle = '#f1f5f9';
+    defiCtx.font = 'bold 14px Segoe UI';
+    defiCtx.fillText(`i₁ = ${currentDefi.i1}°`, 18, 28);
+    defiCtx.fillText(`i₂ = ${currentDefi.i2.toFixed(1)}°`, 18, h - 18);
+    defiCtx.fillStyle = '#f59e0b';
+    defiCtx.fillText('Matériau = ?', w - 115, h - 18);
+  } else {
+    defiCtx.fillStyle = '#f1f5f9';
+    defiCtx.font = 'bold 13px Segoe UI';
+    defiCtx.fillText(`${currentDefi.matName} (n₁ = ${currentDefi.n1.toFixed(2)})`, 16, 24);
+    if (sinI2 <= 1) defiCtx.fillText('Air (n₂ = 1,00)', 16, h - 18);
+  }
+}
+
+function showDefiResult(ok, msg) {
+  const fb = document.getElementById('defiFeedback');
+  if (ok) {
+    defiScore += 100 + defiStreak * 20;
+    defiStreak++;
+    fb.style.background = 'rgba(16, 185, 129, 0.18)';
+    fb.style.border = '1px solid var(--success)';
+    fb.style.color = '#a7f3d0';
+    fb.innerHTML = `✅ ${msg} (+${100 + (defiStreak - 1) * 20} pts) <button class="btn btn-teal" style="margin-left:10px; padding:5px 10px;" onclick="generateDefi()">Mission suivante →</button>`;
+  } else {
+    defiStreak = 0;
+    fb.style.background = 'rgba(244, 63, 94, 0.18)';
+    fb.style.border = '1px solid var(--danger)';
+    fb.style.color = '#fecdd3';
+    fb.innerHTML = `❌ ${msg}`;
+  }
+  fb.style.display = 'block';
+  document.getElementById('defiScore').textContent = defiScore;
+  document.getElementById('defiStreak').textContent = defiStreak;
+  document.getElementById('globalScore').textContent = defiScore;
+}
+
+function checkDefi() {
+  if (!currentDefi || currentDefi.solved) return;
+  if (currentDefi.type === 'target') {
+    const err = Math.abs(currentDefi.userI1 - currentDefi.targetI1);
+    if (err <= 3) {
+      currentDefi.solved = true;
+      showDefiResult(true, `Cible touchée ! L'angle exact était ${currentDefi.targetI1}°.`);
+    } else {
+      showDefiResult(false, `Raté ! Ajuste encore l'angle i₁ pour viser le centre de la cible dorée.`);
+    }
+  } else if (currentDefi.type === 'tir') {
+    const err = Math.abs(currentDefi.userI1 - currentDefi.iLim);
+    if (err <= 2.0) {
+      currentDefi.solved = true;
+      showDefiResult(true, `Bravo ! L'angle limite exact pour ${currentDefi.matName} → Air est ${currentDefi.iLim.toFixed(1)}°.`);
+    } else {
+      const hint = currentDefi.userI1 < currentDefi.iLim ? 'Augmente encore i₁ jusqu\'au seuil de disparition du rayon bleu !' : 'Tu as trop dépassé le seuil, diminue légèrement i₁ !';
+      showDefiResult(false, `Pas tout à fait au seuil. ${hint}`);
+    }
+  }
+}
+
+function checkMystery(name) {
+  if (!currentDefi || currentDefi.solved) return;
+  if (name === currentDefi.matName) {
+    currentDefi.solved = true;
+    showDefiResult(true, `Exact ! Il s'agit bien de : ${currentDefi.matName} (n = ${currentDefi.n2.toFixed(2)}).`);
+  } else {
+    showDefiResult(false, `Non, ce n'est pas ${name}. Calcule n₂ = sin(${currentDefi.i1}°) / sin(${currentDefi.i2.toFixed(1)}°) !`);
+  }
+}
+
+// Init
+drawRefraction();
+renderFacts();
+renderQcm();
+generateDefi();
+</script>
+</body>
+</html>

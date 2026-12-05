@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Équilibres Chimiques, Quotient de Réaction & Piles — Terminale Spécialité</title>
+  <style>
+    /* ==========================================================================
+       VARIABLES & DESIGN TOKENS (Thème Scientifique Sobre & Moderne)
+       ========================================================================== */
+    :root {
+      --primary: #0f2942;        /* Bleu chimie profond */
+      --primary-light: #1e4b75;
+      --accent: #0d9488;         /* Vert/Turquoise équilibre */
+      --accent-soft: #ccfbf1;
+      --amber: #d97706;          /* Ambre électrons */
+      --amber-soft: #fef3c7;
+      --red: #dc2626;            /* Rouge courant I */
+      --red-soft: #fee2e2;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --bg: #f1f5f9;             /* Fond ardoise clair */
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 12px;
+      --shadow: 0 4px 12px rgba(15, 41, 66, 0.08);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 12px;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* ==========================================================================
+       EN-TÊTE & BANDEAU FUN FACT
+       ========================================================================== */
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #fff;
+      padding: 16px 22px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-title h1 { font-size: 1.3rem; font-weight: 700; }
+    .header-title p { font-size: 0.86rem; color: #cbd5e1; margin-top: 2px; }
+
+    .badge-term {
+      background: rgba(13, 148, 136, 0.3);
+      border: 1px solid #2dd4bf;
+      color: #ccfbf1;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .funfact-banner {
+      background: var(--card);
+      border-left: 5px solid var(--amber);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .funfact-content {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+      font-size: 0.88rem;
+    }
+
+    .funfact-tag {
+      background: var(--amber-soft);
+      color: #92400e;
+      font-weight: 700;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       NAVIGATION PAR ONGLETS
+       ========================================================================== */
+    .tabs-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .tabs-nav { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .tab-btn {
+      background: var(--card);
+      border: 2px solid var(--border);
+      color: var(--primary);
+      padding: 11px 10px;
+      border-radius: var(--radius);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover { border-color: var(--accent); background: #f8fafc; }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 4px 10px rgba(15, 41, 66, 0.2);
+    }
+
+    .tab-panel { display: none; animation: fadeIn 0.22s ease; }
+    .tab-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       CARTES, GRILLES & COMPOSANTS
+       ========================================================================== */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 8px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-2-asym { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-2-asym { grid-template-columns: 1fr; }
+    }
+
+    /* Boutons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #0f766e; }
+
+    .btn-dark { background: var(--primary); color: #fff; }
+    .btn-dark:hover { background: var(--primary-light); }
+
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-amber:hover { background: #b45309; }
+
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-red:hover { background: #b91c1c; }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--primary); background: #f8fafc; }
+
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    /* Formulaires & Curseurs */
+    .control-group { margin-bottom: 10px; }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .val-badge {
+      font-family: var(--font-mono);
+      background: #f1f5f9;
+      padding: 2px 7px;
+      border-radius: 5px;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-family: var(--font-sans);
+      background: #fff;
+      color: var(--text);
+    }
+
+    select:focus, input:focus { outline: none; border-color: var(--accent); }
+
+    /* Formules mathématiques */
+    .math-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      text-align: center;
+      font-size: 1rem;
+      margin: 8px 0;
+      overflow-x: auto;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      font-size: 0.92em;
+    }
+    .frac .num { border-bottom: 1.5px solid var(--text); padding: 0 5px 2px 5px; }
+    .frac .den { padding: 2px 5px 0 5px; }
+
+    /* Canvas */
+    .canvas-wrap {
+      width: 100%;
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+    }
+
+    canvas { display: block; width: 100%; height: auto; }
+
+    /* Onglet 1 spécifique */
+    .eq-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: var(--primary);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .status-pill {
+      display: block;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      text-align: center;
+      margin-top: 8px;
+    }
+    .status-direct { background: var(--green-soft); color: #166534; border: 1px solid #86efac; }
+    .status-indirect { background: var(--red-soft); color: #991b1b; border: 1px solid #fca5a5; }
+    .status-eq { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+
+    /* Onglet 2 : Pile & Tableau de bord */
+    .speed-bar {
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .speed-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .pile-eq-box {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 8px;
+    }
+
+    /* Onglet 3 : Calculateurs */
+    .calc-species-row {
+      display: grid;
+      grid-template-columns: 0.8fr 1.1fr 0.8fr 1fr;
+      gap: 7px;
+      align-items: center;
+      margin-bottom: 7px;
+      padding: 7px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    @media (max-width: 600px) {
+      .calc-species-row { grid-template-columns: 1fr 1fr; }
+    }
+
+    .result-box {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .step-line {
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+      padding-left: 10px;
+      border-left: 3px solid var(--accent);
+    }
+
+    /* Onglet 4 : Formules & Cartes Fun Facts cliquables */
+    .memo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 12px;
+    }
+
+    .memo-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-top: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .memo-card.accent { border-top-color: var(--accent); }
+    .memo-card.amber { border-top-color: var(--amber); }
+
+    .funfact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .ff-card {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      position: relative;
+    }
+
+    .ff-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--amber);
+    }
+
+    .ff-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.95rem;
+    }
+
+    .ff-icon {
+      font-size: 1.5rem;
+      background: #f1f5f9;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .ff-body {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: var(--text);
+      padding-top: 8px;
+      border-top: 1px dashed #e2e8f0;
+    }
+
+    .ff-hint {
+      font-size: 0.74rem;
+      color: var(--amber);
+      font-weight: 600;
+      margin-top: 6px;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+
+  <!-- EN-TÊTE -->
+  <header>
+    <div class="header-title">
+      <h1>⚗️ Équilibres Chimiques, Quotient de Réaction & Piles</h1>
+      <p>Laboratoire virtuel interactif — Évolution spontanée d'un système chimique</p>
+    </div>
+    <span class="badge-term">Terminale Spécialité Physique-Chimie</span>
+  </header>
+
+  <!-- BANDEAU FUN FACT -->
+  <div class="funfact-banner">
+    <div class="funfact-content">
+      <span class="funfact-tag">💡 Fun Fact</span>
+      <span id="bannerFunFactText">Chargement...</span>
+    </div>
+    <button class="btn btn-outline btn-sm" id="btnNextFunFact">Autre anecdote ➔</button>
+  </div>
+
+  <!-- NAVIGATION -->
+  <nav class="tabs-nav" role="tablist">
+    <button class="tab-btn active" data-tab="tab-eq">⚖️ 1. Équilibre & Q<sub>r</sub></button>
+    <button class="tab-btn" data-tab="tab-pile">🔋 2. Pile Interactive (6 piles)</button>
+    <button class="tab-btn" data-tab="tab-calc">🧮 3. Labo de Calculs</button>
+    <button class="tab-btn" data-tab="tab-memo">📚 4. Formules & Fun Facts</button>
+  </nav>
+
+  <!-- ========================================================================
+       ONGLET 1 : ÉQUILIBRE CHIMIQUE & QUOTIENT DE RÉACTION
+       ======================================================================== -->
+  <section id="tab-eq" class="tab-panel active">
+    <div class="grid-2-asym">
+      <!-- Colonne Gauche : Contrôles & Axe Log -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>🧪 Système chimique modélisé (25 °C)</span>
+          </div>
+          <div class="control-group">
+            <select id="eqReactionSelect">
+              <option value="fe_scn">1) Complexe Fer(III)/Thiocyanate : Fe³⁺ + SCN⁻ ⇌ FeSCN²⁺ (rouge sang)</option>
+              <option value="ester">2) Estérification / Hydrolyse : Acide + Alcool ⇌ Ester + Eau (K = 4,0)</option>
+              <option value="fe_ag">3) Redox : Fe³⁺(aq) + Ag(s) ⇌ Fe²⁺(aq) + Ag⁺(aq) (K = 3,2)</option>
+            </select>
+          </div>
+
+          <div class="eq-banner" id="eqEquationDisplay"></div>
+          <div class="math-box" id="eqQrFormula"></div>
+
+          <!-- Curseur Constante K modifiable -->
+          <div class="control-group" style="background:#f8fafc; padding:8px 10px; border-radius:8px; border:1px solid #e2e8f0;">
+            <div class="control-label">
+              <span>Constante d'équilibre K(T)</span>
+              <span class="val-badge" id="valEqK">4,0</span>
+            </div>
+            <input type="range" id="rngEqK" min="-1" max="2.5" step="0.05" value="0.6" />
+          </div>
+
+          <!-- Curseurs dynamiques des concentrations initiales -->
+          <div id="eqSlidersContainer"></div>
+
+          <div class="btn-group">
+            <button class="btn btn-primary" id="btnEqPlay">▶ Lancer / Reprendre</button>
+            <button class="btn btn-outline" id="btnEqPause">⏸ Pause</button>
+            <button class="btn btn-outline" id="btnEqReset">↺ Réinitialiser</button>
+          </div>
+
+          <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #cbd5e1;">
+            <div style="font-size:0.78rem; font-weight:700; color:var(--text-muted); margin-bottom:5px;">
+              ⚡ PERTURBER L'ÉQUILIBRE (principe de Le Chatelier) :
+            </div>
+            <div class="btn-group" style="margin-top:0;">
+              <button class="btn btn-amber btn-sm" id="btnPerturbA">➕ Ajouter Réactif A</button>
+              <button class="btn btn-dark btn-sm" id="btnPerturbC">➕ Ajouter Produit C</button>
+              <button class="btn btn-outline btn-sm" id="btnPerturbDilute">💧 Dilution ×2</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Axe logarithmique Qr vs K -->
+        <div class="card">
+          <div class="card-title">
+            <span>📏 Critère d'évolution spontanée (Axe log)</span>
+            <span class="val-badge" id="eqQrValueBadge">Qr = 1,00</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvasLogAxis" width="540" height="105"></canvas>
+          </div>
+          <div id="eqStatusBanner" class="status-pill status-direct">
+            Sens direct (→) : Qr &lt; K
+          </div>
+        </div>
+      </div>
+
+      <!-- Colonne Droite : Bécher & Graphique corrigé -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>🔬 Bécher animé en temps réel</span>
+            <span class="val-badge" id="eqProgressBadge">t = 0,0 s</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvasBeaker" width="480" height="225"></canvas>
+          </div>
+          <div id="beakerLegend" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; font-size:0.8rem; justify-content:center;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>📈 Historique complet [X](t) depuis t = 0 s</span>
+            <button class="btn btn-outline btn-sm" id="btnToggleYScale">🔍 Échelle : Zoom auto</button>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvasEqGraph" width="480" height="250"></canvas>
+          </div>
+          <p style="font-size:0.76rem; color:var(--text-muted); margin-top:6px;">
+            💡 L'historique complet depuis <strong>t = 0 s</strong> reste toujours affiché. Les lignes verticales en pointillés indiquent chaque perturbation (<strong>+A</strong>, <strong>+C</strong>, <strong>Dilution</strong>).
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       ONGLET 2 : LA PILE ÉLECTROCHIMIQUE INTERACTIVE (6 PILES)
+       ======================================================================== -->
+  <section id="tab-pile" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>🔋 Simulateur de Pile Électrochimique</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="pileTypeSelect" style="width:auto; min-width:260px; padding:6px 10px; font-weight:600;">
+            <option value="daniell">1. Pile Daniell : Zn / Zn²⁺ // Cu²⁺ / Cu (E° = 1,10 V)</option>
+            <option value="cu_ag">2. Pile Cuivre / Argent : Cu / Cu²⁺ // Ag⁺ / Ag (E° = 0,46 V)</option>
+            <option value="fe_cu">3. Pile Fer / Cuivre : Fe / Fe²⁺ // Cu²⁺ / Cu (E° = 0,78 V)</option>
+            <option value="al_cu">4. Pile Aluminium / Cuivre : Al / Al³⁺ // Cu²⁺ / Cu (E° = 2,00 V)</option>
+            <option value="zn_pb">5. Pile Zinc / Plomb : Zn / Zn²⁺ // Pb²⁺ / Pb (E° = 0,63 V)</option>
+            <option value="zn_ag">6. Pile Zinc / Argent (bouton) : Zn / Zn²⁺ // Ag⁺ / Ag (E° = 1,56 V)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- BARRE DE CONTRÔLE DE VITESSE & LECTURE DÉDIÉE -->
+      <div class="speed-bar">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btnPileSwitch">⚡ Fermer l'interrupteur</button>
+          <button class="btn btn-outline" id="btnPilePause">⏸ Pause</button>
+          <button class="btn btn-outline" id="btnPileReset">↺ Réinitialiser</button>
+        </div>
+        <div class="speed-control">
+          <span style="font-size:0.84rem; font-weight:700; color:#92400e; white-space:nowrap;">⏱️ Vitesse / Temps :</span>
+          <input type="range" id="rngPileSpeed" min="0.2" max="5.0" step="0.1" value="1.0" style="accent-color:#d97706;" />
+          <span class="val-badge" id="valPileSpeed" style="min-width:95px; text-align:center;">1,0× (Normal)</span>
+        </div>
+      </div>
+
+      <!-- CANVAS HAUTE VISIBILITÉ DE LA PILE -->
+      <div class="canvas-wrap" style="background:#f8fafc;">
+        <canvas id="canvasPile" width="960" height="430" style="cursor:pointer;"></canvas>
+      </div>
+      <p style="font-size:0.78rem; color:var(--text-muted); text-align:center; margin-top:6px;">
+        👆 Cliquez sur l'<strong>Interrupteur</strong> directement sur le schéma pour ouvrir/fermer le circuit. Observez les billes dorées <strong>e⁻</strong>, la flèche rouge <strong>I</strong>, et les ions <strong>K⁺</strong> / <strong>NO₃⁻</strong> dans le pont salin !
+      </p>
+
+      <!-- ÉQUATIONS DE LA PILE -->
+      <div class="pile-eq-box" id="pileEquationsBox"></div>
+
+      <!-- TABLEAU DE BORD EN DIRECT -->
+      <div class="dashboard-grid">
+        <div class="metric-box">
+          <div class="metric-label">État de la pile</div>
+          <div class="metric-val" id="pileStateVal" style="color:var(--amber);">Circuit ouvert</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Tension U (V)</div>
+          <div class="metric-val" id="pileUVal">1,10 V</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Quotient Q<sub>r</sub> / K</div>
+          <div class="metric-val" id="pileQrVal" style="font-size:0.84rem;">0,20 / 10³⁷</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Avancement x</div>
+          <div class="metric-val" id="pileXVal">0,00 mmol</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Temps simulé Δt</div>
+          <div class="metric-val" id="pileTimeVal">0 min</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Δm Anode (−)</div>
+          <div class="metric-val" id="pileDmAnode" style="color:var(--red);">0,00 g</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Δm Cathode (+)</div>
+          <div class="metric-val" id="pileDmCathode" style="color:var(--green);">+0,00 g</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PARAMÈTRES EXPÉRIMENTAUX -->
+    <div class="card">
+      <div class="card-title"><span>⚙️ Paramètres initiaux de la pile</span></div>
+      <div class="grid-2">
+        <div>
+          <div class="control-group">
+            <div class="control-label">
+              <span id="lblConcAnode">[Zn²⁺]₀ (Anode −)</span>
+              <span class="val-badge" id="valConcAnode">0,10 mol·L⁻¹</span>
+            </div>
+            <input type="range" id="rngConcAnode" min="0.02" max="1.0" step="0.02" value="0.10" />
+          </div>
+          <div class="control-group">
+            <div class="control-label">
+              <span id="lblConcCathode">[Cu²⁺]₀ (Cathode +)</span>
+              <span class="val-badge" id="valConcCathode">0,50 mol·L⁻¹</span>
+            </div>
+            <input type="range" id="rngConcCathode" min="0.05" max="1.0" step="0.05" value="0.50" />
+          </div>
+        </div>
+        <div>
+          <div class="control-group">
+            <div class="control-label">
+              <span>Volume V de chaque demi-pile</span>
+              <span class="val-badge" id="valPileVol">100 mL</span>
+            </div>
+            <input type="range" id="rngPileVol" min="50" max="500" step="50" value="100" />
+          </div>
+          <div class="control-group">
+            <div class="control-label">
+              <span>Intensité débitée I</span>
+              <span class="val-badge" id="valPileI">150 mA</span>
+            </div>
+            <input type="range" id="rngPileI" min="20" max="500" step="10" value="150" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       ONGLET 3 : LABO DE CALCULS PRÉCIS
+       ======================================================================== -->
+  <section id="tab-calc" class="tab-panel">
+    <div class="grid-2">
+      <!-- Calculateur 1 : Qr -->
+      <div class="card">
+        <div class="card-title"><span>🧮 1. Calculateur de Quotient de Réaction Q<sub>r</sub></span></div>
+        <p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:8px;">
+          Équation : <strong>a·A + b·B ⇌ c·C + d·D</strong> (avec c° = 1 mol·L⁻¹).
+        </p>
+
+        <div class="calc-species-row">
+          <strong>Réactif A</strong>
+          <select id="typeA"><option value="aq">Aqueux (aq)</option><option value="s">Solide / Solvant (a=1)</option></select>
+          <input type="number" id="coefA" value="1" min="1" step="1" title="Coef a" />
+          <input type="number" id="concA" value="0.10" min="0" step="any" title="[A] en mol/L" />
+        </div>
+        <div class="calc-species-row">
+          <strong>Réactif B</strong>
+          <select id="typeB"><option value="s">Solide / Solvant (a=1)</option><option value="aq">Aqueux (aq)</option></select>
+          <input type="number" id="coefB" value="1" min="1" step="1" title="Coef b" />
+          <input type="number" id="concB" value="1" min="0" step="any" title="[B] en mol/L" />
+        </div>
+        <div class="calc-species-row">
+          <strong>Produit C</strong>
+          <select id="typeC"><option value="aq">Aqueux (aq)</option><option value="s">Solide / Solvant (a=1)</option></select>
+          <input type="number" id="coefC" value="1" min="1" step="1" title="Coef c" />
+          <input type="number" id="concC" value="0.20" min="0" step="any" title="[C] en mol/L" />
+        </div>
+        <div class="calc-species-row">
+          <strong>Produit D</strong>
+          <select id="typeD"><option value="aq">Aqueux (aq)</option><option value="s">Solide / Solvant (a=1)</option></select>
+          <input type="number" id="coefD" value="1" min="1" step="1" title="Coef d" />
+          <input type="number" id="concD" value="0.20" min="0" step="any" title="[D] en mol/L" />
+        </div>
+
+        <div class="control-group" style="margin-top:8px;">
+          <label class="control-label">Constante d'équilibre K(T) (ex: 3.2 ou 1e-5)</label>
+          <input type="text" id="calcKInput" value="3.2" />
+        </div>
+
+        <button class="btn btn-primary" id="btnCalcQr" style="width:100%;">Calculer Q<sub>r</sub> et le sens d'évolution</button>
+        <div class="result-box" id="calcQrResult"></div>
+      </div>
+
+      <!-- Calculateur 2 : Pile -->
+      <div class="card">
+        <div class="card-title"><span>🔋 2. Calculateur de Pile (Q<sub>max</sub>, Δt, Δm)</span></div>
+        <div class="control-group">
+          <label class="control-label">Pré-remplir avec une pile du programme :</label>
+          <select id="pcPresetSelect">
+            <option value="daniell">Pile Daniell (Zn / Cu — 2 e⁻)</option>
+            <option value="cu_ag">Pile Cuivre / Argent (Cu / 2 Ag⁺ — 2 e⁻)</option>
+            <option value="fe_cu">Pile Fer / Cuivre (Fe / Cu²⁺ — 2 e⁻)</option>
+            <option value="al_cu">Pile Aluminium / Cuivre (2 Al / 3 Cu²⁺ — 6 e⁻)</option>
+            <option value="zn_pb">Pile Zinc / Plomb (Zn / Pb²⁺ — 2 e⁻)</option>
+            <option value="zn_ag">Pile Zinc / Argent (Zn / 2 Ag⁺ — 2 e⁻)</option>
+          </select>
+        </div>
+
+        <div class="grid-2" style="gap:8px;">
+          <div class="control-group">
+            <label class="control-label">Volume V (mL)</label>
+            <input type="number" id="pcV" value="100" step="any" min="1" />
+          </div>
+          <div class="control-group">
+            <label class="control-label">[Oxydant]₀ (mol·L⁻¹)</label>
+            <input type="number" id="pcC" value="0.50" step="any" min="0" />
+          </div>
+          <div class="control-group">
+            <label class="control-label">Masse anode m₀ (g)</label>
+            <input type="number" id="pcMassAnode" value="5.0" step="any" min="0" />
+          </div>
+          <div class="control-group">
+            <label class="control-label">Intensité I (mA)</label>
+            <input type="number" id="pcI" value="150" step="any" min="1" />
+          </div>
+          <div class="control-group">
+            <label class="control-label">M(Anode) g·mol⁻¹</label>
+            <input type="number" id="pcMAnode" value="65.4" step="any" min="1" />
+          </div>
+          <div class="control-group">
+            <label class="control-label">M(Cathode) g·mol⁻¹</label>
+            <input type="number" id="pcMCathode" value="63.5" step="any" min="1" />
+          </div>
+        </div>
+
+        <button class="btn btn-dark" id="btnCalcPile" style="width:100%;">Calculer x<sub>max</sub>, Q<sub>max</sub>, Δt et Δm</button>
+        <div class="result-box" id="calcPileResult"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       ONGLET 4 : FORMULES BAC & FUN FACTS INTERACTIFS
+       ======================================================================== -->
+  <section id="tab-memo" class="tab-panel">
+    <div class="card">
+      <div class="card-title"><span>📘 Fiches Mémo Bac — Formules Indispensables</span></div>
+      <div class="memo-grid">
+        <div class="memo-card">
+          <h4>1. Quotient de réaction Q<sub>r</sub></h4>
+          <p style="font-size:0.82rem; color:var(--text-muted);">Pour a·A<sub>(aq)</sub> + b·B<sub>(aq)</sub> ⇌ c·C<sub>(aq)</sub> + d·D<sub>(aq)</sub> :</p>
+          <div class="math-box">
+            Q<sub>r</sub> =
+            <span class="frac">
+              <span class="num">([C]/c°)<sup>c</sup> · ([D]/c°)<sup>d</sup></span>
+              <span class="den">([A]/c°)<sup>a</sup> · ([B]/c°)<sup>b</sup></span>
+            </span>
+          </div>
+          <p style="font-size:0.82rem;">• Sans unité, <strong>c° = 1 mol·L⁻¹</strong>.<br>• Solides et solvant (H₂O) : activité = <strong>1</strong>.</p>
+        </div>
+
+        <div class="memo-card accent">
+          <h4>2. Critère d'évolution spontanée</h4>
+          <ul style="font-size:0.84rem; padding-left:18px; margin-top:8px;">
+            <li><strong>Q<sub>r,i</sub> &lt; K(T)</strong> ➔ sens <strong>direct (→)</strong>.</li>
+            <li><strong>Q<sub>r,i</sub> &gt; K(T)</strong> ➔ sens <strong>indirect (←)</strong>.</li>
+            <li><strong>Q<sub>r,i</sub> = K(T)</strong> ➔ <strong>équilibre dynamique</strong>.</li>
+          </ul>
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-top:8px;">K ne dépend que de la température T.</p>
+        </div>
+
+        <div class="memo-card amber">
+          <h4>3. Capacité Q & Constante de Faraday</h4>
+          <div class="math-box">Q = I · Δt = n(e⁻) · F</div>
+          <p style="font-size:0.82rem;">
+            • <strong>F = N<sub>A</sub> · e ≈ 96 500 C·mol⁻¹</strong>.<br>
+            • <strong>1 mAh = 3,6 C</strong> | I en A, Δt en s.
+          </p>
+        </div>
+
+        <div class="memo-card">
+          <h4>4. Schéma conventionnel & Polarités</h4>
+          <div class="math-box" style="font-size:0.9rem;">
+            <strong>(−)</strong> Zn<sub>(s)</sub> | Zn<sup>2+</sup><sub>(aq)</sub> || Cu<sup>2+</sup><sub>(aq)</sub> | Cu<sub>(s)</sub> <strong>(+)</strong>
+          </div>
+          <p style="font-size:0.82rem;">
+            • <strong>Anode (−)</strong> : Oxydation (voyelles A-O).<br>
+            • <strong>Cathode (+)</strong> : Réduction (consonnes C-R).<br>
+            • <strong>e⁻</strong> : (−) → (+) | <strong>Courant I</strong> : (+) → (−).
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>✨ Fun Facts Scientifiques (cliquez sur une carte pour révéler l'explication !)</span></div>
+      <div class="funfact-grid" id="funFactsGrid"></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ============================================================================
+   DONNÉES GLOBALES : FUN FACTS INTERACTIFS
+   ============================================================================ */
+const FUN_FACTS = [
+  {
+    icon: "🐸",
+    title: "Volta (1800) et les cuisses de grenouille",
+    teaser: "Comment une dispute sur des grenouilles a inventé la pile électrique ?",
+    text: "Luigi Galvani pensait que les grenouilles produisaient de l'« électricité animale ». Alessandro Volta prouva que c'était en fait le contact entre deux métaux différents (cuivre et zinc) dans un milieu humide… et créa la toute première pile électrique !"
+  },
+  {
+    icon: "🏺",
+    title: "La mystérieuse « Pile de Bagdad »",
+    teaser: "Les Mésopotamiens utilisaient-ils des piles il y a 2 000 ans ?",
+    text: "Découverte en 1936 en Irak, cette jarre en terre cuite contenait un cylindre de cuivre et une tige de fer. Bien qu'elle puisse théoriquement délivrer ~0,5 V avec du vinaigre, les archéologues pensent plutôt qu'elle servait à conserver des parchemins sacrés."
+  },
+  {
+    icon: "🔋",
+    title: "Pourquoi une pile « meurt »-elle vraiment ?",
+    teaser: "Est-ce parce qu'il n'y a plus d'électrons ?",
+    text: "Non ! Une pile usée contient toujours des milliards d'électrons. Elle s'arrête simplement lorsque son système chimique atteint l'équilibre : le quotient de réaction Qr devient égal à la constante d'équilibre K(T), donc la tension U chute à 0 V !"
+  },
+  {
+    icon: "⚡",
+    title: "Le goût métallique du papier aluminium",
+    teaser: "Pourquoi mordre du papier alu sur un plombage fait-il mal ?",
+    text: "La salive joue le rôle d'électrolyte entre l'aluminium du papier et l'alliage métallique (argent/mercure) du plombage dentaire : cela forme une véritable mini-pile dans votre bouche ! Le faible courant électrique stimule directement le nerf de la dent."
+  },
+  {
+    icon: "🏃",
+    title: "L'équilibre dynamique : l'image du tapis roulant",
+    teaser: "À l'équilibre chimique, les réactions s'arrêtent-elles ?",
+    text: "Jamais ! C'est comme courir sur un tapis roulant à la même vitesse que lui : de loin, vous semblez immobile (concentrations constantes), mais vos jambes bougent sans arrêt. À l'équilibre, la vitesse directe égale la vitesse inverse !"
+  },
+  {
+    icon: "🩸",
+    title: "L'équilibre acido-basique vital de votre sang",
+    teaser: "Quel lien entre votre respiration et Qr ?",
+    text: "Votre sang est maintenu à un pH ultra-précis de 7,40 grâce à l'équilibre CO₂(aq) / HCO₃⁻(aq). Si vous courez, vous produisez plus d'acide : votre corps vous fait respirer plus vite pour évacuer le CO₂ et déplacer l'équilibre dans le bon sens !"
+  }
+];
+
+let currentFunFactIdx = 0;
+
+function initFunFacts() {
+  const bannerText = document.getElementById("bannerFunFactText");
+  const btnNext = document.getElementById("btnNextFunFact");
+  const grid = document.getElementById("funFactsGrid");
+
+  function showBanner() {
+    const f = FUN_FACTS[currentFunFactIdx];
+    bannerText.innerHTML = `<strong>${f.icon} ${f.title} :</strong> ${f.text}`;
+  }
+
+  btnNext.addEventListener("click", () => {
+    currentFunFactIdx = (currentFunFactIdx + 1) % FUN_FACTS.length;
+    showBanner();
+  });
+  showBanner();
+
+  grid.innerHTML = FUN_FACTS.map((f, idx) => `
+    <div class="ff-card" data-idx="${idx}">
+      <div class="ff-header">
+        <div class="ff-icon">${f.icon}</div>
+        <span>${f.title}</span>
+      </div>
+      <div class="ff-teaser" style="font-size:0.84rem; color:var(--text-muted); margin-top:6px;">${f.teaser}</div>
+      <div class="ff-hint">👆 Cliquer pour révéler</div>
+      <div class="ff-body" style="display:none;">${f.text}</div>
+    </div>
+  `).join("");
+
+  grid.querySelectorAll(".ff-card").forEach(card => {
+    card.addEventListener("click", () => {
+      const body = card.querySelector(".ff-body");
+      const hint = card.querySelector(".ff-hint");
+      const isOpen = body.style.display === "block";
+      body.style.display = isOpen ? "none" : "block";
+      hint.textContent = isOpen ? "👆 Cliquer pour révéler" : "🔽 Masquer";
+    });
+  });
+}
+
+/* ============================================================================
+   GESTION DES ONGLETS
+   ============================================================================ */
+function initTabs() {
+  const btns = document.querySelectorAll(".tab-btn");
+  const panels = document.querySelectorAll(".tab-panel");
+
+  btns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      btns.forEach(b => b.classList.remove("active"));
+      panels.forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      const target = document.getElementById(btn.dataset.tab);
+      if (target) target.classList.add("active");
+      if (btn.dataset.tab === "tab-eq") {
+        drawLogAxis();
+        drawEqGraph();
+      } else if (btn.dataset.tab === "tab-pile") {
+        drawPile();
+      }
+    });
+  });
+}
+
+/* ============================================================================
+   UTILITAIRE : FORMATAGE SCIENTIFIQUE
+   ============================================================================ */
+function formatSci(val) {
+  if (!isFinite(val)) return "∞";
+  if (val === 0) return "0";
+  const a = Math.abs(val);
+  if (a >= 0.01 && a < 1000) return val.toPrecision(3).replace(".", ",");
+  const exp = Math.floor(Math.log10(a));
+  const mant = (val / Math.pow(10, exp)).toFixed(2).replace(".", ",");
+  return `${mant} × 10<sup>${exp}</sup>`;
+}
+
+function formatSciPlain(val) {
+  if (!isFinite(val)) return "∞";
+  if (val === 0) return "0";
+  const a = Math.abs(val);
+  if (a >= 0.01 && a < 1000) return val.toPrecision(3).replace(".", ",");
+  const exp = Math.floor(Math.log10(a));
+  const mant = (val / Math.pow(10, exp)).toFixed(2).replace(".", ",");
+  return `${mant}×10^${exp}`;
+}
+
+/* ============================================================================
+   ONGLET 1 : ÉQUILIBRE CHIMIQUE & Qr (AVEC HISTORIQUE COMPLET & PERTURBATIONS)
+   ============================================================================ */
+const REACTIONS = {
+  fe_scn: {
+    eqHTML: "Fe<sup>3+</sup><sub>(aq)</sub> + SCN<sup>−</sup><sub>(aq)</sub> ⇌ FeSCN<sup>2+</sup><sub>(aq)</sub>",
+    defaultK: 25.0,
+    formulaHTML: `Q<sub>r</sub> = <span class="frac"><span class="num">[FeSCN<sup>2+</sup>] · c°</span><span class="den">[Fe<sup>3+</sup>] · [SCN<sup>−</sup>]</span></span>`,
+    species: [
+      { id: "A", label: "[Fe³⁺]",    role: "reactant", color: "#d97706", init: 0.40 },
+      { id: "B", label: "[SCN⁻]",    role: "reactant", color: "#64748b", init: 0.40 },
+      { id: "C", label: "[FeSCN²⁺]", role: "product",  color: "#b91c1c", init: 0.10 }
+    ],
+    calcQr: (c) => c.C / Math.max(c.A * c.B, 1e-9),
+    // cinétique : v_dir = k1*A*B, v_inv = k2*C avec k1/k2 = K
+    stepRates: (c, K) => {
+      const k2 = 0.35;
+      const k1 = k2 * K;
+      const net = (k1 * c.A * c.B - k2 * c.C);
+      return { dA: -net, dB: -net, dC: net };
+    },
+    tint: (c) => {
+      const redAlpha = Math.min(0.82, 0.06 + c.C * 1.15);
+      return `rgba(185, 28, 28, ${redAlpha})`;
+    }
+  },
+  ester: {
+    eqHTML: "Acide<sub>(aq)</sub> + Alcool<sub>(aq)</sub> ⇌ Ester<sub>(aq)</sub> + Eau<sub>(aq)</sub>",
+    defaultK: 4.0,
+    formulaHTML: `Q<sub>r</sub> = <span class="frac"><span class="num">[Ester] · [Eau]</span><span class="den">[Acide] · [Alcool]</span></span>`,
+    species: [
+      { id: "A", label: "[Acide]",  role: "reactant", color: "#7c3aed", init: 0.80 },
+      { id: "B", label: "[Alcool]", role: "reactant", color: "#0284c7", init: 0.80 },
+      { id: "C", label: "[Ester]",  role: "product",  color: "#16a34a", init: 0.10 },
+      { id: "D", label: "[Eau]",    role: "product",  color: "#0d9488", init: 0.10 }
+    ],
+    calcQr: (c) => (c.C * c.D) / Math.max(c.A * c.B, 1e-9),
+    stepRates: (c, K) => {
+      const k2 = 0.25;
+      const k1 = k2 * K;
+      const net = (k1 * c.A * c.B - k2 * c.C * c.D);
+      return { dA: -net, dB: -net, dC: net, dD: net };
+    },
+    tint: (c) => `rgba(20, 184, 166, ${Math.min(0.4, 0.08 + c.C * 0.25)})`
+  },
+  fe_ag: {
+    eqHTML: "Fe<sup>3+</sup><sub>(aq)</sub> + Ag<sub>(s)</sub> ⇌ Fe<sup>2+</sup><sub>(aq)</sub> + Ag<sup>+</sup><sub>(aq)</sub>",
+    defaultK: 3.2,
+    formulaHTML: `Q<sub>r</sub> = <span class="frac"><span class="num">[Fe<sup>2+</sup>] · [Ag<sup>+</sup>]</span><span class="den">[Fe<sup>3+</sup>] · c°</span></span>`,
+    species: [
+      { id: "A", label: "[Fe³⁺]", role: "reactant", color: "#d97706", init: 0.60 },
+      { id: "C", label: "[Fe²⁺]", role: "product",  color: "#16a34a", init: 0.15 },
+      { id: "D", label: "[Ag⁺]",  role: "product",  color: "#64748b", init: 0.15 }
+    ],
+    calcQr: (c) => (c.C * c.D) / Math.max(c.A, 1e-9),
+    stepRates: (c, K) => {
+      const k2 = 0.35;
+      const k1 = k2 * K;
+      const net = (k1 * c.A - k2 * c.C * c.D);
+      return { dA: -net, dC: net, dD: net };
+    },
+    tint: (c) => `rgba(217, 119, 6, ${Math.min(0.5, 0.06 + c.A * 0.45)})`
+  }
+};
+
+let eqState = {
+  rxKey: "fe_scn",
+  K: 25.0,
+  cCurr: {},
+  tSim: 0,
+  running: false,
+  autoScaleY: true, // Bascule Zoom auto / Échelle fixe
+  history: [],      // Historique COMPLET depuis t = 0
+  events: [],       // Marqueurs de perturbation { t, label }
+  particles: []
+};
+
+function initEqTab() {
+  const sel = document.getElementById("eqReactionSelect");
+  sel.addEventListener("change", () => {
+    eqState.rxKey = sel.value;
+    eqState.K = REACTIONS[eqState.rxKey].defaultK;
+    document.getElementById("rngEqK").value = Math.log10(eqState.K);
+    buildEqSliders();
+    resetEqSimulation();
+  });
+
+  const rngK = document.getElementById("rngEqK");
+  rngK.addEventListener("input", () => {
+    eqState.K = Math.pow(10, parseFloat(rngK.value));
+    document.getElementById("valEqK").innerHTML = formatSci(eqState.K);
+    updateEqUI();
+  });
+
+  document.getElementById("btnEqPlay").addEventListener("click", () => { eqState.running = true; });
+  document.getElementById("btnEqPause").addEventListener("click", () => { eqState.running = false; });
+  document.getElementById("btnEqReset").addEventListener("click", () => { resetEqSimulation(); });
+
+  document.getElementById("btnPerturbA").addEventListener("click", () => triggerPerturbation("addA"));
+  document.getElementById("btnPerturbC").addEventListener("click", () => triggerPerturbation("addC"));
+  document.getElementById("btnPerturbDilute").addEventListener("click", () => triggerPerturbation("dilute"));
+
+  const btnScale = document.getElementById("btnToggleYScale");
+  btnScale.addEventListener("click", () => {
+    eqState.autoScaleY = !eqState.autoScaleY;
+    btnScale.textContent = eqState.autoScaleY ? "🔍 Échelle : Zoom auto" : "📏 Échelle : Fixe (2,0 M)";
+    drawEqGraph();
+  });
+
+  eqState.K = REACTIONS[eqState.rxKey].defaultK;
+  document.getElementById("rngEqK").value = Math.log10(eqState.K);
+  buildEqSliders();
+  resetEqSimulation();
+
+  let lastT = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.04, (now - lastT) / 1000);
+    lastT = now;
+    stepEq(dt);
+    drawBeaker();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+
+function buildEqSliders() {
+  const rx = REACTIONS[eqState.rxKey];
+  document.getElementById("eqEquationDisplay").innerHTML = rx.eqHTML;
+  document.getElementById("eqQrFormula").innerHTML = rx.formulaHTML;
+  document.getElementById("valEqK").innerHTML = formatSci(eqState.K);
+
+  const container = document.getElementById("eqSlidersContainer");
+  container.innerHTML = "";
+  rx.species.forEach(sp => {
+    const div = document.createElement("div");
+    div.className = "control-group";
+    div.innerHTML = `
+      <div class="control-label">
+        <span style="color:${sp.color};">● ${sp.label}<sub>0</sub></span>
+        <span class="val-badge" id="val_eq_${sp.id}">${sp.init.toFixed(2).replace(".", ",")} mol·L⁻¹</span>
+      </div>
+      <input type="range" id="rng_eq_${sp.id}" min="0.05" max="1.20" step="0.05" value="${sp.init}" />
+    `;
+    container.appendChild(div);
+
+    const rng = div.querySelector("input");
+    rng.addEventListener("input", () => {
+      document.getElementById(`val_eq_${sp.id}`).textContent = `${parseFloat(rng.value).toFixed(2).replace(".", ",")} mol·L⁻¹`;
+      resetEqSimulation(true);
+    });
+  });
+
+  document.getElementById("beakerLegend").innerHTML = rx.species.map(sp =>
+    `<span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${sp.color};margin-right:4px;"></span>${sp.label}</span>`
+  ).join("");
+}
+
+function resetEqSimulation(fromSliders = false) {
+  const rx = REACTIONS[eqState.rxKey];
+  eqState.running = false;
+  eqState.tSim = 0;
+  eqState.cCurr = {};
+  rx.species.forEach(sp => {
+    const rng = document.getElementById(`rng_eq_${sp.id}`);
+    const val = fromSliders && rng ? parseFloat(rng.value) : sp.init;
+    if (!fromSliders && rng) {
+      rng.value = sp.init;
+      document.getElementById(`val_eq_${sp.id}`).textContent = `${sp.init.toFixed(2).replace(".", ",")} mol·L⁻¹`;
+    }
+    eqState.cCurr[sp.id] = val;
+  });
+
+  eqState.history = [{ t: 0, c: { ...eqState.cCurr } }];
+  eqState.events = [];
+  initBeakerParticles();
+  updateEqUI();
+}
+
+function triggerPerturbation(type) {
+  const rx = REACTIONS[eqState.rxKey];
+  // Enregistrer le point juste avant le saut pour bien montrer le créneau vertical
+  eqState.history.push({ t: eqState.tSim, c: { ...eqState.cCurr } });
+
+  let label = "";
+  const CAP = 2.8; // Plafonnement raisonnable pour ne jamais écraser les autres courbes
+  if (type === "addA") {
+    eqState.cCurr.A = Math.min(CAP, eqState.cCurr.A + 0.45);
+    label = "+A";
+  } else if (type === "addC") {
+    eqState.cCurr.C = Math.min(CAP, eqState.cCurr.C + 0.45);
+    label = "+C";
+  } else if (type === "dilute") {
+    rx.species.forEach(sp => {
+      eqState.cCurr[sp.id] = Math.max(0.01, eqState.cCurr[sp.id] / 2);
+    });
+    label = "Dilution";
+  }
+
+  eqState.events.push({ t: eqState.tSim, label });
+  eqState.history.push({ t: eqState.tSim + 0.001, c: { ...eqState.cCurr } });
+  eqState.running = true;
+  syncParticleColors();
+  updateEqUI();
+}
+
+function stepEq(dt) {
+  if (!eqState.running) return;
+  const rx = REACTIONS[eqState.rxKey];
+
+  // Sous-pas numériques pour une intégration stable
+  const subSteps = 6;
+  const h = dt / subSteps;
+  for (let i = 0; i < subSteps; i++) {
+    const rates = rx.stepRates(eqState.cCurr, eqState.K);
+    rx.species.forEach(sp => {
+      const d = rates["d" + sp.id] || 0;
+      eqState.cCurr[sp.id] = Math.max(0.002, eqState.cCurr[sp.id] + d * h);
+    });
+  }
+
+  eqState.tSim += dt;
+  eqState.history.push({ t: eqState.tSim, c: { ...eqState.cCurr } });
+
+  // Sous-échantillonnage intelligent SI > 900 points, EN GARDANT TOUJOURS t = 0 !
+  if (eqState.history.length > 900) {
+    const compacted = [eqState.history[0]];
+    for (let i = 1; i < eqState.history.length - 1; i += 2) {
+      compacted.push(eqState.history[i]);
+    }
+    compacted.push(eqState.history[eqState.history.length - 1]);
+    eqState.history = compacted;
+  }
+
+  syncParticleColors();
+  updateEqUI();
+}
+
+function initBeakerParticles() {
+  const rx = REACTIONS[eqState.rxKey];
+  eqState.particles = [];
+  for (let i = 0; i < 54; i++) {
+    eqState.particles.push({
+      x: 85 + Math.random() * 310,
+      y: 55 + Math.random() * 145,
+      vx: (Math.random() - 0.5) * 1.9,
+      vy: (Math.random() - 0.5) * 1.9,
+      color: rx.species[0].color,
+      r: 5.2
+    });
+  }
+  syncParticleColors();
+}
+
+function syncParticleColors() {
+  const rx = REACTIONS[eqState.rxKey];
+  let sumC = 0;
+  rx.species.forEach(sp => sumC += eqState.cCurr[sp.id]);
+  let idx = 0;
+  const total = eqState.particles.length;
+  rx.species.forEach((sp, sIdx) => {
+    const count = (sIdx === rx.species.length - 1)
+      ? (total - idx)
+      : Math.round((eqState.cCurr[sp.id] / Math.max(sumC, 0.001)) * total);
+    for (let k = 0; k < count && idx < total; k++, idx++) {
+      eqState.particles[idx].color = sp.color;
+    }
+  });
+}
+
+function updateEqUI() {
+  const rx = REACTIONS[eqState.rxKey];
+  const qr = rx.calcQr(eqState.cCurr);
+  document.getElementById("eqQrValueBadge").innerHTML = `Q<sub>r</sub> = ${formatSci(qr)} | K = ${formatSci(eqState.K)}`;
+  document.getElementById("eqProgressBadge").textContent = `t = ${eqState.tSim.toFixed(1).replace(".", ",")} s`;
+
+  const statusEl = document.getElementById("eqStatusBanner");
+  const diffLog = Math.log10(Math.max(qr, 1e-12) / eqState.K);
+  if (Math.abs(diffLog) < 0.03) {
+    statusEl.className = "status-pill status-eq";
+    statusEl.innerHTML = "⚖️ Équilibre dynamique atteint : Q<sub>r</sub> = K(T)";
+  } else if (qr < eqState.K) {
+    statusEl.className = "status-pill status-direct";
+    statusEl.innerHTML = "➔ Sens direct spontané : Q<sub>r</sub> &lt; K (formation des produits)";
+  } else {
+    statusEl.className = "status-pill status-indirect";
+    statusEl.innerHTML = "⬅ Sens indirect spontané : Q<sub>r</sub> &gt; K (formation des réactifs)";
+  }
+
+  drawLogAxis();
+  drawEqGraph();
+}
+
+function drawLogAxis() {
+  const canvas = document.getElementById("canvasLogAxis");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const rx = REACTIONS[eqState.rxKey];
+  const qr = Math.max(1e-6, rx.calcQr(eqState.cCurr));
+  const logK = Math.log10(eqState.K);
+  const logQr = Math.log10(qr);
+
+  const minL = Math.min(-2, logK - 2, logQr - 0.8);
+  const maxL = Math.max(3, logK + 2, logQr + 0.8);
+  const pad = 40;
+  const mapX = (v) => pad + ((v - minL) / (maxL - minL)) * (W - 2 * pad);
+  const yAxis = 56;
+
+  const xK = mapX(logK);
+  const xQr = Math.max(pad, Math.min(W - pad, mapX(logQr)));
+
+  // Zones colorées
+  ctx.fillStyle = "rgba(22, 163, 74, 0.12)";
+  ctx.fillRect(pad, yAxis - 15, Math.max(0, xK - pad), 30);
+  ctx.fillStyle = "rgba(220, 38, 38, 0.12)";
+  ctx.fillRect(xK, yAxis - 15, Math.max(0, W - pad - xK), 30);
+
+  // Axe
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(pad, yAxis); ctx.lineTo(W - pad, yAxis);
+  ctx.stroke();
+
+  // Marqueur K
+  ctx.strokeStyle = "#0f2942";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(xK, yAxis - 20); ctx.lineTo(xK, yAxis + 20);
+  ctx.stroke();
+  ctx.fillStyle = "#0f2942";
+  ctx.font = "bold 12px system-ui";
+  ctx.textAlign = "center";
+  ctx.fillText(`K = ${formatSciPlain(eqState.K)}`, xK, yAxis + 36);
+
+  // Flèche vers K
+  if (Math.abs(xQr - xK) > 10) {
+    ctx.strokeStyle = xQr < xK ? "#16a34a" : "#dc2626";
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(xQr, yAxis - 24); ctx.lineTo(xK, yAxis - 24);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Point Qr
+  ctx.fillStyle = "#d97706";
+  ctx.beginPath(); ctx.arc(xQr, yAxis, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = "#b45309";
+  ctx.fillText("Qr", xQr, yAxis - 13);
+}
+
+function drawBeaker() {
+  const canvas = document.getElementById("canvasBeaker");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const rx = REACTIONS[eqState.rxKey];
+  ctx.fillStyle = rx.tint(eqState.cCurr);
+  ctx.fillRect(75, 45, 330, 160);
+
+  eqState.particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 83 || p.x > 397) p.vx *= -1;
+    if (p.y < 53 || p.y > 197) p.vy *= -1;
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.65)"; ctx.lineWidth = 1; ctx.stroke();
+  });
+
+  // Parois bécher
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(70, 20); ctx.lineTo(75, 30); ctx.lineTo(75, 205);
+  ctx.lineTo(405, 205); ctx.lineTo(405, 30); ctx.lineTo(410, 20);
+  ctx.stroke();
+}
+
+function drawEqGraph() {
+  const canvas = document.getElementById("canvasEqGraph");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const rx = REACTIONS[eqState.rxKey];
+  const padL = 46, padR = 16, padT = 24, padB = 30;
+  const gW = W - padL - padR;
+  const gH = H - padT - padB;
+
+  // Détermination de l'échelle verticale Y intelligente par paliers propres
+  let yMax = 2.0;
+  if (eqState.autoScaleY) {
+    let peak = 0.5;
+    eqState.history.forEach(pt => {
+      rx.species.forEach(sp => {
+        if (pt.c[sp.id] > peak) peak = pt.c[sp.id];
+      });
+    });
+    const steps = [1.0, 1.5, 2.0, 3.0, 5.0];
+    yMax = steps.find(s => peak <= s * 0.92) || 5.0;
+  }
+
+  const maxT = Math.max(5.0, eqState.tSim);
+
+  // Grille horizontale & graduations Y
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.lineWidth = 1;
+  ctx.fillStyle = "#64748b";
+  ctx.font = "11px monospace";
+  ctx.textAlign = "right";
+  const yTicks = 4;
+  for (let i = 0; i <= yTicks; i++) {
+    const val = (yMax / yTicks) * i;
+    const y = (H - padB) - (i / yTicks) * gH;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillText(val.toFixed(1), padL - 6, y + 4);
+  }
+
+  // Axes principaux
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB);
+  ctx.stroke();
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#334155";
+  ctx.font = "bold 11px system-ui";
+  ctx.fillText("[X] (mol/L)", 4, 14);
+  ctx.fillText("t = 0", padL, H - 10);
+  ctx.textAlign = "right";
+  ctx.fillText(`t = ${maxT.toFixed(1)} s →`, W - padR, H - 10);
+
+  // Marqueurs verticaux des perturbations (+A, +C, Dilution)
+  eqState.events.forEach(ev => {
+    const x = padL + (ev.t / maxT) * gW;
+    ctx.strokeStyle = "#d97706";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#b45309";
+    ctx.font = "bold 10px system-ui";
+    ctx.textAlign = "center";
+    ctx.fillText(ev.label, x, padT - 6);
+  });
+
+  // Courbes complètes depuis t = 0
+  if (eqState.history.length >= 2) {
+    rx.species.forEach(sp => {
+      ctx.strokeStyle = sp.color;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      eqState.history.forEach((pt, i) => {
+        const x = padL + (pt.t / maxT) * gW;
+        const y = (H - padB) - (Math.min(yMax, pt.c[sp.id]) / yMax) * gH;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    });
+  }
+}
+
+/* ============================================================================
+   ONGLET 2 : PILE ÉLECTROCHIMIQUE INTERACTIVE (6 PILES + PARTICULES VISIBLES)
+   ============================================================================ */
+const PILES = {
+  daniell: {
+    name: "Pile Daniell (Zn / Cu)",
+    anodeMetal: "Zn", anodeIon: "Zn²⁺", anodeColor: "#94a3b8", anodeSolRGB: [226, 232, 240], M_anode: 65.4, aStoich: 1,
+    cathodeMetal: "Cu", cathodeIon: "Cu²⁺", cathodeColor: "#b45309", cathodeSolRGB: [2, 132, 199], M_cathode: 63.5, cStoich: 1,
+    emf0: 1.10, K: 1e37, K_str: "10³⁷", nePerX: 2,
+    anodeEq: "Zn(s) → Zn²⁺(aq) + 2 e⁻",
+    cathodeEq: "Cu²⁺(aq) + 2 e⁻ → Cu(s)",
+    globalEq: "Zn(s) + Cu²⁺(aq) ⇌ Zn²⁺(aq) + Cu(s)"
+  },
+  cu_ag: {
+    name: "Pile Cuivre / Argent (Cu / Ag)",
+    anodeMetal: "Cu", anodeIon: "Cu²⁺", anodeColor: "#b45309", anodeSolRGB: [2, 132, 199], M_anode: 63.5, aStoich: 1,
+    cathodeMetal: "Ag", cathodeIon: "Ag⁺", cathodeColor: "#cbd5e1", cathodeSolRGB: [226, 232, 240], M_cathode: 107.9, cStoich: 2,
+    emf0: 0.46, K: 3.16e15, K_str: "10¹⁵·⁵", nePerX: 2,
+    anodeEq: "Cu(s) → Cu²⁺(aq) + 2 e⁻",
+    cathodeEq: "Ag⁺(aq) + e⁻ → Ag(s)",
+    globalEq: "Cu(s) + 2 Ag⁺(aq) ⇌ Cu²⁺(aq) + 2 Ag(s)"
+  },
+  fe_cu: {
+    name: "Pile Fer / Cuivre (Fe / Cu)",
+    anodeMetal: "Fe", anodeIon: "Fe²⁺", anodeColor: "#64748b", anodeSolRGB: [134, 239, 172], M_anode: 55.8, aStoich: 1,
+    cathodeMetal: "Cu", cathodeIon: "Cu²⁺", cathodeColor: "#b45309", cathodeSolRGB: [2, 132, 199], M_cathode: 63.5, cStoich: 1,
+    emf0: 0.78, K: 2.5e26, K_str: "10²⁶·⁴", nePerX: 2,
+    anodeEq: "Fe(s) → Fe²⁺(aq) + 2 e⁻",
+    cathodeEq: "Cu²⁺(aq) + 2 e⁻ → Cu(s)",
+    globalEq: "Fe(s) + Cu²⁺(aq) ⇌ Fe²⁺(aq) + Cu(s)"
+  },
+  al_cu: {
+    name: "Pile Aluminium / Cuivre (Al / Cu)",
+    anodeMetal: "Al", anodeIon: "Al³⁺", anodeColor: "#cbd5e1", anodeSolRGB: [226, 232, 240], M_anode: 27.0, aStoich: 2,
+    cathodeMetal: "Cu", cathodeIon: "Cu²⁺", cathodeColor: "#b45309", cathodeSolRGB: [2, 132, 199], M_cathode: 63.5, cStoich: 3,
+    emf0: 2.00, K: 1e203, K_str: "10²⁰³", nePerX: 6,
+    anodeEq: "Al(s) → Al³⁺(aq) + 3 e⁻",
+    cathodeEq: "Cu²⁺(aq) + 2 e⁻ → Cu(s)",
+    globalEq: "2 Al(s) + 3 Cu²⁺(aq) ⇌ 2 Al³⁺(aq) + 3 Cu(s)"
+  },
+  zn_pb: {
+    name: "Pile Zinc / Plomb (Zn / Pb)",
+    anodeMetal: "Zn", anodeIon: "Zn²⁺", anodeColor: "#94a3b8", anodeSolRGB: [226, 232, 240], M_anode: 65.4, aStoich: 1,
+    cathodeMetal: "Pb", cathodeIon: "Pb²⁺", cathodeColor: "#475569", cathodeSolRGB: [203, 213, 225], M_cathode: 207.2, cStoich: 1,
+    emf0: 0.63, K: 2e21, K_str: "10²¹·³", nePerX: 2,
+    anodeEq: "Zn(s) → Zn²⁺(aq) + 2 e⁻",
+    cathodeEq: "Pb²⁺(aq) + 2 e⁻ → Pb(s)",
+    globalEq: "Zn(s) + Pb²⁺(aq) ⇌ Zn²⁺(aq) + Pb(s)"
+  },
+  zn_ag: {
+    name: "Pile Zinc / Argent (Pile bouton)",
+    anodeMetal: "Zn", anodeIon: "Zn²⁺", anodeColor: "#94a3b8", anodeSolRGB: [226, 232, 240], M_anode: 65.4, aStoich: 1,
+    cathodeMetal: "Ag", cathodeIon: "Ag⁺", cathodeColor: "#cbd5e1", cathodeSolRGB: [226, 232, 240], M_cathode: 107.9, cStoich: 2,
+    emf0: 1.56, K: 6.3e52, K_str: "10⁵²·⁸", nePerX: 2,
+    anodeEq: "Zn(s) → Zn²⁺(aq) + 2 e⁻",
+    cathodeEq: "Ag⁺(aq) + e⁻ → Ag(s)",
+    globalEq: "Zn(s) + 2 Ag⁺(aq) ⇌ Zn²⁺(aq) + 2 Ag(s)"
+  }
+};
+
+const F_CONST = 96500;
+
+let pileState = {
+  type: "daniell",
+  closed: false,
+  paused: false,
+  speedMult: 1.0, // 0.2x à 5.0x
+  cAnode0: 0.10,
+  cCathode0: 0.50,
+  volL: 0.100,
+  I_A: 0.150,
+  tSec: 0,
+  xMol: 0,
+  exhausted: false,
+  phase: 0
+};
+
+function initPileTab() {
+  document.getElementById("pileTypeSelect").addEventListener("change", (e) => {
+    pileState.type = e.target.value;
+    resetPile();
+  });
+
+  document.getElementById("btnPileSwitch").addEventListener("click", togglePileSwitch);
+  document.getElementById("btnPilePause").addEventListener("click", () => {
+    pileState.paused = !pileState.paused;
+    document.getElementById("btnPilePause").textContent = pileState.paused ? "▶ Reprendre" : "⏸ Pause";
+  });
+  document.getElementById("btnPileReset").addEventListener("click", resetPile);
+
+  document.getElementById("rngPileSpeed").addEventListener("input", (e) => {
+    pileState.speedMult = parseFloat(e.target.value);
+    const label = pileState.speedMult < 0.7 ? "Ralenti" : (pileState.speedMult > 1.8 ? "Accéléré" : "Normal");
+    document.getElementById("valPileSpeed").textContent = `${pileState.speedMult.toFixed(1).replace(".", ",")}× (${label})`;
+  });
+
+  document.getElementById("rngConcAnode").addEventListener("input", (e) => {
+    pileState.cAnode0 = parseFloat(e.target.value);
+    resetPile();
+  });
+  document.getElementById("rngConcCathode").addEventListener("input", (e) => {
+    pileState.cCathode0 = parseFloat(e.target.value);
+    resetPile();
+  });
+  document.getElementById("rngPileVol").addEventListener("input", (e) => {
+    pileState.volL = parseFloat(e.target.value) / 1000;
+    resetPile();
+  });
+  document.getElementById("rngPileI").addEventListener("input", (e) => {
+    pileState.I_A = parseFloat(e.target.value) / 1000;
+    updatePileLabels();
+  });
+
+  // Clic sur l'interrupteur dans le Canvas
+  const canvas = document.getElementById("canvasPile");
+  canvas.addEventListener("click", (ev) => {
+    const rect = canvas.getBoundingClientRect();
+    const x = (ev.clientX - rect.left) * (canvas.width / rect.width);
+    const y = (ev.clientY - rect.top) * (canvas.height / rect.height);
+    if (x >= 230 && x <= 360 && y >= 15 && y <= 95) {
+      togglePileSwitch();
+    }
+  });
+
+  resetPile();
+  let lastT = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    stepPile(dt);
+    drawPile();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+
+function togglePileSwitch() {
+  if (pileState.exhausted) return;
+  pileState.closed = !pileState.closed;
+  pileState.paused = false;
+  document.getElementById("btnPilePause").textContent = "⏸ Pause";
+  document.getElementById("btnPileSwitch").textContent = pileState.closed ? "🛑 Ouvrir l'interrupteur" : "⚡ Fermer l'interrupteur";
+  updatePileDashboard();
+}
+
+function resetPile() {
+  pileState.closed = false;
+  pileState.paused = false;
+  pileState.tSec = 0;
+  pileState.xMol = 0;
+  pileState.exhausted = false;
+  document.getElementById("btnPileSwitch").textContent = "⚡ Fermer l'interrupteur";
+  document.getElementById("btnPilePause").textContent = "⏸ Pause";
+  updatePileLabels();
+  updatePileDashboard();
+}
+
+function updatePileLabels() {
+  const p = PILES[pileState.type];
+  document.getElementById("lblConcAnode").textContent = `[${p.anodeIon}]₀ (Anode −)`;
+  document.getElementById("lblConcCathode").textContent = `[${p.cathodeIon}]₀ (Cathode +)`;
+  document.getElementById("valConcAnode").textContent = `${pileState.cAnode0.toFixed(2).replace(".", ",")} mol·L⁻¹`;
+  document.getElementById("valConcCathode").textContent = `${pileState.cCathode0.toFixed(2).replace(".", ",")} mol·L⁻¹`;
+  document.getElementById("valPileVol").textContent = `${Math.round(pileState.volL * 1000)} mL`;
+  document.getElementById("valPileI").textContent = `${Math.round(pileState.I_A * 1000)} mA`;
+
+  document.getElementById("pileEquationsBox").innerHTML = `
+    <div><strong>➖ Anode (Oxydation) :</strong><br>${p.anodeEq}</div>
+    <div><strong>➕ Cathode (Réduction) :</strong><br>${p.cathodeEq}</div>
+    <div><strong>⚖️ Équation bilan :</strong><br>${p.globalEq}</div>
+  `;
+}
+
+function stepPile(dtReal) {
+  if (!pileState.closed || pileState.paused || pileState.exhausted) return;
+  const p = PILES[pileState.type];
+
+  // Vitesse fluide des particules pilotée directement par speedMult (0.2x -> 5x)
+  pileState.phase = (pileState.phase + dtReal * 0.42 * pileState.speedMult) % 1;
+
+  // Avancement chimique accéléré pour observer la décharge en ~25-40s à 1.0x
+  const simTimeScale = 1200 * pileState.speedMult;
+  const dtSim = dtReal * simTimeScale;
+  const dX = (pileState.I_A * dtSim) / (p.nePerX * F_CONST);
+  const xMax = (pileState.cCathode0 * pileState.volL) / p.cStoich;
+
+  if (pileState.xMol + dX >= xMax) {
+    pileState.xMol = xMax;
+    pileState.tSec = (xMax * p.nePerX * F_CONST) / pileState.I_A;
+    pileState.exhausted = true;
+    pileState.closed = false;
+    document.getElementById("btnPileSwitch").textContent = "🔋 Pile usée (Réinitialiser)";
+  } else {
+    pileState.xMol += dX;
+    pileState.tSec += dtSim;
+  }
+  updatePileDashboard();
+}
+
+function updatePileDashboard() {
+  const p = PILES[pileState.type];
+  const cA = pileState.cAnode0 + (pileState.xMol * p.aStoich) / pileState.volL;
+  const cC = Math.max(1e-6, pileState.cCathode0 - (pileState.xMol * p.cStoich) / pileState.volL);
+  const Qr = Math.pow(cA, p.aStoich) / Math.pow(cC, p.cStoich);
+
+  const stateEl = document.getElementById("pileStateVal");
+  if (pileState.exhausted) {
+    stateEl.textContent = "Pile usée ! (Qr = K)";
+    stateEl.style.color = "var(--red)";
+  } else if (pileState.closed) {
+    stateEl.textContent = pileState.paused ? "En pause" : "En fonctionnement";
+    stateEl.style.color = "var(--green)";
+  } else {
+    stateEl.textContent = "Circuit ouvert";
+    stateEl.style.color = "var(--amber)";
+  }
+
+  // Tension Nernst simplifiée qui chute à 0 quand la pile s'épuise
+  let uVal = p.emf0 - (0.059 / p.nePerX) * Math.log10(Math.max(1e-6, Qr));
+  if (pileState.exhausted || uVal < 0) uVal = 0;
+
+  document.getElementById("pileUVal").textContent = `${uVal.toFixed(2).replace(".", ",")} V`;
+  document.getElementById("pileQrVal").innerHTML = `${formatSci(Qr)} / ${p.K_str}`;
+  document.getElementById("pileXVal").textContent = `${(pileState.xMol * 1000).toFixed(2).replace(".", ",")} mmol`;
+
+  const hrs = Math.floor(pileState.tSec / 3600);
+  const mins = Math.floor((pileState.tSec % 3600) / 60);
+  document.getElementById("pileTimeVal").textContent = hrs > 0 ? `${hrs}h ${mins}m` : `${mins} min`;
+
+  const dmA = -(pileState.xMol * p.aStoich * p.M_anode);
+  const dmC = +(pileState.xMol * p.cStoich * p.M_cathode);
+  document.getElementById("pileDmAnode").textContent = `${dmA.toFixed(2).replace(".", ",")} g`;
+  document.getElementById("pileDmCathode").textContent = `+${dmC.toFixed(2).replace(".", ",")} g`;
+}
+
+function drawPile() {
+  const canvas = document.getElementById("canvasPile");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const p = PILES[pileState.type];
+  const xMax = Math.max(1e-6, (pileState.cCathode0 * pileState.volL) / p.cStoich);
+  const ratio = Math.min(1, pileState.xMol / xMax);
+  const isActive = pileState.closed && !pileState.exhausted;
+
+  // 1. FILS DU CIRCUIT EXTÉRIEUR
+  ctx.strokeStyle = "#1e293b";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(190, 195); ctx.lineTo(190, 58); ctx.lineTo(265, 58);
+  ctx.moveTo(330, 58);  ctx.lineTo(770, 58); ctx.lineTo(770, 195);
+  ctx.stroke();
+
+  // Interrupteur
+  ctx.fillStyle = "#1e293b";
+  ctx.beginPath(); ctx.arc(265, 58, 5.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(330, 58, 5.5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = pileState.closed ? "#16a34a" : "#dc2626";
+  ctx.lineWidth = 4.5;
+  ctx.beginPath();
+  ctx.moveTo(265, 58);
+  if (pileState.closed) ctx.lineTo(330, 58);
+  else ctx.lineTo(322, 32);
+  ctx.stroke();
+  ctx.fillStyle = "#334155";
+  ctx.font = "bold 12px system-ui";
+  ctx.textAlign = "center";
+  ctx.fillText(pileState.closed ? "Interrupteur (Fermé)" : "Interrupteur (Ouvert)", 298, 22);
+
+  // Ampèremètre (A)
+  ctx.fillStyle = "#fff"; ctx.strokeStyle = "#0f2942"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(475, 58, 25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#0f2942"; ctx.font = "bold 14px system-ui";
+  ctx.fillText("A", 475, 55);
+  ctx.font = "10px monospace";
+  ctx.fillText(isActive ? `${Math.round(pileState.I_A * 1000)}mA` : "0 mA", 475, 71);
+
+  // Lampe qui brille
+  if (isActive) {
+    ctx.fillStyle = "rgba(250, 204, 21, 0.35)";
+    ctx.beginPath(); ctx.arc(620, 58, 34, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = isActive ? "#fef08a" : "#f1f5f9";
+  ctx.strokeStyle = isActive ? "#eab308" : "#64748b";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(620, 58, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#334155"; ctx.font = "18px system-ui";
+  ctx.fillText("💡", 620, 65);
+
+  // FLÈCHE ROUGE SENS CONVENTIONNEL DU COURANT I (+ vers -)
+  ctx.strokeStyle = "#dc2626";
+  ctx.fillStyle = "#dc2626";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(740, 26); ctx.lineTo(660, 26);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(660, 26); ctx.lineTo(670, 20); ctx.lineTo(670, 32); ctx.closePath(); ctx.fill();
+  ctx.font = "bold 13px system-ui";
+  ctx.fillText("Courant I (+ → −)", 700, 16);
+
+  // GROSSES BILLES DORÉES ÉLECTRONS (e-) TRÈS VISIBLES (- vers +)
+  if (isActive) {
+    const pathLen = 137 + 580 + 137; // montée gauche + horizontal + descente droite
+    const numE = 9;
+    for (let i = 0; i < numE; i++) {
+      const dist = ((i / numE + pileState.phase) % 1) * pathLen;
+      let ex, ey;
+      if (dist < 137) {
+        ex = 190; ey = 195 - dist;
+      } else if (dist < 137 + 580) {
+        ex = 190 + (dist - 137); ey = 58;
+      } else {
+        ex = 770; ey = 58 + (dist - 137 - 580);
+      }
+      // Halo lumineux doré
+      ctx.fillStyle = "rgba(245, 158, 11, 0.35)";
+      ctx.beginPath(); ctx.arc(ex, ey, 14, 0, Math.PI * 2); ctx.fill();
+      // Bille jaune/dorée
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath(); ctx.arc(ex, ey, 10.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#78350f"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 10px system-ui";
+      ctx.fillText("e⁻", ex, ey + 3.5);
+    }
+  }
+
+  // 2. BÉCHERS & SOLUTIONS
+  const cA = pileState.cAnode0 + (pileState.xMol * p.aStoich) / pileState.volL;
+  const cC = Math.max(0, pileState.cCathode0 - (pileState.xMol * p.cStoich) / pileState.volL);
+
+  const aAlpha = p.anodeIon === "Cu²⁺" ? Math.min(0.75, 0.12 + cA * 0.7) : (p.anodeIon === "Fe²⁺" ? Math.min(0.65, 0.15 + cA * 0.5) : 0.45);
+  ctx.fillStyle = `rgba(${p.anodeSolRGB.join(",")}, ${aAlpha})`;
+  ctx.fillRect(95, 240, 235, 145);
+
+  const cAlpha = p.cathodeIon === "Cu²⁺" ? Math.max(0.06, Math.min(0.78, cC * 0.95)) : 0.45;
+  ctx.fillStyle = `rgba(${p.cathodeSolRGB.join(",")}, ${cAlpha})`;
+  ctx.fillRect(630, 240, 235, 145);
+
+  // Contours béchers
+  ctx.strokeStyle = "#334155"; ctx.lineWidth = 3.5;
+  [[95, 330], [630, 865]].forEach(([x1, x2]) => {
+    ctx.beginPath();
+    ctx.moveTo(x1, 210); ctx.lineTo(x1, 385); ctx.lineTo(x2, 385); ctx.lineTo(x2, 210);
+    ctx.stroke();
+  });
+
+  // 3. ÉLECTRODES (Anode qui s'affine, Cathode qui s'épaissit)
+  const anodeW = Math.max(10, 28 - ratio * 15);
+  const cathodeW = 28 + ratio * 15;
+
+  // Anode (-)
+  ctx.fillStyle = p.anodeColor;
+  ctx.fillRect(190 - anodeW / 2, 185, anodeW, 165);
+  ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1.8;
+  ctx.strokeRect(190 - anodeW / 2, 185, anodeW, 165);
+
+  // Cathode (+)
+  ctx.fillStyle = p.cathodeColor;
+  ctx.fillRect(770 - cathodeW / 2, 185, cathodeW, 165);
+  ctx.strokeRect(770 - cathodeW / 2, 185, cathodeW, 165);
+
+  // Badges polarité (-) et (+)
+  ctx.fillStyle = "#1e293b";
+  ctx.beginPath(); ctx.arc(150, 165, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.font = "bold 18px system-ui"; ctx.fillText("−", 150, 171);
+
+  ctx.fillStyle = "#dc2626";
+  ctx.beginPath(); ctx.arc(810, 165, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.font = "bold 18px system-ui"; ctx.fillText("+", 810, 171);
+
+  // ANIMATIONS AUX ÉLECTRODES (Ions qui se détachent de l'anode / se collent sur la cathode)
+  if (isActive) {
+    for (let k = 0; k < 3; k++) {
+      const ph = (pileState.phase + k / 3) % 1;
+      // Anode : ion qui s'éloigne de la lame vers la solution
+      const ax = 190 + anodeW / 2 + 8 + ph * 55;
+      const ay = 265 + k * 35;
+      ctx.fillStyle = `rgba(15, 41, 66, ${1 - ph * 0.7})`;
+      ctx.beginPath(); ctx.arc(ax, ay, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 8px system-ui";
+      ctx.fillText(p.anodeIon, ax, ay + 3);
+
+      // Cathode : cation qui vient se coller sur la lame
+      const cx = 770 - cathodeW / 2 - 65 + ph * 57;
+      const cy = 265 + k * 35;
+      ctx.fillStyle = `rgba(2, 132, 199, ${0.3 + ph * 0.7})`;
+      ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 8px system-ui";
+      ctx.fillText(p.cathodeIon, cx, cy + 3);
+    }
+  }
+
+  // Étiquettes des compartiments
+  ctx.fillStyle = "#0f2942"; ctx.font = "bold 14px system-ui";
+  ctx.fillText(`ANODE (−) : ${p.anodeMetal}`, 212, 412);
+  ctx.fillText(`CATHODE (+) : ${p.cathodeMetal}`, 748, 412);
+  ctx.font = "12px monospace"; ctx.fillStyle = "#1e293b";
+  ctx.fillText(`[${p.anodeIon}] = ${cA.toFixed(2)} M`, 212, 374);
+  ctx.fillText(`[${p.cathodeIon}] = ${cC.toFixed(2)} M`, 748, 374);
+
+  // 4. PONT SALIN HAUTE VISIBILITÉ (K+ bleus -> Cathode, NO3- rouges -> Anode)
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.lineWidth = 38;
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(295, 290); ctx.lineTo(295, 178); ctx.lineTo(665, 178); ctx.lineTo(665, 290);
+  ctx.stroke();
+
+  ctx.strokeStyle = "#64748b";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(276, 159, 408, 38);
+
+  ctx.fillStyle = "#0f2942"; ctx.font = "bold 12px system-ui";
+  ctx.fillText("Pont salin (K⁺ + NO₃⁻)", 480, 148);
+
+  // Billes K+ (bleues, vers la droite / Cathode +) et NO3- (rouges, vers la gauche / Anode -)
+  for (let i = 0; i < 4; i++) {
+    const phK = (i / 4 + (isActive ? pileState.phase : 0)) % 1;
+    const kx = 305 + phK * 350;
+    const ky = 170;
+    ctx.fillStyle = "#2563eb";
+    ctx.beginPath(); ctx.arc(kx, ky, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "bold 9px system-ui";
+    ctx.fillText("K⁺", kx, ky + 3);
+
+    const phN = (i / 4 + (isActive ? pileState.phase : 0)) % 1;
+    const nx = 655 - phN * 350;
+    const ny = 188;
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath(); ctx.arc(nx, ny, 10.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "bold 8px system-ui";
+    ctx.fillText("NO₃⁻", nx, ny + 3);
+  }
+}
+
+/* ============================================================================
+   ONGLET 3 : LABO DE CALCULS PRÉCIS
+   ============================================================================ */
+function initCalculators() {
+  ["A", "B", "C", "D"].forEach(id => {
+    const sel = document.getElementById("type" + id);
+    const inp = document.getElementById("conc" + id);
+    const sync = () => {
+      inp.disabled = sel.value === "s";
+      if (sel.value === "s") inp.value = "1";
+    };
+    sel.addEventListener("change", sync);
+    sync();
+  });
+
+  document.getElementById("btnCalcQr").addEventListener("click", computeQrCalc);
+
+  const presetSel = document.getElementById("pcPresetSelect");
+  presetSel.addEventListener("change", () => {
+    const p = PILES[presetSel.value];
+    document.getElementById("pcMAnode").value = p.M_anode;
+    document.getElementById("pcMCathode").value = p.M_cathode;
+    computePileCalc();
+  });
+
+  document.getElementById("btnCalcPile").addEventListener("click", computePileCalc);
+
+  computeQrCalc();
+  computePileCalc();
+}
+
+function computeQrCalc() {
+  const getSp = (id) => ({
+    id,
+    isAq: document.getElementById("type" + id).value === "aq",
+    coef: Math.max(1, parseFloat(document.getElementById("coef" + id).value) || 1),
+    conc: parseFloat(document.getElementById("conc" + id).value) || 0
+  });
+
+  const A = getSp("A"), B = getSp("B"), C = getSp("C"), D = getSp("D");
+  const K = parseFloat(document.getElementById("calcKInput").value.replace(",", "."));
+  const resBox = document.getElementById("calcQrResult");
+
+  if (isNaN(K) || K <= 0) {
+    resBox.innerHTML = `<span style="color:var(--red);">⚠️ Veuillez saisir une constante K strictement positive.</span>`;
+    return;
+  }
+
+  let num = 1, den = 1;
+  let numTerms = [], denTerms = [];
+  [C, D].forEach(s => {
+    if (s.isAq) {
+      num *= Math.pow(s.conc, s.coef);
+      numTerms.push(`[${s.id}]${s.coef > 1 ? `<sup>${s.coef}</sup>` : ""}`);
+    }
+  });
+  [A, B].forEach(s => {
+    if (s.isAq) {
+      den *= Math.pow(s.conc, s.coef);
+      denTerms.push(`[${s.id}]${s.coef > 1 ? `<sup>${s.coef}</sup>` : ""}`);
+    }
+  });
+
+  if (den === 0) {
+    resBox.innerHTML = `<span style="color:var(--red);">⚠️ Division par zéro : concentration d'un réactif aqueux nulle.</span>`;
+    return;
+  }
+
+  const Qr = num / den;
+  let concl = "";
+  if (Math.abs(Qr - K) / K < 0.01) concl = "⚖️ <strong>Q<sub>r</sub> = K</strong> : État d'équilibre chimique.";
+  else if (Qr < K) concl = "➔ <strong>Q<sub>r</sub> &lt; K</strong> : Évolution spontanée dans le <strong>sens direct (→)</strong>.";
+  else concl = "⬅ <strong>Q<sub>r</sub> &gt; K</strong> : Évolution spontanée dans le <strong>sens indirect (←)</strong>.";
+
+  resBox.innerHTML = `
+    <div class="step-line"><strong>1. Formule :</strong> Q<sub>r</sub> = (${numTerms.join(" · ") || "1"}) / (${denTerms.join(" · ") || "1"})</div>
+    <div class="step-line"><strong>2. Valeur :</strong> Q<sub>r</sub> = <strong>${formatSci(Qr)}</strong> (sans unité)</div>
+    <div class="step-line"><strong>3. Conclusion (K = ${formatSci(K)}) :</strong> ${concl}</div>
+  `;
+}
+
+function computePileCalc() {
+  const p = PILES[document.getElementById("pcPresetSelect").value];
+  const V_L = (parseFloat(document.getElementById("pcV").value) || 0) / 1000;
+  const C = parseFloat(document.getElementById("pcC").value) || 0;
+  const mAnode = parseFloat(document.getElementById("pcMassAnode").value) || 0;
+  const I_A = (parseFloat(document.getElementById("pcI").value) || 0) / 1000;
+  const M_a = parseFloat(document.getElementById("pcMAnode").value) || p.M_anode;
+  const M_c = parseFloat(document.getElementById("pcMCathode").value) || p.M_cathode;
+
+  const resBox = document.getElementById("calcPileResult");
+  if (V_L <= 0 || C <= 0 || mAnode <= 0 || I_A <= 0) {
+    resBox.innerHTML = `<span style="color:var(--red);">⚠️ Veuillez saisir des valeurs strictement positives.</span>`;
+    return;
+  }
+
+  const nOx = C * V_L;
+  const nAnode = mAnode / M_a;
+  const xMaxOx = nOx / p.cStoich;
+  const xMaxAn = nAnode / p.aStoich;
+
+  const xMax = Math.min(xMaxOx, xMaxAn);
+  const limitant = xMaxOx <= xMaxAn ? `les ions ${p.cathodeIon}` : `l'électrode de ${p.anodeMetal}`;
+
+  const neMax = xMax * p.nePerX;
+  const Qmax = neMax * F_CONST;
+  const Qmax_mAh = Qmax / 3.6;
+  const dtMax = Qmax / I_A;
+
+  const h = Math.floor(dtMax / 3600);
+  const m = Math.floor((dtMax % 3600) / 60);
+  const s = Math.floor(dtMax % 60);
+
+  const dmA = -(xMax * p.aStoich * M_a);
+  const dmC = +(xMax * p.cStoich * M_c);
+
+  resBox.innerHTML = `
+    <div class="step-line"><strong>1. Réactif limitant :</strong> ${limitant} ➔ x<sub>max</sub> = <strong>${formatSci(xMax)} mol</strong></div>
+    <div class="step-line"><strong>2. Électrons échangés :</strong> n(e⁻)<sub>max</sub> = ${p.nePerX} · x<sub>max</sub> = <strong>${formatSci(neMax)} mol</strong></div>
+    <div class="step-line"><strong>3. Capacité Q<sub>max</sub> :</strong> <strong>${formatSci(Qmax)} C</strong> (soit <strong>${Qmax_mAh.toFixed(1).replace(".", ",")} mAh</strong>)</div>
+    <div class="step-line"><strong>4. Durée maximale Δt :</strong> <strong>${Math.round(dtMax)} s</strong> (soit <strong>${h} h ${m} min ${s} s</strong>)</div>
+    <div class="step-line"><strong>5. Variations de masse :</strong> Δm(${p.anodeMetal}) = <strong>${dmA.toFixed(2).replace(".", ",")} g</strong> | Δm(${p.cathodeMetal}) = <strong>+${dmC.toFixed(2).replace(".", ",")} g</strong></div>
+  `;
+}
+
+/* ============================================================================
+   INITIALISATION
+   ============================================================================ */
+window.onload = function () {
+  initFunFacts();
+  initTabs();
+  initEqTab();
+  initPileTab();
+  initCalculators();
+};
+</script>
+</body>
+</html>

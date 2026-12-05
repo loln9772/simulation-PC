@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulateur d'Avancement &amp; Défis Winstreak — 1ère Spécialité</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --primary: #1e3a8a;
+    --primary-light: #3b82f6;
+    --accent: #0ea5e9;
+    --gold: #f59e0b;
+    --gold-dark: #b45309;
+    --success: #16a34a;
+    --warning: #d97706;
+    --danger: #dc2626;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; }
+  .container { max-width: 1120px; margin: 0 auto; }
+
+  header {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #fff;
+    padding: 16px 22px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 4px 12px rgba(30,58,138,0.18);
+  }
+  header h1 { font-size: 1.25rem; font-weight: 700; }
+  header p { font-size: 0.84rem; opacity: 0.9; }
+  .reaction-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .rxn-btn {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .rxn-btn:hover { background: rgba(255,255,255,0.28); }
+  .rxn-btn.active { background: #fff; color: var(--primary); border-color: #fff; }
+  .rxn-btn.defi-tab {
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    border-color: #fde68a;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(245,158,11,0.35);
+  }
+  .rxn-btn.defi-tab:hover { filter: brightness(1.08); }
+  .rxn-btn.defi-tab.active {
+    background: #fffbeb;
+    color: #b45309;
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 2px #fde68a;
+  }
+
+  .equation-banner {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--primary-light);
+    border-radius: 10px;
+    padding: 12px 18px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .eq-text { font-size: 1.22rem; font-weight: 700; color: var(--primary); letter-spacing: 0.3px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .preset-btn {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .preset-btn:hover { background: #dbeafe; }
+
+  .grid-main {
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 860px) { .grid-main { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    margin-bottom: 16px;
+  }
+  .grid-main .card { margin-bottom: 0; }
+  .card h2 {
+    font-size: 0.98rem;
+    color: var(--primary);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .control-group { margin-bottom: 14px; }
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.86rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .val-badge {
+    background: #f1f5f9;
+    padding: 1px 8px;
+    border-radius: 5px;
+    font-family: monospace;
+    font-size: 0.88rem;
+    color: var(--primary);
+  }
+  input[type="range"] { width: 100%; accent-color: var(--primary-light); cursor: pointer; }
+
+  .x-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 8px;
+  }
+  .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+  .action-btn {
+    flex: 1;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn-play { background: var(--primary-light); color: #fff; }
+  .btn-play:hover { background: #2563eb; }
+  .btn-reset { background: #e2e8f0; color: var(--text); }
+  .btn-reset:hover { background: #cbd5e1; }
+  .btn-gold { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
+  .btn-gold:hover { filter: brightness(1.06); }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .visual-grid {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+  @media (max-width: 640px) { .visual-grid { grid-template-columns: 1fr; } }
+
+  .beaker-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 12px;
+    border: 1px solid var(--border);
+  }
+  .beaker-caption {
+    font-size: 0.8rem;
+    text-align: center;
+    font-weight: 600;
+    color: var(--text);
+    margin-top: 6px;
+  }
+  .status-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-top: 6px;
+  }
+  .pill-stoich { background: #dcfce7; color: #166534; }
+  .pill-limit { background: #fef3c7; color: #92400e; }
+  .pill-nontotal { background: #ede9fe; color: #5b21b6; }
+
+  canvas { display: block; width: 100%; height: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    text-align: center;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 6px;
+  }
+  th { background: #eff6ff; color: var(--primary); font-weight: 700; }
+  tr.row-current { background: #fef9c3; font-weight: 700; }
+  tr.row-final { background: #f0fdf4; }
+  .zero-cell { color: var(--danger); font-weight: 700; }
+
+  .quiz-box {
+    margin-top: 16px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .quiz-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    margin-top: 8px;
+  }
+  .quiz-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; font-weight: 600; }
+  .quiz-field input, .quiz-field select {
+    padding: 6px 10px;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    font-size: 0.85rem;
+  }
+  .feedback { margin-top: 10px; font-size: 0.86rem; font-weight: 600; padding: 8px 12px; border-radius: 8px; display: none; }
+  .fb-ok { background: #dcfce7; color: #166534; display: block; border: 1px solid #86efac; }
+  .fb-err { background: #fee2e2; color: #991b1b; display: block; border: 1px solid #fca5a5; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.78rem; margin-top: 6px; justify-content: center; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-weight: 600; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+
+  /* BANDEAU CULTURE CHIMIE (LIEU + ANECDOTE) */
+  .culture-box {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 760px) { .culture-box { grid-template-columns: 1fr; } }
+  .culture-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 15px;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    box-shadow: 0 2px 5px rgba(15,23,42,0.03);
+  }
+  .culture-card.lieu { border-left: 4px solid #0ea5e9; background: #f0f9ff; }
+  .culture-card.anecdote { border-left: 4px solid #f59e0b; background: #fffbeb; }
+  .culture-title {
+    font-weight: 700;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .culture-card.lieu .culture-title { color: #0369a1; }
+  .culture-card.anecdote .culture-title { color: #b45309; }
+
+  /* QCM PAR REACTION */
+  .qcm-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .qcm-item {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .qcm-q { font-size: 0.88rem; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+  .qcm-opts { display: flex; flex-direction: column; gap: 6px; }
+  .qcm-opt {
+    text-align: left;
+    padding: 8px 10px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.83rem;
+    color: var(--text);
+    transition: all 0.15s;
+  }
+  .qcm-opt:hover:not(:disabled) { background: #eff6ff; border-color: var(--primary-light); }
+  .qcm-opt:disabled { cursor: default; opacity: 0.92; }
+  .qcm-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; font-weight: 700; }
+  .qcm-opt.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+  .qcm-exp {
+    margin-top: 9px;
+    font-size: 0.8rem;
+    padding: 8px 10px;
+    border-radius: 7px;
+    display: none;
+  }
+  .qcm-exp.show-ok { display: block; background: #dcfce7; color: #166534; }
+  .qcm-exp.show-err { display: block; background: #fef2f2; color: #991b1b; }
+  .score-pill {
+    background: #eff6ff;
+    color: var(--primary);
+    border: 1px solid #bfdbfe;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .score-pill.perfect { background: #dcfce7; color: #166534; border-color: #86efac; }
+
+  /* ONGLET DEFIS & WINSTREAK */
+  .hidden { display: none !important; }
+  .streak-hero {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+  }
+  .stat-card.fire {
+    background: linear-gradient(135deg, #fff7ed, #ffedd5);
+    border-color: #fdba74;
+  }
+  .stat-icon { font-size: 1.9rem; line-height: 1; }
+  .stat-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+  .stat-val { font-size: 1.35rem; font-weight: 800; color: var(--primary); }
+  .stat-card.fire .stat-val { color: #c2410c; }
+  @keyframes popStreak {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.22); }
+    100% { transform: scale(1); }
+  }
+  .pop { animation: popStreak 0.38s ease; }
+
+  .diff-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .diff-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .diff-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .diff-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .challenge-card {
+    background: var(--card);
+    border: 2px solid #bfdbfe;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 4px 14px rgba(30,58,138,0.06);
+  }
+  .ch-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ch-tag {
+    background: #eff6ff;
+    color: #1d4ed8;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .ch-eq {
+    background: #f8fafc;
+    border-left: 4px solid var(--primary);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 14px;
+  }
+  .ch-prompt { font-size: 1rem; font-weight: 600; margin-bottom: 16px; color: var(--text); }
+  .ch-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .ch-opt {
+    padding: 13px 14px;
+    background: #fff;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    transition: all 0.15s;
+  }
+  .ch-opt:hover:not(:disabled) { border-color: var(--primary-light); background: #eff6ff; transform: translateY(-1px); }
+  .ch-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+  .ch-opt.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+  .ch-explain {
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    display: none;
+  }
+  .ch-explain.ok { display: block; background: #f0fdf4; border: 1px solid #86efac; color: #14532d; }
+  .ch-explain.err { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #7f1d1d; }
+  .ch-footer {
+    margin-top: 16px;
+    display: flex;
+    justify-content: flex-end;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Simulateur d'Avancement &amp; Défis — 1ère Spécialité</h1>
+      <p>Chapitre 5 : Tableau d'avancement, réactif limitant, QCM par réaction &amp; Mode Défis Winstreak</p>
+    </div>
+    <div class="reaction-selector" id="rxnSelector"></div>
+  </header>
+
+  <!-- ==================== VUE SIMULATEUR + QCM ==================== -->
+  <div id="simView">
+    <div class="equation-banner">
+      <div class="eq-text" id="eqDisplay"></div>
+      <div class="presets" id="presetsBox"></div>
+    </div>
+
+    <div class="culture-box">
+      <div class="culture-card lieu">
+        <div class="culture-title">📍 Où utilise-t-on cette réaction ?</div>
+        <div id="rxnLieu"></div>
+      </div>
+      <div class="culture-card anecdote">
+        <div class="culture-title">💡 Le saviez-vous ? (Anecdote)</div>
+        <div id="rxnAnecdote"></div>
+      </div>
+    </div>
+
+    <div class="grid-main">
+      <!-- PANNEAU DE CONTROLE -->
+      <div class="card">
+        <h2>Paramètres initiaux &amp; Avancement</h2>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span id="labelA">nᵢ(A)</span>
+            <span class="val-badge" id="valA">0.00</span>
+          </div>
+          <input type="range" id="sliderA" min="0.05" max="2.00" step="0.05">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span id="labelB">nᵢ(B)</span>
+            <span class="val-badge" id="valB">0.00</span>
+          </div>
+          <input type="range" id="sliderB" min="0.05" max="2.00" step="0.05">
+        </div>
+
+        <div class="x-box">
+          <div class="control-label">
+            <span>Avancement x</span>
+            <span class="val-badge" id="valX">0.00</span>
+          </div>
+          <input type="range" id="sliderX" min="0" max="1" step="0.001" value="0">
+          <div class="btn-row">
+            <button class="action-btn btn-play" id="btnPlay">▶ Lancer la réaction</button>
+            <button class="action-btn btn-reset" id="btnReset">↺ État initial</button>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <label for="chkNonTotal" style="font-weight:600; cursor:pointer;">
+            <input type="checkbox" id="chkNonTotal"> Transformation non totale (x_f &lt; x_max)
+          </label>
+        </div>
+        <div class="control-group" id="yieldGroup" style="display:none; margin-top:8px;">
+          <div class="control-label">
+            <span>Taux d'avancement final (x_f / x_max)</span>
+            <span class="val-badge" id="valYield">85 %</span>
+          </div>
+          <input type="range" id="sliderYield" min="20" max="95" step="5" value="85">
+        </div>
+
+        <div class="toggle-row">
+          <label for="chkHideAnswers" style="font-weight:600; cursor:pointer; color:#b45309;">
+            <input type="checkbox" id="chkHideAnswers"> Mode Entraînement (masquer x_max)
+          </label>
+        </div>
+      </div>
+
+      <!-- VISUALISATION BECHER + GRAPHIQUE -->
+      <div class="card">
+        <h2>Visualisation macroscopique &amp; Évolution graphique n = f(x)</h2>
+        <div class="visual-grid">
+          <div class="beaker-panel">
+            <canvas id="beakerCanvas" width="210" height="220"></canvas>
+            <div class="beaker-caption" id="beakerCaption"></div>
+            <div id="statusBadge"></div>
+          </div>
+          <div>
+            <canvas id="graphCanvas" width="520" height="250"></canvas>
+            <div class="legend" id="graphLegend"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLEAU D'AVANCEMENT -->
+    <div class="card">
+      <h2>
+        <span>Tableau d'avancement dynamique</span>
+        <span id="unitHint" style="font-size:0.8rem; color:var(--muted); font-weight:500;"></span>
+      </h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>État du système</th>
+              <th>Avancement</th>
+              <th id="thA">A</th>
+              <th id="thB">B</th>
+              <th id="thC">C</th>
+              <th id="thD">D</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- MODE AUTO-VERIFICATION -->
+      <div class="quiz-box" id="quizBox">
+        <div style="font-weight:700; color:var(--primary); font-size:0.9rem;">
+          🎯 Défi Express : Vérifie ton calcul sur les curseurs actuels
+        </div>
+        <div class="quiz-grid">
+          <div class="quiz-field">
+            <label for="inLimit">Réactif limitant :</label>
+            <select id="inLimit"></select>
+          </div>
+          <div class="quiz-field">
+            <label for="inXmax" id="lblInXmax">Avancement maximal x_max :</label>
+            <input type="number" id="inXmax" step="0.01" placeholder="ex: 0.10">
+          </div>
+          <button class="action-btn btn-play" style="flex:0 0 auto; padding:7px 16px;" id="btnCheck">Vérifier</button>
+        </div>
+        <div class="feedback" id="quizFeedback"></div>
+      </div>
+    </div>
+
+    <!-- QCM SPECIFIQUE A LA REACTION -->
+    <div class="card">
+      <h2>
+        <span id="qcmTitle">📝 Mini-QCM de la réaction</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span class="score-pill" id="qcmScore">Score : 0 / 3</span>
+          <button class="preset-btn" id="btnResetQcm">↺ Recommencer le QCM</button>
+        </div>
+      </h2>
+      <div class="qcm-list" id="qcmContainer"></div>
+    </div>
+  </div>
+
+  <!-- ==================== VUE ONGLET DEFIS (WINSTREAK) ==================== -->
+  <div id="defiView" class="hidden">
+    <div class="streak-hero">
+      <div class="stat-card fire" id="streakCard">
+        <div class="stat-icon">🔥</div>
+        <div>
+          <div class="stat-label">Winstreak actuelle</div>
+          <div class="stat-val" id="streakVal">0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🏆</div>
+        <div>
+          <div class="stat-label">Meilleur record</div>
+          <div class="stat-val" id="bestStreakVal">0</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🎖️</div>
+        <div>
+          <div class="stat-label">Grade actuel</div>
+          <div class="stat-val" id="rankVal" style="font-size:1.02rem;">Apprenti Chimiste</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🎯</div>
+        <div>
+          <div class="stat-label">Réussite session</div>
+          <div class="stat-val" id="accVal">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="diff-bar">
+      <div class="diff-group" id="diffGroup">
+        <button class="diff-btn active" data-diff="all">⚡ Tous les défis</button>
+        <button class="diff-btn" data-diff="1">🟢 Niveau 1 (Limitant &amp; Stœchio)</button>
+        <button class="diff-btn" data-diff="2">🔵 Niveau 2 (x_max &amp; Bilan final)</button>
+        <button class="diff-btn" data-diff="3">🟣 Niveau 3 (Réactions non totales)</button>
+      </div>
+      <div style="font-size:0.8rem; color:var(--muted); font-weight:600;">
+        Une erreur remet la série 🔥 à zéro !
+      </div>
+    </div>
+
+    <div class="challenge-card">
+      <div class="ch-meta">
+        <span class="ch-tag" id="chTag">Défi</span>
+        <span style="font-size:0.82rem; color:var(--muted); font-weight:600;" id="chCounter">Question #1</span>
+      </div>
+      <div class="ch-eq" id="chEq"></div>
+      <div class="ch-prompt" id="chPrompt"></div>
+      <div class="ch-options" id="chOptions"></div>
+      <div class="ch-explain" id="chExplain"></div>
+      <div class="ch-footer">
+        <button class="action-btn btn-gold hidden" id="btnNextDefi" style="flex:0 0 auto; padding:10px 22px; font-size:0.9rem;">
+          Défi suivant ➔
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const REACTIONS = [
+  {
+    id: 'i2',
+    lieu: "Laboratoires d'analyse pharmaceutique (contrôle de la Bétadine), stations de traitement de l'eau (neutralisation du chlore) et laboratoires d'agroalimentaire (dosage de la vitamine C).",
+    anecdote: "Le thiosulfate de sodium a servi pendant plus d'un siècle de « fixateur » dans les chambres noires de photographie argentique pour révéler les clichés. En chimie, cette réaction est la star des titrages car la disparition brutale de la couleur marron du diiode sert d'indicateur visuel naturel !",
+    shortName: 'Diiode + Thiosulfate',
+    unit: 'mmol',
+    eqHTML: 'I<sub>2(aq)</sub> + 2 S<sub>2</sub>O<sub>3</sub><sup>2−</sup><sub>(aq)</sub> → 2 I<sup>−</sup><sub>(aq)</sub> + S<sub>4</sub>O<sub>6</sub><sup>2−</sup><sub>(aq)</sub>',
+    species: [
+      { sym: 'I₂', coeff: 1, color: '#b45309', role: 'r' },
+      { sym: 'S₂O₃²⁻', coeff: 2, color: '#2563eb', role: 'r' },
+      { sym: 'I⁻', coeff: 2, color: '#16a34a', role: 'p' },
+      { sym: 'S₄O₆²⁻', coeff: 1, color: '#9333ea', role: 'p' }
+    ],
+    range: { min: 0.05, max: 0.60, step: 0.05 },
+    defaultInit: [0.10, 0.40],
+    isLiquidColor: true,
+    presets: [
+      { name: 'Exp. 1 du cours (10 mL I₂ / 40 mL S₂O₃²⁻)', a: 0.10, b: 0.40, nt: false },
+      { name: 'Exp. 2 du cours (25 mL I₂ / 40 mL S₂O₃²⁻)', a: 0.25, b: 0.40, nt: false },
+      { name: 'Mélange stœchiométrique', a: 0.20, b: 0.40, nt: false }
+    ],
+    qcm: [
+      {
+        q: "Dans l'Expérience 1 (solution finale incolore), pourquoi sait-on que le diiode I₂ est le réactif limitant ?",
+        opts: [
+          "Parce que le diiode est la seule espèce colorée (marron) et sa couleur a totalement disparu.",
+          "Parce que le volume de diiode versé est plus grand que celui de thiosulfate.",
+          "Parce que son coefficient stœchiométrique vaut 2."
+        ],
+        ans: 0,
+        exp: "Le diiode I₂ est marron alors que toutes les autres espèces sont incolores : si la solution finale est incolore, tout le I₂ a été consommé."
+      },
+      {
+        q: "Quelle quantité d'ions thiosulfate S₂O₃²⁻ faut-il introduire avec 0,20 mmol de I₂ pour obtenir un mélange stœchiométrique ?",
+        opts: ["0,10 mmol", "0,20 mmol", "0,40 mmol"],
+        ans: 2,
+        exp: "D'après n(I₂)/1 = n(S₂O₃²⁻)/2, il faut n(S₂O₃²⁻) = 2 × 0,20 = 0,40 mmol."
+      },
+      {
+        q: "Dans l'Expérience 1 (x_max = 0,10 mmol), quelle quantité d'ions iodure I⁻ est formée à l'état final ?",
+        opts: ["0,10 mmol", "0,20 mmol", "0,40 mmol"],
+        ans: 1,
+        exp: "Dans le tableau d'avancement, n_f(I⁻) = 2 × x_max = 2 × 0,10 = 0,20 mmol."
+      }
+    ]
+  },
+  {
+    id: 'ch4',
+    lieu: "Chaudières domestiques et gazinières (gaz de ville), centrales thermiques, mais aussi dans les moteurs de fusées nouvelle génération (comme le moteur Raptor de SpaceX ou Prometheus d'ArianeGroup).",
+    anecdote: "Le méthane pur est totalement inodore ! Pour éviter les explosions domestiques, on y ajoute une trace d'une molécule soufrée (le THT) à l'odeur d'œuf pourri. Attention : si le dioxygène O₂ devient le réactif limitant (chaudière mal ventilée), la combustion devient incomplète et produit du monoxyde de carbone (CO), un gaz mortel.",
+    shortName: 'Combustion Méthane',
+    unit: 'mol',
+    eqHTML: 'CH<sub>4(g)</sub> + 2 O<sub>2(g)</sub> → CO<sub>2(g)</sub> + 2 H<sub>2</sub>O<sub>(g)</sub>',
+    species: [
+      { sym: 'CH₄', coeff: 1, color: '#dc2626', role: 'r' },
+      { sym: 'O₂', coeff: 2, color: '#2563eb', role: 'r' },
+      { sym: 'CO₂', coeff: 1, color: '#475569', role: 'p' },
+      { sym: 'H₂O', coeff: 2, color: '#0ea5e9', role: 'p' }
+    ],
+    range: { min: 0.2, max: 4.0, step: 0.2 },
+    defaultInit: [1.0, 3.0],
+    isLiquidColor: false,
+    presets: [
+      { name: 'CH₄ limitant', a: 1.0, b: 3.0, nt: false },
+      { name: 'Mélange stœchiométrique', a: 1.0, b: 2.0, nt: false },
+      { name: 'O₂ limitant', a: 2.0, b: 2.0, nt: false }
+    ],
+    qcm: [
+      {
+        q: "Lorsque l'avancement vaut x (en mol), quelle quantité de dioxygène O₂ a été consommée ?",
+        opts: ["x mol", "2x mol", "x / 2 mol"],
+        ans: 1,
+        exp: "La combustion de x mol de CH₄ nécessite 2x mol de O₂ (coefficient stœchiométrique égal à 2)."
+      },
+      {
+        q: "On mélange 1,0 mol de CH₄ et 3,0 mol de O₂. Quelle quantité de O₂ reste-t-il en fin de réaction ?",
+        opts: ["0 mol", "1,0 mol", "2,0 mol"],
+        ans: 1,
+        exp: "CH₄ est limitant avec x_max = 1,0 mol. Il reste donc n_f(O₂) = 3,0 − 2 × 1,0 = 1,0 mol."
+      },
+      {
+        q: "Avec 2,0 mol de CH₄ et 2,0 mol de O₂, quel est le réactif limitant ?",
+        opts: ["Le méthane CH₄", "Le dioxygène O₂", "Aucun, le mélange est stœchiométrique"],
+        ans: 1,
+        exp: "Hypothèse 1 : 2,0/1 = 2,0 mol. Hypothèse 2 : 2,0/2 = 1,0 mol. Comme 1,0 < 2,0, O₂ est limitant."
+      }
+    ]
+  },
+  {
+    id: 'ironman',
+    lieu: "Boosters à poudre des fusées spatiales (Ariane 5 et 6, navette spatiale), pyrotechnie (feux d'artifice blancs étincelants) et soudure aluminothermique des rails de chemin de fer.",
+    anecdote: "Loin d'être uniquement de la science-fiction chez Tony Stark, la poudre d'aluminium est réellement l'un des carburants solides les plus puissants de l'aérospatiale ! Dans les propulseurs d'Ariane, cette combustion atteint près de 3 000 °C et crée les immenses panaches de fumée blanche (composés de milliards de particules d'alumine Al₂O₃).",
+    shortName: 'Propulseur Iron Man',
+    unit: 'mol',
+    eqHTML: '4 Al<sub>(s)</sub> + 3 O<sub>2(g)</sub> → 2 Al<sub>2</sub>O<sub>3(s)</sub>',
+    species: [
+      { sym: 'Al', coeff: 4, color: '#64748b', role: 'r' },
+      { sym: 'O₂', coeff: 3, color: '#2563eb', role: 'r' },
+      { sym: 'Al₂O₃', coeff: 2, color: '#d97706', role: 'p' },
+      { sym: '—', coeff: 0, color: '#cbd5e1', role: 'none' }
+    ],
+    range: { min: 0.10, max: 2.00, step: 0.05 },
+    defaultInit: [0.80, 0.90],
+    isLiquidColor: false,
+    presets: [
+      { name: 'Sujet Éval Flash (0,80 / 0,90)', a: 0.80, b: 0.90, nt: false },
+      { name: 'Mélange stœchiométrique', a: 0.80, b: 0.60, nt: false }
+    ],
+    qcm: [
+      {
+        q: "J.A.R.V.I.S. injecte 0,80 mol d'Al et 0,90 mol de O₂. Quelle valeur trouve-t-on pour l'hypothèse « Al est limitant » ?",
+        opts: ["0,20 mol", "0,30 mol", "0,80 mol"],
+        ans: 0,
+        exp: "Si Al est limitant : 0,80 − 4 x_max = 0, donc x_max1 = 0,80 / 4 = 0,20 mol."
+      },
+      {
+        q: "Toujours avec 0,80 mol d'Al et 0,90 mol de O₂, quel est le réactif limitant ?",
+        opts: ["L'aluminium Al", "Le dioxygène O₂", "Le mélange est stœchiométrique"],
+        ans: 0,
+        exp: "x_max1(Al) = 0,20 mol et x_max2(O₂) = 0,90 / 3 = 0,30 mol. On garde la plus petite valeur : Al est limitant."
+      },
+      {
+        q: "Avec x_max = 0,20 mol, quelle quantité d'alumine Al₂O₃ est produite par les micro-propulseurs ?",
+        opts: ["0,20 mol", "0,40 mol", "0,80 mol"],
+        ans: 1,
+        exp: "Le coefficient de Al₂O₃ est 2, donc n_f(Al₂O₃) = 2 × x_max = 2 × 0,20 = 0,40 mol."
+      }
+    ]
+  },
+  {
+    id: 'ester',
+    lieu: "Industrie de la parfumerie (notamment à Grasse), fabrication d'arômes alimentaires (bonbons, yaourts, boissons) et production de solvants (colles, vernis à ongles).",
+    anecdote: "Les esters sont les molécules responsables des odeurs fruitées dans la nature (banane, poire, ananas, fraise). Comme cette réaction est non totale (elle s'arrête avant d'avoir tout consommé), les chimistes industriels retirent l'eau au fur et à mesure par distillation pour « forcer » la réaction à produire davantage d'arôme !",
+    shortName: 'Estérification (Non totale)',
+    unit: 'mol',
+    eqHTML: 'C<sub>2</sub>H<sub>4</sub>O<sub>2</sub> + CH<sub>4</sub>O ⇌ H<sub>2</sub>O + C<sub>3</sub>H<sub>6</sub>O<sub>2</sub>',
+    species: [
+      { sym: 'Acide (C₂H₄O₂)', coeff: 1, color: '#dc2626', role: 'r' },
+      { sym: 'Méthanol (CH₄O)', coeff: 1, color: '#2563eb', role: 'r' },
+      { sym: 'H₂O', coeff: 1, color: '#0ea5e9', role: 'p' },
+      { sym: 'Ester (C₃H₆O₂)', coeff: 1, color: '#16a34a', role: 'p' }
+    ],
+    range: { min: 0.20, max: 3.00, step: 0.10 },
+    defaultInit: [1.00, 2.00],
+    isLiquidColor: false,
+    presets: [
+      { name: 'Application du cours (xf = 0,85 mol)', a: 1.00, b: 2.00, nt: true, yieldPct: 85 },
+      { name: 'Si elle était totale', a: 1.00, b: 2.00, nt: false }
+    ],
+    qcm: [
+      {
+        q: "Quelle inégalité caractérise une transformation chimique non totale ?",
+        opts: ["x_f = x_max", "x_f < x_max", "x_f > x_max"],
+        ans: 1,
+        exp: "Une transformation est non totale lorsque l'avancement final x_f reste strictement inférieur à l'avancement maximal x_max."
+      },
+      {
+        q: "On part de 1,00 mol d'acide éthanoïque et 2,00 mol de méthanol. À la fin, il reste 0,15 mol d'acide. Que vaut x_f ?",
+        opts: ["0,15 mol", "0,85 mol", "1,00 mol"],
+        ans: 1,
+        exp: "n_f(acide) = 1,00 − x_f = 0,15 mol, d'où x_f = 1,00 − 0,15 = 0,85 mol."
+      },
+      {
+        q: "Dans l'état final de cette transformation non totale, quelles espèces sont présentes dans le réacteur ?",
+        opts: [
+          "Uniquement les produits (eau et ester)",
+          "Le méthanol en excès et les deux produits",
+          "Les deux réactifs ET les deux produits simultanément"
+        ],
+        ans: 2,
+        exp: "Comme x_f < x_max, même le réactif limitant (l'acide) n'est pas totalement consommé : toutes les espèces coexistent."
+      }
+    ]
+  }
+];
+
+let currentMode = 'sim'; // 'sim' or 'defi'
+let currentRxnIdx = 0;
+let currentRxn = REACTIONS[0];
+let nA = 0.10, nB = 0.40, xVal = 0;
+let isNonTotal = false, yieldPct = 85, hideAnswers = false;
+let animId = null;
+
+// Per-reaction QCM state
+const qcmState = REACTIONS.map(r => ({ answers: Array(r.qcm.length).fill(null) }));
+
+// Winstreak & Defis state
+let streak = 0;
+let bestStreak = 0;
+let totalAsked = 0;
+let totalCorrect = 0;
+let currentDiff = 'all';
+let currentChallenge = null;
+let challengeAnswered = false;
+
+try {
+  const saved = localStorage.getItem('avancement_best_streak');
+  if (saved) bestStreak = parseInt(saved, 10) || 0;
+} catch (e) {}
+
+const el = id => document.getElementById(id);
+
+function initSelector() {
+  const box = el('rxnSelector');
+  box.innerHTML = '';
+  REACTIONS.forEach((r, idx) => {
+    const b = document.createElement('button');
+    b.className = 'rxn-btn' + (currentMode === 'sim' && idx === currentRxnIdx ? ' active' : '');
+    const doneCount = qcmState[idx].answers.filter((a, qi) => a === r.qcm[qi].ans).length;
+    const badge = doneCount === r.qcm.length ? ' ✓' : '';
+    b.textContent = r.shortName + badge;
+    b.onclick = () => {
+      currentMode = 'sim';
+      selectReaction(idx);
+    };
+    box.appendChild(b);
+  });
+
+  const defiBtn = document.createElement('button');
+  defiBtn.className = 'rxn-btn defi-tab' + (currentMode === 'defi' ? ' active' : '');
+  defiBtn.id = 'tabDefiBtn';
+  defiBtn.textContent = `🏆 Défis (🔥 ${streak})`;
+  defiBtn.onclick = openDefiMode;
+  box.appendChild(defiBtn);
+}
+
+function selectReaction(idx) {
+  stopAnim();
+  currentMode = 'sim';
+  currentRxnIdx = idx;
+  currentRxn = REACTIONS[idx];
+  el('simView').classList.remove('hidden');
+  el('defiView').classList.add('hidden');
+  initSelector();
+
+  const sA = el('sliderA'), sB = el('sliderB');
+  sA.min = sB.min = currentRxn.range.min;
+  sA.max = sB.max = currentRxn.range.max;
+  sA.step = sB.step = currentRxn.range.step;
+
+  nA = currentRxn.defaultInit[0];
+  nB = currentRxn.defaultInit[1];
+  sA.value = nA;
+  sB.value = nB;
+
+  isNonTotal = (currentRxn.id === 'ester');
+  el('chkNonTotal').checked = isNonTotal;
+  el('yieldGroup').style.display = isNonTotal ? 'block' : 'none';
+  yieldPct = 85;
+  el('sliderYield').value = 85;
+
+  xVal = 0;
+  buildPresets();
+  buildQuizOptions();
+  renderReactionQCM();
+  updateAll();
+}
+
+function openDefiMode() {
+  stopAnim();
+  currentMode = 'defi';
+  el('simView').classList.add('hidden');
+  el('defiView').classList.remove('hidden');
+  initSelector();
+  updateStreakUI();
+  if (!currentChallenge) generateChallenge();
+}
+
+function buildPresets() {
+  const box = el('presetsBox');
+  box.innerHTML = '';
+  currentRxn.presets.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'preset-btn';
+    b.textContent = p.name;
+    b.onclick = () => {
+      stopAnim();
+      nA = p.a; nB = p.b;
+      el('sliderA').value = nA;
+      el('sliderB').value = nB;
+      isNonTotal = !!p.nt;
+      el('chkNonTotal').checked = isNonTotal;
+      el('yieldGroup').style.display = isNonTotal ? 'block' : 'none';
+      if (p.yieldPct) { yieldPct = p.yieldPct; el('sliderYield').value = yieldPct; }
+      xVal = 0;
+      el('quizFeedback').className = 'feedback';
+      updateAll();
+    };
+    box.appendChild(b);
+  });
+}
+
+function buildQuizOptions() {
+  const sel = el('inLimit');
+  const s = currentRxn.species;
+  sel.innerHTML = `
+    <option value="A">${s[0].sym}</option>
+    <option value="B">${s[1].sym}</option>
+    <option value="BOTH">Les deux (mélange stœchiométrique)</option>
+  `;
+  el('lblInXmax').textContent = `Avancement maximal x_max (${currentRxn.unit}) :`;
+  el('inXmax').value = '';
+  el('quizFeedback').className = 'feedback';
+}
+
+/* ================= QCM PAR REACTION ================= */
+function renderReactionQCM() {
+  const r = currentRxn;
+  const st = qcmState[currentRxnIdx];
+  el('qcmTitle').textContent = `📝 Mini-QCM — ${r.shortName}`;
+
+  let score = 0;
+  st.answers.forEach((a, i) => { if (a === r.qcm[i].ans) score++; });
+  const pill = el('qcmScore');
+  pill.textContent = `Score : ${score} / ${r.qcm.length}`;
+  pill.className = 'score-pill' + (score === r.qcm.length ? ' perfect' : '');
+
+  const container = el('qcmContainer');
+  container.innerHTML = '';
+
+  r.qcm.forEach((item, qi) => {
+    const card = document.createElement('div');
+    card.className = 'qcm-item';
+
+    const chosen = st.answers[qi];
+    const answered = chosen !== null;
+
+    let optsHTML = '';
+    item.opts.forEach((optText, oi) => {
+      let cls = 'qcm-opt';
+      if (answered) {
+        if (oi === item.ans) cls += ' correct';
+        else if (oi === chosen) cls += ' wrong';
+      }
+      optsHTML += `<button class="${cls}" data-qi="${qi}" data-oi="${oi}" ${answered ? 'disabled' : ''}>${optText}</button>`;
+    });
+
+    const expCls = answered ? (chosen === item.ans ? 'qcm-exp show-ok' : 'qcm-exp show-err') : 'qcm-exp';
+    const expPrefix = answered ? (chosen === item.ans ? '✅ Exact ! ' : '❌ Pas tout à fait. ') : '';
+
+    card.innerHTML = `
+      <div>
+        <div class="qcm-q">Q${qi + 1}. ${item.q}</div>
+        <div class="qcm-opts">${optsHTML}</div>
+      </div>
+      <div class="${expCls}">${expPrefix}${item.exp}</div>
+    `;
+    container.appendChild(card);
+  });
+
+  container.querySelectorAll('.qcm-opt').forEach(btn => {
+    btn.onclick = () => {
+      const qi = parseInt(btn.dataset.qi, 10);
+      const oi = parseInt(btn.dataset.oi, 10);
+      qcmState[currentRxnIdx].answers[qi] = oi;
+      renderReactionQCM();
+      initSelector();
+    };
+  });
+}
+
+el('btnResetQcm').onclick = () => {
+  qcmState[currentRxnIdx].answers = Array(currentRxn.qcm.length).fill(null);
+  renderReactionQCM();
+  initSelector();
+};
+
+/* ================= CALCULS & DESSINS SIMULATEUR ================= */
+function computeState() {
+  const [sA, sB, sC, sD] = currentRxn.species;
+  const xMaxA = nA / sA.coeff;
+  const xMaxB = nB / sB.coeff;
+  const xMax = Math.min(xMaxA, xMaxB);
+  const eps = 1e-6;
+  let limitType = 'BOTH';
+  if (Math.abs(xMaxA - xMaxB) > eps) {
+    limitType = xMaxA < xMaxB ? 'A' : 'B';
+  }
+  const xFinal = isNonTotal ? xMax * (yieldPct / 100) : xMax;
+  return { xMax, xFinal, limitType };
+}
+
+function fmt(v) {
+  if (Math.abs(v) < 1e-5) return '0,00';
+  return v.toFixed(2).replace('.', ',');
+}
+
+function updateAll() {
+  const { xMax, xFinal, limitType } = computeState();
+  const [sA, sB, sC, sD] = currentRxn.species;
+  const u = currentRxn.unit;
+
+  el('eqDisplay').innerHTML = currentRxn.eqHTML;
+  el('rxnLieu').textContent = currentRxn.lieu;
+  el('rxnAnecdote').textContent = currentRxn.anecdote;
+  el('labelA').textContent = `Quantité initiale nᵢ(${sA.sym})`;
+  el('labelB').textContent = `Quantité initiale nᵢ(${sB.sym})`;
+  el('valA').textContent = `${fmt(nA)} ${u}`;
+  el('valB').textContent = `${fmt(nB)} ${u}`;
+  el('valYield').textContent = `${yieldPct} %`;
+  el('unitHint').textContent = `Quantités de matière exprimées en ${u}`;
+
+  const sX = el('sliderX');
+  sX.max = xFinal.toFixed(4);
+  if (xVal > xFinal) xVal = xFinal;
+  sX.value = xVal;
+  el('valX').textContent = `${fmt(xVal)} ${u}`;
+
+  el('thA').textContent = `n(${sA.sym})`;
+  el('thB').textContent = `n(${sB.sym})`;
+  el('thC').textContent = `n(${sC.sym})`;
+  el('thD').textContent = sD.role === 'none' ? '—' : `n(${sD.sym})`;
+
+  const curA = Math.max(0, nA - sA.coeff * xVal);
+  const curB = Math.max(0, nB - sB.coeff * xVal);
+  const curC = sC.coeff * xVal;
+  const curD = sD.role === 'none' ? null : sD.coeff * xVal;
+
+  const finA = Math.max(0, nA - sA.coeff * xFinal);
+  const finB = Math.max(0, nB - sB.coeff * xFinal);
+  const finC = sC.coeff * xFinal;
+  const finD = sD.role === 'none' ? null : sD.coeff * xFinal;
+
+  const maxA = Math.max(0, nA - sA.coeff * xMax);
+  const maxB = Math.max(0, nB - sB.coeff * xMax);
+  const maxC = sC.coeff * xMax;
+  const maxD = sD.role === 'none' ? null : sD.coeff * xMax;
+
+  const mask = txt => hideAnswers ? '<span style="color:#94a3b8;">? (masqué)</span>' : txt;
+  const c0 = v => (Math.abs(v) < 1e-5 ? 'class="zero-cell"' : '');
+
+  el('tableBody').innerHTML = `
+    <tr>
+      <td><strong>État initial</strong></td>
+      <td>x = 0</td>
+      <td>${fmt(nA)}</td>
+      <td>${fmt(nB)}</td>
+      <td>0,00</td>
+      <td>${sD.role === 'none' ? '—' : '0,00'}</td>
+    </tr>
+    <tr>
+      <td><strong>En cours</strong></td>
+      <td>x</td>
+      <td>${fmt(nA)} − ${sA.coeff === 1 ? '' : sA.coeff}x</td>
+      <td>${fmt(nB)} − ${sB.coeff === 1 ? '' : sB.coeff}x</td>
+      <td>${sC.coeff === 1 ? '' : sC.coeff}x</td>
+      <td>${sD.role === 'none' ? '—' : (sD.coeff === 1 ? '' : sD.coeff) + 'x'}</td>
+    </tr>
+    <tr class="row-current">
+      <td>📍 Instant actuel</td>
+      <td>x = ${fmt(xVal)}</td>
+      <td ${c0(curA)}>${fmt(curA)}</td>
+      <td ${c0(curB)}>${fmt(curB)}</td>
+      <td>${fmt(curC)}</td>
+      <td>${sD.role === 'none' ? '—' : fmt(curD)}</td>
+    </tr>
+    <tr class="row-final">
+      <td><strong>État final (${isNonTotal ? 'non total' : 'total'})</strong></td>
+      <td>x<sub>f</sub> = ${mask(fmt(xFinal))}</td>
+      <td ${!hideAnswers ? c0(finA) : ''}>${mask(fmt(finA))}</td>
+      <td ${!hideAnswers ? c0(finB) : ''}>${mask(fmt(finB))}</td>
+      <td>${mask(fmt(finC))}</td>
+      <td>${sD.role === 'none' ? '—' : mask(fmt(finD))}</td>
+    </tr>
+    <tr>
+      <td><strong>État maximal (théorique)</strong></td>
+      <td>x<sub>max</sub> = ${mask(fmt(xMax))}</td>
+      <td ${!hideAnswers ? c0(maxA) : ''}>${mask(fmt(maxA))}</td>
+      <td ${!hideAnswers ? c0(maxB) : ''}>${mask(fmt(maxB))}</td>
+      <td>${mask(fmt(maxC))}</td>
+      <td>${sD.role === 'none' ? '—' : mask(fmt(maxD))}</td>
+    </tr>
+  `;
+
+  const badgeBox = el('statusBadge');
+  if (hideAnswers) {
+    badgeBox.innerHTML = `<span class="status-pill pill-limit">Mode entraînement actif</span>`;
+  } else if (isNonTotal) {
+    badgeBox.innerHTML = `<span class="status-pill pill-nontotal">Non totale : x_f &lt; x_max</span>`;
+  } else if (limitType === 'BOTH') {
+    badgeBox.innerHTML = `<span class="status-pill pill-stoich">✓ Mélange stœchiométrique !</span>`;
+  } else {
+    const limName = limitType === 'A' ? sA.sym : sB.sym;
+    badgeBox.innerHTML = `<span class="status-pill pill-limit">Limitant : ${limName}</span>`;
+  }
+
+  drawBeaker(curA, curB, curC, curD);
+  drawGraph(xMax, xFinal);
+}
+
+function drawBeaker(curA, curB, curC, curD) {
+  const canvas = el('beakerCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const bx = 35, by = 30, bw = 140, bh = 165;
+
+  if (currentRxn.isLiquidColor) {
+    const intensity = Math.min(1, curA / 0.25);
+    const r = Math.round(235 - 55 * intensity);
+    const g = Math.round(245 - 155 * intensity);
+    const b = Math.round(252 - 240 * intensity);
+    const alpha = 0.28 + 0.65 * intensity;
+
+    ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    ctx.fillRect(bx + 3, by + 45, bw - 6, bh - 48);
+
+    ctx.beginPath();
+    ctx.ellipse(bx + bw/2, by + 45, (bw - 6)/2, 6, 0, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${Math.min(1, alpha + 0.15)})`;
+    ctx.fill();
+
+    el('beakerCaption').textContent = curA < 0.002
+      ? 'Aspect : Solution incolore (plus de I₂)'
+      : 'Aspect : Solution jaune-marron (présence de I₂)';
+  } else {
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(bx + 3, by + 10, bw - 6, bh - 13);
+    const drawDots = (count, color, seedOffset) => {
+      const nDots = Math.min(28, Math.round(count * 10));
+      ctx.fillStyle = color;
+      for (let i = 0; i < nDots; i++) {
+        const px = bx + 14 + ((i * 37 + seedOffset * 19) % (bw - 28));
+        const py = by + 22 + ((i * 53 + seedOffset * 29) % (bh - 36));
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+    const s = currentRxn.species;
+    drawDots(curA, s[0].color, 1);
+    drawDots(curB, s[1].color, 2);
+    drawDots(curC, s[2].color, 3);
+    if (curD !== null) drawDots(curD, s[3].color, 4);
+
+    el('beakerCaption').textContent = 'Modèle microscopique (billes = espèces)';
+  }
+
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(bx - 6, by);
+  ctx.lineTo(bx, by + 8);
+  ctx.lineTo(bx, by + bh);
+  ctx.lineTo(bx + bw, by + bh);
+  ctx.lineTo(bx + bw, by + 8);
+  ctx.lineTo(bx + bw + 6, by);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 1.5;
+  for (let i = 1; i <= 3; i++) {
+    const gy = by + bh - i * 38;
+    ctx.beginPath();
+    ctx.moveTo(bx + bw - 22, gy);
+    ctx.lineTo(bx + bw - 5, gy);
+    ctx.stroke();
+  }
+}
+
+function drawGraph(xMax, xFinal) {
+  const canvas = el('graphCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const padL = 48, padR = 20, padT = 18, padB = 38;
+  const gw = W - padL - padR;
+  const gh = H - padT - padB;
+
+  const [sA, sB, sC, sD] = currentRxn.species;
+  const maxN = Math.max(nA, nB, sC.coeff * xMax, sD.role === 'none' ? 0 : sD.coeff * xMax) * 1.15;
+  const maxX = Math.max(xMax * 1.15, 0.1);
+
+  const px = x => padL + (x / maxX) * gw;
+  const py = n => padT + gh - (n / maxN) * gh;
+
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (gh * i) / 4;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    const val = maxN * (1 - i / 4);
+    ctx.fillStyle = '#64748b';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(val.toFixed(2), padL - 6, y + 4);
+  }
+  for (let i = 0; i <= 4; i++) {
+    const x = padL + (gw * i) / 4;
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + gh); ctx.stroke();
+    const val = (maxX * i) / 4;
+    ctx.fillStyle = '#64748b';
+    ctx.textAlign = 'center';
+    ctx.fillText(val.toFixed(2), x, H - 18);
+  }
+
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(padL, padT);
+  ctx.lineTo(padL, padT + gh);
+  ctx.lineTo(W - padR, padT + gh);
+  ctx.stroke();
+
+  ctx.fillStyle = '#1e293b';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`Avancement x (${currentRxn.unit})`, padL + gw / 2, H - 3);
+  ctx.save();
+  ctx.translate(13, padT + gh / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText(`n (${currentRxn.unit})`, 0, 0);
+  ctx.restore();
+
+  const lines = [
+    { sp: sA, n0: nA, slope: -sA.coeff },
+    { sp: sB, n0: nB, slope: -sB.coeff },
+    { sp: sC, n0: 0,  slope: +sC.coeff }
+  ];
+  if (sD.role !== 'none') lines.push({ sp: sD, n0: 0, slope: +sD.coeff });
+
+  lines.forEach(L => {
+    ctx.strokeStyle = L.sp.color;
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(px(0), py(L.n0));
+    ctx.lineTo(px(xFinal), py(Math.max(0, L.n0 + L.slope * xFinal)));
+    ctx.stroke();
+
+    if (isNonTotal) {
+      ctx.setLineDash([4, 4]);
+      ctx.globalAlpha = 0.45;
+      ctx.beginPath();
+      ctx.moveTo(px(xFinal), py(Math.max(0, L.n0 + L.slope * xFinal)));
+      ctx.lineTo(px(xMax), py(Math.max(0, L.n0 + L.slope * xMax)));
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.setLineDash([]);
+    }
+
+    const currN = Math.max(0, L.n0 + L.slope * xVal);
+    ctx.fillStyle = L.sp.color;
+    ctx.beginPath();
+    ctx.arc(px(xVal), py(currN), 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.strokeStyle = '#f59e0b';
+  ctx.lineWidth = 1.8;
+  ctx.setLineDash([5, 3]);
+  ctx.beginPath();
+  ctx.moveTo(px(xVal), padT);
+  ctx.lineTo(px(xVal), padT + gh);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  if (!hideAnswers) {
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(px(xMax), padT);
+    ctx.lineTo(px(xMax), padT + gh);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#dc2626';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('x_max', px(xMax), padT + 12);
+  }
+
+  el('graphLegend').innerHTML = lines.map(L =>
+    `<span class="legend-item"><span class="dot" style="background:${L.sp.color}"></span>${L.sp.sym}</span>`
+  ).join('');
+}
+
+function stopAnim() {
+  if (animId) { cancelAnimationFrame(animId); animId = null; }
+  el('btnPlay').textContent = '▶ Lancer la réaction';
+}
+
+/* ================= MODE DEFIS & WINSTREAK ================= */
+const DEFI_REACTIONS = [
+  { eq: 'I₂ + 2 S₂O₃²⁻ → 2 I⁻ + S₄O₆²⁻', A: 'I₂', a: 1, B: 'S₂O₃²⁻', b: 2, P: 'I⁻', p: 2, u: 'mmol' },
+  { eq: 'CH₄ + 2 O₂ → CO₂ + 2 H₂O', A: 'CH₄', a: 1, B: 'O₂', b: 2, P: 'H₂O', p: 2, u: 'mol' },
+  { eq: '4 Al + 3 O₂ → 2 Al₂O₃', A: 'Al', a: 4, B: 'O₂', b: 3, P: 'Al₂O₃', p: 2, u: 'mol' },
+  { eq: 'C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O', A: 'C₃H₈', a: 1, B: 'O₂', b: 5, P: 'CO₂', p: 3, u: 'mol' },
+  { eq: 'Fe³⁺ + 3 HO⁻ → Fe(OH)₃', A: 'Fe³⁺', a: 1, B: 'HO⁻', b: 3, P: 'Fe(OH)₃', p: 1, u: 'mmol' },
+  { eq: 'Al³⁺ + 3 HO⁻ → Al(OH)₃', A: 'Al³⁺', a: 1, B: 'HO⁻', b: 3, P: 'Al(OH)₃', p: 1, u: 'mol' },
+  { eq: 'Pb²⁺ + 2 Cl⁻ → PbCl₂', A: 'Pb²⁺', a: 1, B: 'Cl⁻', b: 2, P: 'PbCl₂', p: 1, u: 'mmol' },
+  { eq: '2 H₂ + O₂ → 2 H₂O', A: 'H₂', a: 2, B: 'O₂', b: 1, P: 'H₂O', p: 2, u: 'mol' },
+  { eq: 'Cu + 2 Ag⁺ → Cu²⁺ + 2 Ag', A: 'Cu', a: 1, B: 'Ag⁺', b: 2, P: 'Ag', p: 2, u: 'mmol' }
+];
+
+function randChoice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function cleanNum(v) {
+  return Number(v.toFixed(2)).toString().replace('.', ',');
+}
+
+function getRank(s) {
+  if (s >= 10) return '⚡ Maître J.A.R.V.I.S.';
+  if (s >= 6) return '🧪 Ingénieur Stœchio';
+  if (s >= 3) return '🔬 Technicien de Labo';
+  return '🎓 Apprenti Chimiste';
+}
+
+function updateStreakUI(animateFire = false) {
+  el('streakVal').textContent = streak;
+  el('bestStreakVal').textContent = bestStreak;
+  el('rankVal').textContent = getRank(Math.max(streak, bestStreak));
+  el('accVal').textContent = totalAsked === 0 ? '—' : `${Math.round((totalCorrect / totalAsked) * 100)} %`;
+  const tabBtn = el('tabDefiBtn');
+  if (tabBtn) tabBtn.textContent = `🏆 Défis (🔥 ${streak})`;
+  if (animateFire) {
+    const card = el('streakCard');
+    card.classList.remove('pop');
+    void card.offsetWidth;
+    card.classList.add('pop');
+  }
+}
+
+function makeUniqueOptions(correctVal, distractors, unit) {
+  const set = new Set([cleanNum(correctVal)]);
+  const list = [{ label: `${cleanNum(correctVal)} ${unit}`, ok: true }];
+  for (const d of distractors) {
+    if (d > 0 && !set.has(cleanNum(d))) {
+      set.add(cleanNum(d));
+      list.push({ label: `${cleanNum(d)} ${unit}`, ok: false });
+      if (list.length === 4) break;
+    }
+  }
+  let bump = 0.5;
+  while (list.length < 4) {
+    const cand = correctVal + bump;
+    if (!set.has(cleanNum(cand))) {
+      set.add(cleanNum(cand));
+      list.push({ label: `${cleanNum(cand)} ${unit}`, ok: false });
+    }
+    bump += 0.5;
+  }
+  return shuffle(list);
+}
+
+function generateChallenge() {
+  challengeAnswered = false;
+  el('chExplain').className = 'ch-explain';
+  el('chExplain').innerHTML = '';
+  el('btnNextDefi').classList.add('hidden');
+
+  const r = randChoice(DEFI_REACTIONS);
+  let types = [];
+  if (currentDiff === '1') types = ['limitant', 'stoich'];
+  else if (currentDiff === '2') types = ['xmax', 'bilan_prod', 'bilan_exces'];
+  else if (currentDiff === '3') types = ['nontotal_xf', 'nontotal_check'];
+  else types = ['limitant', 'stoich', 'xmax', 'bilan_prod', 'bilan_exces', 'nontotal_xf', 'nontotal_check'];
+
+  const qType = randChoice(types);
+  const kPool = [0.1, 0.2, 0.3, 0.4, 0.5, 1.0, 1.5, 2.0];
+  let k1 = randChoice(kPool);
+  let k2 = randChoice(kPool);
+
+  let tag = '', prompt = '', options = [], explain = '';
+
+  if (qType === 'limitant') {
+    tag = '🟢 Niveau 1 — Réactif limitant';
+    const n1 = Number((k1 * r.a).toFixed(2));
+    const n2 = Number((k2 * r.b).toFixed(2));
+    prompt = `On mélange initialement <strong>${cleanNum(n1)} ${r.u} de ${r.A}</strong> et <strong>${cleanNum(n2)} ${r.u} de ${r.B}</strong>. Quel est le réactif limitant ?`;
+    let correct = 'BOTH';
+    if (k1 < k2) correct = 'A';
+    else if (k2 < k1) correct = 'B';
+    options = [
+      { label: `${r.A}`, ok: correct === 'A' },
+      { label: `${r.B}`, ok: correct === 'B' },
+      { label: 'Les deux (mélange stœchiométrique)', ok: correct === 'BOTH' }
+    ];
+    explain = `<strong>Correction :</strong><br>
+      • Hypothèse 1 (${r.A} limitant) : x<sub>max1</sub> = ${cleanNum(n1)} / ${r.a} = <strong>${cleanNum(k1)} ${r.u}</strong>.<br>
+      • Hypothèse 2 (${r.B} limitant) : x<sub>max2</sub> = ${cleanNum(n2)} / ${r.b} = <strong>${cleanNum(k2)} ${r.u}</strong>.<br>
+      ${correct === 'BOTH' ? 'Les deux valeurs sont égales : le mélange est <strong>stœchiométrique</strong> !' :
+        `La plus petite valeur est ${cleanNum(Math.min(k1, k2))} ${r.u}, donc <strong>${correct === 'A' ? r.A : r.B}</strong> est le réactif limitant.`}`;
+  }
+  else if (qType === 'stoich') {
+    tag = '🟢 Niveau 1 — Mélange stœchiométrique';
+    const n1 = Number((k1 * r.a).toFixed(2));
+    const n2Req = Number((k1 * r.b).toFixed(2));
+    prompt = `On dispose de <strong>${cleanNum(n1)} ${r.u} de ${r.A}</strong>. Quelle quantité de <strong>${r.B}</strong> faut-il introduire pour que le mélange soit stœchiométrique ?`;
+    options = makeUniqueOptions(n2Req, [n1, n1 / r.b, n1 * r.a, n2Req * 2, n2Req / 2], r.u);
+    explain = `<strong>Correction :</strong><br>
+      Pour un mélange stœchiométrique : n<sub>i</sub>(${r.A}) / ${r.a} = n<sub>i</sub>(${r.B}) / ${r.b}.<br>
+      Donc n<sub>i</sub>(${r.B}) = (${cleanNum(n1)} / ${r.a}) × ${r.b} = <strong>${cleanNum(n2Req)} ${r.u}</strong>.`;
+  }
+  else if (qType === 'xmax') {
+    tag = '🔵 Niveau 2 — Calcul de x_max';
+    if (k1 === k2) k2 = k1 + 0.5;
+    const n1 = Number((k1 * r.a).toFixed(2));
+    const n2 = Number((k2 * r.b).toFixed(2));
+    const xmax = Math.min(k1, k2);
+    const other = Math.max(k1, k2);
+    prompt = `On fait réagir <strong>${cleanNum(n1)} ${r.u} de ${r.A}</strong> avec <strong>${cleanNum(n2)} ${r.u} de ${r.B}</strong>. Quelle est la valeur de l'avancement maximal <strong>x<sub>max</sub></strong> ?`;
+    options = makeUniqueOptions(xmax, [other, n1, n2, xmax * 2], r.u);
+    explain = `<strong>Correction :</strong><br>
+      • Si ${r.A} limitant : x<sub>max1</sub> = ${cleanNum(n1)} / ${r.a} = ${cleanNum(k1)} ${r.u}.<br>
+      • Si ${r.B} limitant : x<sub>max2</sub> = ${cleanNum(n2)} / ${r.b} = ${cleanNum(k2)} ${r.u}.<br>
+      On retient toujours la plus petite valeur : <strong>x<sub>max</sub> = ${cleanNum(xmax)} ${r.u}</strong>.`;
+  }
+  else if (qType === 'bilan_prod') {
+    tag = '🔵 Niveau 2 — Bilan de matière (Produit)';
+    if (k1 === k2) k2 = k1 + 0.5;
+    const n1 = Number((k1 * r.a).toFixed(2));
+    const n2 = Number((k2 * r.b).toFixed(2));
+    const xmax = Math.min(k1, k2);
+    const nProd = Number((r.p * xmax).toFixed(2));
+    prompt = `La réaction est totale avec <strong>${cleanNum(n1)} ${r.u} de ${r.A}</strong> et <strong>${cleanNum(n2)} ${r.u} de ${r.B}</strong>. Quelle quantité de produit <strong>${r.P}</strong> se forme à l'état final ?`;
+    options = makeUniqueOptions(nProd, [xmax, r.p * Math.max(k1, k2), n1, nProd + xmax], r.u);
+    explain = `<strong>Correction :</strong><br>
+      On trouve d'abord x<sub>max</sub> = min(${cleanNum(k1)} ; ${cleanNum(k2)}) = ${cleanNum(xmax)} ${r.u}.<br>
+      D'après le tableau d'avancement : n<sub>f</sub>(${r.P}) = ${r.p} × x<sub>max</sub> = ${r.p} × ${cleanNum(xmax)} = <strong>${cleanNum(nProd)} ${r.u}</strong>.`;
+  }
+  else if (qType === 'bilan_exces') {
+    tag = '🔵 Niveau 2 — Reste du réactif en excès';
+    if (k1 === k2) k2 = k1 + 0.5;
+    const n1 = Number((k1 * r.a).toFixed(2));
+    const n2 = Number((k2 * r.b).toFixed(2));
+    const xmax = Math.min(k1, k2);
+    const excessIsA = k1 > k2;
+    const exName = excessIsA ? r.A : r.B;
+    const exInit = excessIsA ? n1 : n2;
+    const exCoeff = excessIsA ? r.a : r.b;
+    const exRest = Number((exInit - exCoeff * xmax).toFixed(2));
+    prompt = `La réaction est totale avec <strong>${cleanNum(n1)} ${r.u} de ${r.A}</strong> et <strong>${cleanNum(n2)} ${r.u} de ${r.B}</strong>. Quelle quantité de <strong>${exName}</strong> reste-t-il à l'état final ?`;
+    options = makeUniqueOptions(exRest, [exInit - xmax, xmax, exInit, exRest + xmax], r.u);
+    explain = `<strong>Correction :</strong><br>
+      x<sub>max</sub> = ${cleanNum(xmax)} ${r.u} (${excessIsA ? r.B : r.A} est limitant).<br>
+      Il reste donc : n<sub>f</sub>(${exName}) = ${cleanNum(exInit)} − ${exCoeff} × ${cleanNum(xmax)} = <strong>${cleanNum(exRest)} ${r.u}</strong>.`;
+  }
+  else if (qType === 'nontotal_xf') {
+    tag = '🟣 Niveau 3 — Calcul de x_f (Non totale)';
+    const xmax = randChoice([0.5, 1.0, 2.0]);
+    const frac = randChoice([0.6, 0.7, 0.8]);
+    const xf = Number((xmax * frac).toFixed(2));
+    const n1 = Number((xmax * r.a).toFixed(2));
+    const n2 = Number(((xmax + 0.5) * r.b).toFixed(2));
+    const n1Final = Number((n1 - r.a * xf).toFixed(2));
+    prompt = `On introduit <strong>${cleanNum(n1)} ${r.u} de ${r.A}</strong> et <strong>${cleanNum(n2)} ${r.u} de ${r.B}</strong>. À l'état final, il reste encore <strong>${cleanNum(n1Final)} ${r.u} de ${r.A}</strong>. Que vaut l'avancement final <strong>x<sub>f</sub></strong> ?`;
+    options = makeUniqueOptions(xf, [n1Final, xmax, n1 - n1Final, xf / 2], r.u);
+    explain = `<strong>Correction :</strong><br>
+      À l'état final : n<sub>f</sub>(${r.A}) = n<sub>i</sub>(${r.A}) − ${r.a}·x<sub>f</sub> = ${cleanNum(n1Final)} ${r.u}.<br>
+      Donc ${r.a}·x<sub>f</sub> = ${cleanNum(n1)} − ${cleanNum(n1Final)} = ${cleanNum(n1 - n1Final)} ${r.u}, soit <strong>x<sub>f</sub> = ${cleanNum(xf)} ${r.u}</strong> (&lt; x<sub>max</sub> = ${cleanNum(xmax)} ${r.u}).`;
+  }
+  else {
+    tag = '🟣 Niveau 3 — Totale ou non totale ?';
+    const xmax = randChoice([0.4, 0.5, 1.0]);
+    const isTot = Math.random() < 0.45;
+    const xf = isTot ? xmax : Number((xmax * 0.75).toFixed(2));
+    const n1 = Number((xmax * r.a).toFixed(2));
+    const n2 = Number(((xmax + 0.4) * r.b).toFixed(2));
+    const nProdF = Number((r.p * xf).toFixed(2));
+    prompt = `On mélange <strong>${cleanNum(n1)} ${r.u} de ${r.A}</strong> et <strong>${cleanNum(n2)} ${r.u} de ${r.B}</strong>. Expérimentalement, on recueille <strong>${cleanNum(nProdF)} ${r.u} de ${r.P}</strong> à l'état final. Cette transformation est-elle totale ?`;
+    options = [
+      { label: 'Oui, elle est totale (x_f = x_max)', ok: isTot },
+      { label: 'Non, elle est non totale (x_f < x_max)', ok: !isTot }
+    ];
+    explain = `<strong>Correction :</strong><br>
+      • Avancement maximal théorique : x<sub>max</sub> = ${cleanNum(n1)} / ${r.a} = <strong>${cleanNum(xmax)} ${r.u}</strong>.<br>
+      • Avancement final expérimental : x<sub>f</sub> = n<sub>f</sub>(${r.P}) / ${r.p} = ${cleanNum(nProdF)} / ${r.p} = <strong>${cleanNum(xf)} ${r.u}</strong>.<br>
+      Comme ${isTot ? 'x<sub>f</sub> = x<sub>max</sub>, la transformation est <strong>totale</strong>.' : 'x<sub>f</sub> &lt; x<sub>max</sub>, la transformation est <strong>non totale</strong>.'}`;
+  }
+
+  currentChallenge = { eq: r.eq, tag, prompt, options, explain };
+  el('chTag').textContent = tag;
+  el('chCounter').textContent = `Question #${totalAsked + 1}`;
+  el('chEq').textContent = r.eq;
+  el('chPrompt').innerHTML = prompt;
+
+  const optBox = el('chOptions');
+  optBox.innerHTML = '';
+  options.forEach((opt, idx) => {
+    const b = document.createElement('button');
+    b.className = 'ch-opt';
+    b.textContent = opt.label;
+    b.onclick = () => answerChallenge(idx);
+    optBox.appendChild(b);
+  });
+}
+
+function answerChallenge(idx) {
+  if (challengeAnswered) return;
+  challengeAnswered = true;
+  totalAsked++;
+
+  const chosen = currentChallenge.options[idx];
+  const btns = el('chOptions').querySelectorAll('.ch-opt');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (currentChallenge.options[i].ok) b.classList.add('correct');
+    else if (i === idx) b.classList.add('wrong');
+  });
+
+  const expBox = el('chExplain');
+  if (chosen.ok) {
+    totalCorrect++;
+    streak++;
+    if (streak > bestStreak) {
+      bestStreak = streak;
+      try { localStorage.setItem('avancement_best_streak', String(bestStreak)); } catch (e) {}
+    }
+    const bonusMsg = streak === 3 ? ' 🎉 +1 Grade débloqué : Technicien de Labo !'
+      : streak === 6 ? ' 🚀 +1 Grade débloqué : Ingénieur Stœchio !'
+      : streak === 10 ? ' ⚡ INCROYABLE ! Grade Maître J.A.R.V.I.S. atteint !' : '';
+    expBox.className = 'ch-explain ok';
+    expBox.innerHTML = `<div style="font-weight:800; margin-bottom:6px;">✅ Bonne réponse ! Série en cours : 🔥 ${streak}${bonusMsg}</div>${currentChallenge.explain}`;
+    updateStreakUI(true);
+  } else {
+    const lost = streak;
+    streak = 0;
+    expBox.className = 'ch-explain err';
+    expBox.innerHTML = `<div style="font-weight:800; margin-bottom:6px;">❌ Raté ! ${lost > 0 ? `Ta série de ${lost} s'arrête ici.` : 'Analyse la méthode ci-dessous pour repartir !'}</div>${currentChallenge.explain}`;
+    updateStreakUI(false);
+  }
+
+  el('btnNextDefi').classList.remove('hidden');
+}
+
+el('btnNextDefi').onclick = generateChallenge;
+
+document.querySelectorAll('.diff-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentDiff = btn.dataset.diff;
+    generateChallenge();
+  };
+});
+
+// Simulator event listeners
+el('sliderA').oninput = e => { stopAnim(); nA = parseFloat(e.target.value); updateAll(); };
+el('sliderB').oninput = e => { stopAnim(); nB = parseFloat(e.target.value); updateAll(); };
+el('sliderX').oninput = e => { stopAnim(); xVal = parseFloat(e.target.value); updateAll(); };
+el('chkNonTotal').onchange = e => {
+  stopAnim();
+  isNonTotal = e.target.checked;
+  el('yieldGroup').style.display = isNonTotal ? 'block' : 'none';
+  updateAll();
+};
+el('sliderYield').oninput = e => { stopAnim(); yieldPct = parseInt(e.target.value, 10); updateAll(); };
+el('chkHideAnswers').onchange = e => { hideAnswers = e.target.checked; updateAll(); };
+
+el('btnReset').onclick = () => { stopAnim(); xVal = 0; updateAll(); };
+el('btnPlay').onclick = () => {
+  if (animId) { stopAnim(); return; }
+  const { xFinal } = computeState();
+  if (xVal >= xFinal - 1e-4) xVal = 0;
+  el('btnPlay').textContent = '⏸ Pause';
+  const step = () => {
+    const { xFinal: xf } = computeState();
+    xVal += xf / 110;
+    if (xVal >= xf) {
+      xVal = xf;
+      updateAll();
+      stopAnim();
+      return;
+    }
+    updateAll();
+    animId = requestAnimationFrame(step);
+  };
+  animId = requestAnimationFrame(step);
+};
+
+el('btnCheck').onclick = () => {
+  const { xMax, limitType } = computeState();
+  const userLim = el('inLimit').value;
+  const userX = parseFloat(el('inXmax').value);
+  const fb = el('quizFeedback');
+
+  if (isNaN(userX)) {
+    fb.className = 'feedback fb-err';
+    fb.textContent = 'Entre une valeur numérique pour x_max.';
+    return;
+  }
+  const okLim = (userLim === limitType);
+  const okX = Math.abs(userX - xMax) <= 0.015;
+
+  if (okLim && okX) {
+    fb.className = 'feedback fb-ok';
+    fb.textContent = `Bravo ! Réponse exacte : x_max = ${fmt(xMax)} ${currentRxn.unit}.`;
+  } else {
+    fb.className = 'feedback fb-err';
+    let msg = 'Pas tout à fait : ';
+    if (!okLim) msg += 'vérifie tes deux hypothèses nᵢ / coeff pour trouver le réactif limitant. ';
+    if (!okX) msg += 'vérifie la division par le nombre stœchiométrique pour x_max.';
+    fb.textContent = msg;
+  }
+};
+
+selectReaction(0);
+</script>
+</body>
+</html>

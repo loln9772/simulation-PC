@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinétique Chimique — Terminale Spécialité Physique-Chimie</title>
+    <!-- Chargement de Tailwind CSS pour un design moderne et responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        /* Styles pour un rendu mathématique propre sans dépendances externes */
+        .math-expr {
+            font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+            font-size: 1.08em;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2em;
+            vertical-align: middle;
+        }
+        .math-var {
+            font-style: italic;
+        }
+        .math-frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 0.25em;
+            line-height: 1.15;
+            font-size: 0.92em;
+        }
+        .math-frac-num {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 0.25em 0.1em 0.25em;
+            text-align: center;
+        }
+        .math-frac-den {
+            padding: 0.1em 0.25em 0 0.25em;
+            text-align: center;
+        }
+
+        /* Personnalisation des curseurs */
+        input[type="range"] {
+            accent-color: #4f46e5;
+            cursor: pointer;
+        }
+
+        /* Animations douces */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Canvas fluide */
+        canvas {
+            display: block;
+            touch-action: none; /* Empêche le scroll lors du glisser sur le graphique tactile */
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased">
+
+    <!-- EN-TÊTE ET NAVIGATION -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <!-- Titre -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 text-white flex items-center justify-center text-xl shadow-md shrink-0">
+                        ⚗️
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">
+                            Cinétique Chimique <span class="text-indigo-600 font-semibold text-sm sm:text-base ml-1">Terminale Spé</span>
+                        </h1>
+                        <p class="text-xs text-slate-500">Vitesses, temps de demi-réaction t<sub>1/2</sub>, ordre 1 & équation différentielle</p>
+                    </div>
+                </div>
+
+                <!-- Barre d'onglets -->
+                <nav class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl" role="tablist">
+                    <button onclick="switchTab('sim')" id="tab-btn-sim" class="tab-btn flex-1 sm:flex-none px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+                        🧪 Simulation
+                    </button>
+                    <button onclick="switchTab('calc')" id="tab-btn-calc" class="tab-btn flex-1 sm:flex-none px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        🧮 Calculateur
+                    </button>
+                    <button onclick="switchTab('course')" id="tab-btn-course" class="tab-btn flex-1 sm:flex-none px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        📐 Formules & Équa. Diff.
+                    </button>
+                    <button onclick="switchTab('fun')" id="tab-btn-fun" class="tab-btn flex-1 sm:flex-none px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        💡 Fun Facts & Quiz
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+
+        <!-- =================================================================== -->
+        <!-- ONGLET 1 : SIMULATION INTERACTIVE                                   -->
+        <!-- =================================================================== -->
+        <section id="tab-sim" class="tab-panel fade-in space-y-5">
+
+            <!-- Panneau de configuration de la réaction -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                    <!-- Sélecteur de réaction -->
+                    <div class="lg:col-span-4 space-y-2">
+                        <label for="reaction-select" class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                            Réaction chimique (Ordre 1)
+                        </label>
+                        <select id="reaction-select" onchange="selectReaction(this.value)" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="model">Réaction modèle : A → B</option>
+                            <option value="h2o2">Décomposition de H₂O₂ : H₂O₂ → H₂O + ½ O₂</option>
+                            <option value="saccharose">Hydrolyse du saccharose : C₁₂H₂₂O₁₁ + H₂O → Glc + Fru</option>
+                        </select>
+                        <div id="reaction-equation-badge" class="text-xs text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-lg px-3 py-1.5 font-medium">
+                            Équation : <span class="font-bold">A(aq) → B(aq)</span> — Loi : v = k·[A]
+                        </div>
+                    </div>
+
+                    <!-- Curseurs [A]0 et k -->
+                    <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                            <div class="flex justify-between items-center mb-1">
+                                <label for="slider-a0" class="text-xs font-bold text-slate-700">Concentration [A]₀</label>
+                                <span id="val-a0" class="text-sm font-extrabold text-indigo-600">1,00 mol/L</span>
+                            </div>
+                            <input id="slider-a0" type="range" min="0.10" max="2.00" step="0.05" value="1.00" oninput="onParamChange()" class="w-full">
+                            <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                                <span>0,10</span>
+                                <span>1,00</span>
+                                <span>2,00 mol/L</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                            <div class="flex justify-between items-center mb-1">
+                                <label for="slider-k" class="text-xs font-bold text-slate-700">Constante k</label>
+                                <span id="val-k" class="text-sm font-extrabold text-amber-600">0,10 s⁻¹</span>
+                            </div>
+                            <input id="slider-k" type="range" min="0.01" max="0.50" step="0.01" value="0.10" oninput="onParamChange(true)" class="w-full">
+                            <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                                <span>0,01</span>
+                                <span>t₁/₂ = <strong id="val-t12-mini" class="text-slate-600">6,93 s</strong></span>
+                                <span>0,50</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Facteurs cinétiques -->
+                    <div class="lg:col-span-3 space-y-2">
+                        <span class="block text-xs font-bold uppercase tracking-wider text-slate-500">Facteurs cinétiques</span>
+                        <div class="flex flex-wrap gap-2">
+                            <button id="btn-temp" onclick="toggleFactor('temp')" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold border border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100 transition-all shadow-sm">
+                                🌡️ +20°C
+                            </button>
+                            <button id="btn-cat" onclick="toggleFactor('cat')" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-all shadow-sm">
+                                ⚡ Catalyseur
+                            </button>
+                        </div>
+                        <p id="factor-msg" class="text-[11px] text-slate-500 leading-snug min-h-[2rem]">
+                            Cliquez sur un facteur cinétique pour observer son effet sur k et t<sub>1/2</sub>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Double visualisation : Bécher + Graphique -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+                <!-- COLONNE GAUCHE : Bécher microscopique -->
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                🔬 Modèle microscopique
+                            </h2>
+                            <div class="flex items-center gap-3 text-xs font-semibold">
+                                <span class="flex items-center gap-1 text-indigo-600">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block"></span> A
+                                </span>
+                                <span class="flex items-center gap-1 text-emerald-600">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> B
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Canvas du bécher -->
+                        <div class="relative w-full h-64 sm:h-72 bg-gradient-to-b from-slate-50 to-sky-50/60 rounded-xl border-2 border-slate-200 overflow-hidden">
+                            <canvas id="beaker-canvas" class="w-full h-full"></canvas>
+                            <!-- Badge temps en haut à gauche -->
+                            <div class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur px-2.5 py-1 rounded-lg border border-slate-200 shadow-sm text-xs font-bold text-slate-700">
+                                t = <span id="beaker-time" class="text-indigo-600">0,00</span> <span class="unit-time">s</span>
+                            </div>
+                            <!-- Badge température si activée -->
+                            <div id="temp-badge" class="hidden absolute top-2.5 right-2.5 bg-orange-500 text-white px-2 py-0.5 rounded-full text-[11px] font-bold shadow">
+                                🔥 Agitation +20°C
+                            </div>
+                        </div>
+
+                        <!-- Compteurs en direct -->
+                        <div class="grid grid-cols-2 gap-2.5 mt-3">
+                            <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-2.5 text-center">
+                                <div class="text-[11px] font-semibold text-indigo-700">Réactif [A](t)</div>
+                                <div id="live-a" class="text-lg font-extrabold text-indigo-700">1,000 mol/L</div>
+                                <div id="count-a" class="text-[11px] text-indigo-500">120 molécules</div>
+                            </div>
+                            <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-2.5 text-center">
+                                <div class="text-[11px] font-semibold text-emerald-700">Produit [B](t)</div>
+                                <div id="live-b" class="text-lg font-extrabold text-emerald-700">0,000 mol/L</div>
+                                <div id="count-b" class="text-[11px] text-emerald-500">0 molécule</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contrôles de lecture & curseur temps -->
+                    <div class="mt-4 pt-3 border-t border-slate-100 space-y-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-600 whitespace-nowrap">Temps t :</span>
+                            <input id="slider-time" type="range" min="0" max="40" step="0.05" value="0" oninput="onTimeSlider(this.value)" class="w-full">
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5">
+                                <button id="btn-play" onclick="togglePlay()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1.5">
+                                    ▶ Lecture
+                                </button>
+                                <button onclick="resetSim()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all">
+                                    ↺ Réinit.
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                                <button onclick="setSpeed(0.5)" id="spd-0.5" class="spd-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-600">x0.5</button>
+                                <button onclick="setSpeed(1)" id="spd-1" class="spd-btn px-2 py-1 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm">x1</button>
+                                <button onclick="setSpeed(2)" id="spd-2" class="spd-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-600">x2</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COLONNE DROITE : Graphique interactif haute précision -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col">
+                    <!-- Barre d'outils du graphique -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-xl">
+                            <button onclick="setGraphMode('conc')" id="gmode-conc" class="gmode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition-all">
+                                [A](t) et [B](t)
+                            </button>
+                            <button onclick="setGraphMode('ln')" id="gmode-ln" class="gmode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all">
+                                Linéarisation ln([A])
+                            </button>
+                            <button onclick="setGraphMode('rate')" id="gmode-rate" class="gmode-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all">
+                                Loi v = f([A])
+                            </button>
+                        </div>
+
+                        <label id="t12-toggle-wrap" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-xl">
+                            <input id="chk-t12" type="checkbox" checked onchange="drawGraph()" class="rounded text-amber-600 focus:ring-amber-500">
+                            Repères t<sub>1/2</sub>, 2t<sub>1/2</sub>, 3t<sub>1/2</sub>
+                        </label>
+                    </div>
+
+                    <!-- Zone Canvas du graphique -->
+                    <div class="relative w-full h-72 sm:h-80 bg-white rounded-xl border border-slate-200 overflow-hidden cursor-crosshair">
+                        <canvas id="graph-canvas" class="w-full h-full"></canvas>
+                        <div class="absolute bottom-2 right-2.5 text-[10px] text-slate-400 bg-white/85 px-2 py-0.5 rounded pointer-events-none">
+                            💡 Cliquez ou glissez sur le graphique pour déplacer t
+                        </div>
+                    </div>
+
+                    <!-- Bandeau de mesures instantanées (Tangente & Vitesses) -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-3">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                            <div class="text-[10px] uppercase font-bold text-slate-500">Instant t</div>
+                            <div class="text-sm font-extrabold text-slate-800"><span id="read-t">0,00</span> <span class="unit-time text-xs font-semibold text-slate-500">s</span></div>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+                            <div class="text-[10px] uppercase font-bold text-amber-700">Temps t<sub>1/2</sub> = ln(2)/k</div>
+                            <div class="text-sm font-extrabold text-amber-700"><span id="read-t12">6,93</span> <span class="unit-time text-xs font-semibold">s</span></div>
+                        </div>
+                        <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+                            <div class="text-[10px] uppercase font-bold text-rose-700">v<sub>disp</sub>(A) = -d[A]/dt</div>
+                            <div class="text-sm font-extrabold text-rose-700"><span id="read-vdisp">0,100</span> <span class="text-[10px] font-semibold">mol·L⁻¹·<span class="unit-time">s</span>⁻¹</span></div>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+                            <div class="text-[10px] uppercase font-bold text-emerald-700">v<sub>app</sub>(B) = +d[B]/dt</div>
+                            <div class="text-sm font-extrabold text-emerald-700"><span id="read-vapp">0,100</span> <span class="text-[10px] font-semibold">mol·L⁻¹·<span class="unit-time">s</span>⁻¹</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bandeau "Le saviez-vous ?" -->
+            <div onclick="nextDidYouKnow()" class="cursor-pointer bg-gradient-to-r from-indigo-50 via-blue-50 to-emerald-50 border border-indigo-100 rounded-2xl p-3.5 flex items-center justify-between gap-3 hover:shadow-sm transition-all">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl shrink-0">💡</span>
+                    <p class="text-xs sm:text-sm text-slate-700">
+                        <strong class="text-indigo-700">Le saviez-vous ?</strong>
+                        <span id="dyk-text">Pour une réaction d'ordre 1, le temps de demi-réaction t₁/₂ ne dépend pas de la concentration initiale [A]₀ !</span>
+                    </p>
+                </div>
+                <span class="text-[11px] font-bold text-indigo-600 bg-white px-2.5 py-1 rounded-lg border border-indigo-100 shrink-0">Suivant ↻</span>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- ONGLET 2 : CALCULATEUR PRÉCIS                                       -->
+        <!-- =================================================================== -->
+        <section id="tab-calc" class="tab-panel hidden fade-in space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <!-- MODULE 1 : État du système à un instant t -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                    <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">1</span>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">État du système à l'instant t</h2>
+                            <p class="text-xs text-slate-500">Calcule [A](t), [B](t), la vitesse v(t) et l'avancement (%)</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Concentration initiale [A]₀</label>
+                            <div class="flex">
+                                <input id="c1-a0" type="number" step="any" value="0.50" oninput="calcState()" class="w-full rounded-l-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <select id="c1-cunit" onchange="calcState()" class="rounded-r-xl border border-l-0 border-slate-300 bg-slate-50 px-2 text-xs font-bold text-slate-700">
+                                    <option value="mol/L">mol/L</option>
+                                    <option value="mmol/L">mmol/L</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Donnée cinétique</label>
+                            <div class="flex">
+                                <select id="c1-ktype" onchange="calcState()" class="rounded-l-xl border border-r-0 border-slate-300 bg-slate-50 px-2 text-xs font-bold text-slate-700">
+                                    <option value="k">k =</option>
+                                    <option value="t12">t₁/₂ =</option>
+                                </select>
+                                <input id="c1-kval" type="number" step="any" value="0.045" oninput="calcState()" class="w-full rounded-r-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Instant t</label>
+                            <div class="flex">
+                                <input id="c1-t" type="number" step="any" value="20" oninput="calcState()" class="w-full rounded-l-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <select id="c1-tunit" onchange="calcState()" class="rounded-r-xl border border-l-0 border-slate-300 bg-slate-50 px-2 text-xs font-bold text-slate-700">
+                                    <option value="s">s</option>
+                                    <option value="min">min</option>
+                                    <option value="h">h</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="c1-output" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-sm">
+                        <!-- Rempli dynamiquement par JS -->
+                    </div>
+                </div>
+
+                <!-- MODULE 2 : Convertisseur k <-> t1/2 et calcul depuis 2 points -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                    <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold">2</span>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">Convertisseur k ↔ t₁/₂ & Calcul à partir de 2 mesures</h2>
+                            <p class="text-xs text-slate-500">Détermine k et t₁/₂ avec précision</p>
+                        </div>
+                    </div>
+
+                    <!-- Conversion rapide -->
+                    <div class="grid grid-cols-2 gap-3 bg-amber-50/60 p-3 rounded-xl border border-amber-100">
+                        <div>
+                            <label class="block text-xs font-bold text-amber-900 mb-1">Constante k (unité⁻¹)</label>
+                            <input id="c2-k" type="number" step="any" value="0.10" oninput="convertKtoT12()" class="w-full rounded-lg border border-amber-200 bg-white px-3 py-1.5 text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-amber-900 mb-1">Temps t₁/₂ (unité)</label>
+                            <input id="c2-t12" type="number" step="any" value="6.9315" oninput="convertT12toK()" class="w-full rounded-lg border border-amber-200 bg-white px-3 py-1.5 text-sm font-semibold">
+                        </div>
+                    </div>
+
+                    <!-- Calcul à partir de 2 points -->
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold text-slate-700">Ou à partir de 2 mesures expérimentales (t₁, [A]₁) et (t₂, [A]₂) :</div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <div>
+                                <label class="text-[11px] text-slate-500 font-semibold">t₁</label>
+                                <input id="c2-t1" type="number" step="any" value="0" oninput="calcFromTwoPoints()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-semibold">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-slate-500 font-semibold">[A]₁</label>
+                                <input id="c2-a1" type="number" step="any" value="1.00" oninput="calcFromTwoPoints()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-semibold">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-slate-500 font-semibold">t₂</label>
+                                <input id="c2-t2" type="number" step="any" value="15" oninput="calcFromTwoPoints()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-semibold">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-slate-500 font-semibold">[A]₂</label>
+                                <input id="c2-a2" type="number" step="any" value="0.35" oninput="calcFromTwoPoints()" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-semibold">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="c2-output" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm space-y-1.5">
+                        <!-- Rempli par JS -->
+                    </div>
+                </div>
+
+                <!-- MODULE 3 : Temps pour atteindre une cible -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                    <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">3</span>
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">Temps t pour atteindre un avancement</h2>
+                            <p class="text-xs text-slate-500">Ex : combien de temps pour consommer 90% ou 99% du réactif ?</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Constante k</label>
+                            <input id="c3-k" type="number" step="any" value="0.05" oninput="calcTargetTime()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Type de cible</label>
+                            <select id="c3-mode" onchange="calcTargetTime()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2 text-sm font-semibold">
+                                <option value="pct">% de réaction (consommé)</option>
+                                <option value="conc">Concentration [A] cible</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label id="c3-target-label" class="block text-xs font-bold text-slate-600 mb-1">Avancement (%)</label>
+                            <input id="c3-val" type="number" step="any" value="90" oninput="calcTargetTime()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
+                        </div>
+                    </div>
+
+                    <div id="c3-a0-wrap" class="hidden">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Concentration initiale [A]₀ (mol/L)</label>
+                        <input id="c3-a0" type="number" step="any" value="1.00" oninput="calcTargetTime()" class="w-full sm:w-1/2 rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="setQuickPct(50)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-xs font-bold text-slate-700">50% (t₁/₂)</button>
+                        <button onclick="setQuickPct(90)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-xs font-bold text-slate-700">90%</button>
+                        <button onclick="setQuickPct(99)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-xs font-bold text-slate-700">99%</button>
+                    </div>
+
+                    <div id="c3-output" class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm space-y-1.5">
+                        <!-- Rempli par JS -->
+                    </div>
+                </div>
+
+                <!-- MODULE 4 : Vérificateur d'ordre 1 (Régression linéaire) -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold">4</span>
+                            <div>
+                                <h2 class="text-base font-bold text-slate-900">Vérificateur d'ordre 1 (TP)</h2>
+                                <p class="text-xs text-slate-500">Régression linéaire de ln([A]) en fonction de t</p>
+                            </div>
+                        </div>
+                        <button onclick="loadTPExample()" class="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold shrink-0">
+                            📋 Charger exemple TP
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
+                        <!-- Tableau 5 points -->
+                        <div class="sm:col-span-6 overflow-x-auto">
+                            <table class="w-full text-xs text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-600">
+                                        <th class="p-2 rounded-tl-lg">t</th>
+                                        <th class="p-2">[A] (mol/L)</th>
+                                        <th class="p-2 rounded-tr-lg">ln([A])</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tp-table-body" class="divide-y divide-slate-100">
+                                    <!-- Généré par JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Mini graphique de régression -->
+                        <div class="sm:col-span-6 space-y-2">
+                            <div class="w-full h-44 bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+                                <canvas id="reg-canvas" class="w-full h-full"></canvas>
+                            </div>
+                            <div id="reg-output" class="bg-purple-50/70 border border-purple-100 rounded-xl p-2.5 text-xs space-y-1">
+                                <!-- Rempli par JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- ONGLET 3 : FORMULES & ÉQUATION DIFFÉRENTIELLE                       -->
+        <!-- =================================================================== -->
+        <section id="tab-course" class="tab-panel hidden fade-in space-y-6">
+
+            <!-- Cartes de définitions -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Vitesses volumiques -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+                    <h2 class="text-base font-extrabold text-indigo-700 flex items-center gap-2">
+                        📈 Vitesses volumiques de disparition et d'apparition
+                    </h2>
+                    <div class="bg-indigo-50/60 border border-indigo-100 rounded-xl p-3.5 space-y-2.5 text-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-bold text-indigo-900">Disparition d'un réactif A :</span>
+                            <span class="math-expr font-bold text-indigo-700">
+                                <span class="math-var">v</span><sub>disp</sub>(A) = &minus;
+                                <span class="math-frac">
+                                    <span class="math-frac-num">d[A]</span>
+                                    <span class="math-frac-den">d<span class="math-var">t</span></span>
+                                </span>
+                            </span>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-indigo-100 pt-2">
+                            <span class="font-bold text-emerald-900">Apparition d'un produit B :</span>
+                            <span class="math-expr font-bold text-emerald-700">
+                                <span class="math-var">v</span><sub>app</sub>(B) = +
+                                <span class="math-frac">
+                                    <span class="math-frac-num">d[B]</span>
+                                    <span class="math-frac-den">d<span class="math-var">t</span></span>
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                    <ul class="text-xs sm:text-sm text-slate-600 space-y-1.5 list-disc pl-5">
+                        <li>Une vitesse volumique est <strong>toujours positive</strong> (le signe « &minus; » compense la décroissance de [A]).</li>
+                        <li><strong>Interprétation graphique :</strong> elle correspond à la valeur absolue du <strong>coefficient directeur de la tangente</strong> à la courbe à l'instant <em>t</em>.</li>
+                        <li><strong>Unité usuelle :</strong> mol·L<sup>&minus;1</sup>·s<sup>&minus;1</sup> (ou mol·L<sup>&minus;1</sup>·min<sup>&minus;1</sup>).</li>
+                    </ul>
+                </div>
+
+                <!-- Temps de demi-réaction -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+                    <h2 class="text-base font-extrabold text-amber-700 flex items-center gap-2">
+                        ⏱️ Temps de demi-réaction t<sub>1/2</sub>
+                    </h2>
+                    <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-2 text-sm">
+                        <p class="text-slate-700">
+                            C'est la durée au bout de laquelle l'avancement atteint la moitié de sa valeur finale :
+                            <span class="font-bold text-amber-900">x(t<sub>1/2</sub>) = x<sub>f</sub> / 2</span>.
+                        </p>
+                        <div class="flex items-center justify-between border-t border-amber-200/70 pt-2">
+                            <span class="font-bold text-amber-900">Pour une réaction d'ordre 1 :</span>
+                            <span class="math-expr font-bold text-amber-800 text-base">
+                                <span class="math-var">t</span><sub>1/2</sub> =
+                                <span class="math-frac">
+                                    <span class="math-frac-num">ln(2)</span>
+                                    <span class="math-frac-den"><span class="math-var">k</span></span>
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600">
+                        <strong>Propriété clé du Bac :</strong> pour un ordre 1, <strong>t<sub>1/2</sub> est indépendant de la concentration initiale [A]<sub>0</sub></strong>. À chaque durée t<sub>1/2</sub> écoulée, la concentration restante est divisée par 2 ([A]<sub>0</sub>/2, [A]<sub>0</sub>/4, [A]<sub>0</sub>/8...).
+                    </p>
+                </div>
+            </div>
+
+            <!-- Démonstration interactive étape par étape -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">
+                            📝 Démonstration guidée : Équation différentielle du 1<sup>er</sup> ordre
+                        </h2>
+                        <p class="text-xs text-slate-500">Maîtrisez la démonstration exigée au Baccalauréat étape par étape</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="prevDemoStep()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">← Précédent</button>
+                        <button onclick="nextDemoStep()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Étape suivante →</button>
+                        <button onclick="showAllDemoSteps()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold">Tout afficher</button>
+                    </div>
+                </div>
+
+                <div id="demo-steps-container" class="space-y-3">
+                    <!-- Étape 1 -->
+                    <div class="demo-step p-4 rounded-xl border border-indigo-100 bg-indigo-50/40" data-step="1">
+                        <div class="text-xs font-bold uppercase text-indigo-600 mb-1">Étape 1 — Loi de vitesse d'ordre 1</div>
+                        <p class="text-sm text-slate-700">
+                            Une réaction est d'ordre 1 par rapport au réactif A si sa vitesse volumique de disparition est proportionnelle à la concentration [A] :
+                        </p>
+                        <div class="mt-2 font-bold text-indigo-800 math-expr">
+                            <span class="math-var">v</span><sub>disp</sub>(A) = <span class="math-var">k</span> &middot; [A](<span class="math-var">t</span>)
+                        </div>
+                    </div>
+
+                    <!-- Étape 2 -->
+                    <div class="demo-step hidden p-4 rounded-xl border border-slate-200 bg-slate-50" data-step="2">
+                        <div class="text-xs font-bold uppercase text-indigo-600 mb-1">Étape 2 — Mise en équation différentielle</div>
+                        <p class="text-sm text-slate-700">
+                            En remplaçant <span class="italic">v</span><sub>disp</sub>(A) par sa définition &minus;d[A]/d<span class="italic">t</span>, on obtient une <strong>équation différentielle linéaire du 1<sup>er</sup> ordre homogène</strong> :
+                        </p>
+                        <div class="mt-2 font-bold text-slate-900 math-expr">
+                            &minus;
+                            <span class="math-frac">
+                                <span class="math-frac-num">d[A]</span>
+                                <span class="math-frac-den">d<span class="math-var">t</span></span>
+                            </span>
+                            = <span class="math-var">k</span> &middot; [A]
+                            &nbsp;&nbsp;&hArr;&nbsp;&nbsp;
+                            <span class="math-frac">
+                                <span class="math-frac-num">d[A]</span>
+                                <span class="math-frac-den">d<span class="math-var">t</span></span>
+                            </span>
+                            + <span class="math-var">k</span> &middot; [A] = 0
+                        </div>
+                    </div>
+
+                    <!-- Étape 3 -->
+                    <div class="demo-step hidden p-4 rounded-xl border border-slate-200 bg-slate-50" data-step="3">
+                        <div class="text-xs font-bold uppercase text-indigo-600 mb-1">Étape 3 — Solution générale</div>
+                        <p class="text-sm text-slate-700">
+                            Les solutions mathématiques de l'équation <span class="italic">y' + k·y = 0</span> sont de la forme :
+                        </p>
+                        <div class="mt-2 font-bold text-slate-900 math-expr">
+                            [A](<span class="math-var">t</span>) = <span class="math-var">C</span> &middot; e<sup>&minus;<span class="math-var">k&middot;t</span></sup>
+                        </div>
+                    </div>
+
+                    <!-- Étape 4 -->
+                    <div class="demo-step hidden p-4 rounded-xl border border-emerald-200 bg-emerald-50/50" data-step="4">
+                        <div class="text-xs font-bold uppercase text-emerald-700 mb-1">Étape 4 — Condition initiale (t = 0)</div>
+                        <p class="text-sm text-slate-700">
+                            À <span class="italic">t</span> = 0, la concentration vaut [A](0) = [A]<sub>0</sub>. Or e<sup>0</sup> = 1, donc <span class="italic">C</span> = [A]<sub>0</sub>. D'où la loi exponentielle :
+                        </p>
+                        <div class="mt-2 font-extrabold text-emerald-800 text-base math-expr">
+                            [A](<span class="math-var">t</span>) = [A]<sub>0</sub> &middot; e<sup>&minus;<span class="math-var">k&middot;t</span></sup>
+                        </div>
+                    </div>
+
+                    <!-- Étape 5 -->
+                    <div class="demo-step hidden p-4 rounded-xl border border-amber-200 bg-amber-50/60" data-step="5">
+                        <div class="text-xs font-bold uppercase text-amber-700 mb-1">Étape 5 — Expression de t<sub>1/2</sub></div>
+                        <p class="text-sm text-slate-700">
+                            Par définition, à <span class="italic">t = t<sub>1/2</sub></span>, on a [A](t<sub>1/2</sub>) = [A]<sub>0</sub> / 2 :
+                        </p>
+                        <div class="mt-2 font-bold text-amber-900 math-expr flex-wrap">
+                            [A]<sub>0</sub> &middot; e<sup>&minus;<span class="math-var">k&middot;t</span><sub>1/2</sub></sup> =
+                            <span class="math-frac">
+                                <span class="math-frac-num">[A]<sub>0</sub></span>
+                                <span class="math-frac-den">2</span>
+                            </span>
+                            &nbsp;&rArr;&nbsp;
+                            e<sup>&minus;<span class="math-var">k&middot;t</span><sub>1/2</sub></sup> =
+                            <span class="math-frac">
+                                <span class="math-frac-num">1</span>
+                                <span class="math-frac-den">2</span>
+                            </span>
+                            &nbsp;&rArr;&nbsp;
+                            &minus;<span class="math-var">k&middot;t</span><sub>1/2</sub> = &minus;ln(2)
+                            &nbsp;&rArr;&nbsp;
+                            <span class="bg-amber-200/70 px-2 py-0.5 rounded-lg">
+                                <span class="math-var">t</span><sub>1/2</sub> =
+                                <span class="math-frac">
+                                    <span class="math-frac-num">ln(2)</span>
+                                    <span class="math-frac-den"><span class="math-var">k</span></span>
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tableau des 3 méthodes du Bac -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                <h2 class="text-base font-extrabold text-slate-900 mb-3">🎯 Les 3 méthodes du Bac pour prouver un ordre 1</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 text-xs uppercase">
+                                <th class="p-3 rounded-tl-xl">Méthode</th>
+                                <th class="p-3">Tracé ou calcul à effectuer</th>
+                                <th class="p-3 rounded-tr-xl">Critère de validation (Ordre 1)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                            <tr>
+                                <td class="p-3 font-bold text-indigo-700">1. Linéarisation</td>
+                                <td class="p-3">Tracer <strong>ln([A]) = f(t)</strong></td>
+                                <td class="p-3">On obtient une <strong>droite décroissante</strong> de pente <em>&minus;k</em> et d'ordonnée à l'origine <em>ln([A]<sub>0</sub>)</em>.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-emerald-700">2. Loi de vitesse</td>
+                                <td class="p-3">Tracer <strong>v<sub>disp</sub>(t) = f([A])</strong></td>
+                                <td class="p-3">On obtient une <strong>droite passant par l'origine</strong> (proportionnalité) de pente <em>k</em>.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-amber-700">3. Temps t<sub>1/2</sub> constant</td>
+                                <td class="p-3">Mesurer le temps pour passer de [A]<sub>0</sub> à [A]<sub>0</sub>/2, puis de [A]<sub>0</sub>/2 à [A]<sub>0</sub>/4</td>
+                                <td class="p-3">Les durées mesurées sont <strong>égales</strong> (t<sub>1/2</sub> est indépendant de la concentration).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- ONGLET 4 : FUN FACTS & DÉFI BAC                                     -->
+        <!-- =================================================================== -->
+        <section id="tab-fun" class="tab-panel hidden fade-in space-y-6">
+
+            <!-- 6 Cartes Fun Facts -->
+            <div>
+                <h2 class="text-lg font-extrabold text-slate-900 mb-3">🌟 La cinétique chimique dans la vraie vie</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition-all">
+                        <div class="text-3xl mb-2">🦴</div>
+                        <h3 class="font-bold text-slate-900 text-sm mb-1">Datation au Carbone 14</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            La décroissance radioactive suit exactement la même équation différentielle que l'ordre 1 ! Avec <strong>t<sub>1/2</sub> ≈ 5 730 ans</strong>, les archéologues datent les fossiles en mesurant la proportion restante de <sup>14</sup>C.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition-all">
+                        <div class="text-3xl mb-2">💎</div>
+                        <h3 class="font-bold text-slate-900 text-sm mb-1">Les diamants sont... cinétiquement bloqués !</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Thermodynamiquement, le diamant devrait se transformer spontanément en graphite (mine de crayon). Heureusement, la vitesse de cette transformation à température ambiante est quasiment nulle : le système est <strong>cinétiquement bloqué</strong>.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition-all">
+                        <div class="text-3xl mb-2">☕</div>
+                        <h3 class="font-bold text-slate-900 text-sm mb-1">Caféine et pharmacocinétique</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            L'élimination de la caféine par le foie suit une cinétique d'ordre 1 avec <strong>t<sub>1/2</sub> ≈ 5 heures</strong>. Un café bu à 17h laisse donc encore la moitié de sa caféine dans votre sang à 22h !
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition-all">
+                        <div class="text-3xl mb-2">🐘</div>
+                        <h3 class="font-bold text-slate-900 text-sm mb-1">Dentifrice d'éléphant (Catalyse)</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            L'eau oxygénée H<sub>2</sub>O<sub>2</sub> se décompose très lentement seule. Mais en ajoutant un catalyseur (ions iodure I<sup>&minus;</sup> ou catalase), la constante <strong>k</strong> explose et libère un geyser de mousse d'O<sub>2</sub> en 2 secondes !
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition-all">
+                        <div class="text-3xl mb-2">❄️</div>
+                        <h3 class="font-bold text-slate-900 text-sm mb-1">Pourquoi un réfrigérateur conserve ?</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            En abaissant la température d'environ 20°C (de 24°C à 4°C), on diminue l'agitation thermique et la fréquence des chocs efficaces : la vitesse des réactions de dégradation bactérienne est divisée par 4 à 8 !
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition-all">
+                        <div class="text-3xl mb-2">⚡</div>
+                        <h3 class="font-bold text-slate-900 text-sm mb-1">Éclairs et formation de NO</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            L'air contient 78% de N<sub>2</sub> et 21% de O<sub>2</sub>, mais ils ne réagissent pas à 20°C. La température extrême d'un éclair (~30 000°C) débloque brutalement la cinétique et forme du monoxyde d'azote NO, engrais naturel pour les plantes !
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mini-Quiz interactif Défi Bac -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                        <h2 class="text-base font-extrabold text-indigo-700">🏆 Défi Bac — Quiz Express (5 questions)</h2>
+                        <p class="text-xs text-slate-500">Testez vos réflexes de Terminale Spécialité</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm font-extrabold text-slate-800 bg-indigo-50 px-3 py-1 rounded-xl border border-indigo-100">
+                            Score : <span id="quiz-score" class="text-indigo-600">0</span> / 5
+                        </span>
+                        <button onclick="initQuiz()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+                            ↺ Recommencer
+                        </button>
+                    </div>
+                </div>
+
+                <div id="quiz-container" class="space-y-4">
+                    <!-- Généré dynamiquement par JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PIED DE PAGE -->
+    <footer class="text-center text-xs text-slate-400 py-4 border-t border-slate-200 bg-white mt-6">
+        Outil pédagogique interactif — Terminale Spécialité Physique-Chimie • Cinétique chimique (Ordre 1)
+    </footer>
+
+    <!-- ======================================================================= -->
+    <!-- LOGIQUE JAVASCRIPT COMPLÈTE                                             -->
+    <!-- ======================================================================= -->
+    <script>
+        /* =====================================================================
+           1. GESTION DES ONGLETS
+           ===================================================================== */
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm');
+                btn.classList.add('text-slate-600');
+            });
+            const activeBtn = document.getElementById('tab-btn-' + tabId);
+            activeBtn.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
+            activeBtn.classList.remove('text-slate-600');
+
+            // Redessiner les canvas lors du changement d'onglet
+            if (tabId === 'sim') {
+                resizeSimCanvases();
+            } else if (tabId === 'calc') {
+                computeRegression();
+            }
+        }
+
+        /* =====================================================================
+           2. DONNÉES & ÉTAT DE LA SIMULATION (ONGLET 1)
+           ===================================================================== */
+        const REACTIONS = {
+            model: {
+                name: "Réaction modèle",
+                eq: "A(aq) → B(aq)",
+                unit: "s",
+                a0: 1.00,
+                k: 0.10
+            },
+            h2o2: {
+                name: "Décomposition de H₂O₂",
+                eq: "H₂O₂(aq) → H₂O(l) + ½ O₂(g)",
+                unit: "min",
+                a0: 0.80,
+                k: 0.05
+            },
+            saccharose: {
+                name: "Hydrolyse du saccharose",
+                eq: "C₁₂H₂₂O₁₁(aq) + H₂O(l) → Glucose + Fructose",
+                unit: "min",
+                a0: 0.50,
+                k: 0.02
+            }
+        };
+
+        const sim = {
+            reactionKey: 'model',
+            a0: 1.00,
+            baseK: 0.10,
+            k: 0.10,
+            unit: 's',
+            t: 0,
+            tMax: 40,
+            playing: false,
+            speed: 1,
+            graphMode: 'conc', // 'conc' | 'ln' | 'rate'
+            tempActive: false,
+            catActive: false,
+            particles: [],
+            numParticles: 120,
+            lastFrameTime: null,
+            draggingGraph: false
+        };
+
+        // Initialisation des 120 particules avec un nombre aléatoire u in (0,1]
+        // Le temps de transition d'une particule suit exactement la loi exponentielle : t_trans = -ln(u) / k
+        function initParticles() {
+            sim.particles = [];
+            for (let i = 0; i < sim.numParticles; i++) {
+                // Distribution stratifiée pour que le nombre de molécules colle fidèlement à la courbe théorique
+                const u = (i + 0.5) / sim.numParticles;
+                const angle = Math.random() * Math.PI * 2;
+                const spd = 28 + Math.random() * 35;
+                sim.particles.push({
+                    x: 0.08 + Math.random() * 0.84,
+                    y: 0.12 + Math.random() * 0.78,
+                    vx: Math.cos(angle) * spd,
+                    vy: Math.sin(angle) * spd,
+                    u: u // Se transforme en B quand exp(-k*t) < u
+                });
+            }
+        }
+
+        function selectReaction(key) {
+            const r = REACTIONS[key];
+            sim.reactionKey = key;
+            sim.a0 = r.a0;
+            sim.baseK = r.k;
+            sim.unit = r.unit;
+            sim.tempActive = false;
+            sim.catActive = false;
+            updateFactorButtonsUI();
+
+            document.getElementById('slider-a0').value = r.a0;
+            document.getElementById('slider-k').value = r.k;
+            document.getElementById('reaction-equation-badge').innerHTML =
+                `Équation : <span class="font-bold">${r.eq}</span> — Loi : v = k·[A]`;
+
+            document.querySelectorAll('.unit-time').forEach(el => el.textContent = r.unit);
+            applyEffectiveK();
+            resetSim();
+        }
+
+        function onParamChange(manualK = false) {
+            sim.a0 = parseFloat(document.getElementById('slider-a0').value);
+            if (manualK) {
+                sim.baseK = parseFloat(document.getElementById('slider-k').value);
+                sim.tempActive = false;
+                sim.catActive = false;
+                updateFactorButtonsUI();
+                document.getElementById('factor-msg').textContent =
+                    "Constante k ajustée manuellement.";
+            }
+            applyEffectiveK();
+            updateReadouts();
+            drawGraph();
+            drawBeaker(0);
+        }
+
+        function toggleFactor(type) {
+            if (type === 'temp') sim.tempActive = !sim.tempActive;
+            if (type === 'cat') sim.catActive = !sim.catActive;
+            updateFactorButtonsUI();
+            applyEffectiveK();
+
+            let msg = "Conditions standards.";
+            if (sim.tempActive && sim.catActive) {
+                msg = "Température (+20°C) + Catalyseur : k fortement augmenté, t₁/₂ divisé par 6 !";
+            } else if (sim.tempActive) {
+                msg = "Température (+20°C) : plus de chocs efficaces, k multiplié par 2,5 et t₁/₂ divisé par 2,5.";
+            } else if (sim.catActive) {
+                msg = "Catalyseur ajouté : chemin réactionnel abaissé, k multiplié par 3 sans être consommé.";
+            }
+            document.getElementById('factor-msg').textContent = msg;
+            updateReadouts();
+            drawGraph();
+        }
+
+        function updateFactorButtonsUI() {
+            const bTemp = document.getElementById('btn-temp');
+            const bCat = document.getElementById('btn-cat');
+            const badge = document.getElementById('temp-badge');
+
+            if (sim.tempActive) {
+                bTemp.className = "flex-1 px-3 py-2 rounded-xl text-xs font-bold border border-orange-500 bg-orange-500 text-white shadow-sm transition-all";
+                badge.classList.remove('hidden');
+            } else {
+                bTemp.className = "flex-1 px-3 py-2 rounded-xl text-xs font-bold border border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100 transition-all shadow-sm";
+                badge.classList.add('hidden');
+            }
+
+            if (sim.catActive) {
+                bCat.className = "flex-1 px-3 py-2 rounded-xl text-xs font-bold border border-emerald-600 bg-emerald-600 text-white shadow-sm transition-all";
+            } else {
+                bCat.className = "flex-1 px-3 py-2 rounded-xl text-xs font-bold border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-all shadow-sm";
+            }
+        }
+
+        function applyEffectiveK() {
+            let mult = 1;
+            if (sim.tempActive) mult *= 2.5;
+            if (sim.catActive) mult *= 3.0;
+            sim.k = Math.min(1.5, sim.baseK * mult);
+
+            const t12 = Math.LN2 / sim.k;
+            // Ajuster l'échelle de temps pour toujours bien voir ~5 * t1/2
+            sim.tMax = Math.max(10, Math.ceil(t12 * 5.2));
+            const tSlider = document.getElementById('slider-time');
+            tSlider.max = sim.tMax;
+            if (sim.t > sim.tMax) sim.t = sim.tMax;
+            tSlider.value = sim.t;
+
+            document.getElementById('val-a0').textContent = fmt(sim.a0, 2) + " mol/L";
+            document.getElementById('val-k').textContent = fmt(sim.k, 2) + " " + sim.unit + "⁻¹";
+            document.getElementById('val-t12-mini').textContent = fmt(t12, 2) + " " + sim.unit;
+        }
+
+        function togglePlay() {
+            sim.playing = !sim.playing;
+            if (sim.playing && sim.t >= sim.tMax * 0.99) {
+                sim.t = 0;
+            }
+            const btn = document.getElementById('btn-play');
+            btn.innerHTML = sim.playing ? "⏸ Pause" : "▶ Lecture";
+        }
+
+        function resetSim() {
+            sim.playing = false;
+            sim.t = 0;
+            document.getElementById('btn-play').innerHTML = "▶ Lecture";
+            document.getElementById('slider-time').value = 0;
+            updateReadouts();
+            drawGraph();
+            drawBeaker(0);
+        }
+
+        function setSpeed(spd) {
+            sim.speed = spd;
+            document.querySelectorAll('.spd-btn').forEach(b => {
+                b.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm');
+                b.classList.add('text-slate-600');
+            });
+            const active = document.getElementById('spd-' + spd);
+            active.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
+            active.classList.remove('text-slate-600');
+        }
+
+        function onTimeSlider(val) {
+            sim.t = parseFloat(val);
+            updateReadouts();
+            drawGraph();
+        }
+
+        function setGraphMode(mode) {
+            sim.graphMode = mode;
+            document.querySelectorAll('.gmode-btn').forEach(b => {
+                b.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm');
+                b.classList.add('text-slate-600');
+            });
+            const active = document.getElementById('gmode-' + mode);
+            active.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
+            active.classList.remove('text-slate-600');
+
+            document.getElementById('t12-toggle-wrap').style.visibility =
+                (mode === 'conc') ? 'visible' : 'hidden';
+            drawGraph();
+        }
+
+        function updateReadouts() {
+            const concA = sim.a0 * Math.exp(-sim.k * sim.t);
+            const concB = sim.a0 - concA;
+            const vDisp = sim.k * concA;
+            const t12 = Math.LN2 / sim.k;
+
+            const fracA = Math.exp(-sim.k * sim.t);
+            const countA = Math.round(sim.numParticles * fracA);
+            const countB = sim.numParticles - countA;
+
+            document.getElementById('beaker-time').textContent = fmt(sim.t, 2);
+            document.getElementById('live-a').textContent = fmt(concA, 3) + " mol/L";
+            document.getElementById('live-b').textContent = fmt(concB, 3) + " mol/L";
+            document.getElementById('count-a').textContent = countA + " molécule" + (countA > 1 ? "s" : "");
+            document.getElementById('count-b').textContent = countB + " molécule" + (countB > 1 ? "s" : "");
+
+            document.getElementById('read-t').textContent = fmt(sim.t, 2);
+            document.getElementById('read-t12').textContent = fmt(t12, 2);
+            document.getElementById('read-vdisp').textContent = fmt(vDisp, 3);
+            document.getElementById('read-vapp').textContent = fmt(vDisp, 3);
+        }
+
+        /* =====================================================================
+           3. RENDU CANVAS : BÉCHER & GRAPHIQUE INTERACTIF
+           ===================================================================== */
+        const beakerCanvas = document.getElementById('beaker-canvas');
+        const beakerCtx = beakerCanvas.getContext('2d');
+        const graphCanvas = document.getElementById('graph-canvas');
+        const graphCtx = graphCanvas.getContext('2d');
+
+        function setupHiDPI(canvas) {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            if (rect.width === 0 || rect.height === 0) return { w: 0, h: 0 };
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { w: rect.width, h: rect.height };
+        }
+
+        function resizeSimCanvases() {
+            setupHiDPI(beakerCanvas);
+            setupHiDPI(graphCanvas);
+            drawBeaker(0);
+            drawGraph();
+        }
+
+        function drawBeaker(dt) {
+            const rect = beakerCanvas.parentElement.getBoundingClientRect();
+            const w = rect.width, h = rect.height;
+            if (w === 0 || h === 0) return;
+
+            beakerCtx.clearRect(0, 0, w, h);
+
+            // Niveau du liquide
+            const topY = h * 0.14;
+            beakerCtx.fillStyle = "rgba(224, 242, 254, 0.45)";
+            beakerCtx.fillRect(0, topY, w, h - topY);
+
+            // Ligne de surface
+            beakerCtx.strokeStyle = "rgba(56, 189, 248, 0.5)";
+            beakerCtx.lineWidth = 2;
+            beakerCtx.beginPath();
+            beakerCtx.moveTo(0, topY);
+            beakerCtx.lineTo(w, topY);
+            beakerCtx.stroke();
+
+            // Graduations décoratives sur le côté gauche
+            beakerCtx.strokeStyle = "rgba(148, 163, 184, 0.4)";
+            beakerCtx.lineWidth = 1.5;
+            for (let i = 1; i <= 4; i++) {
+                const gy = topY + (h - topY) * (i / 5);
+                beakerCtx.beginPath();
+                beakerCtx.moveTo(8, gy);
+                beakerCtx.lineTo(i % 2 === 0 ? 24 : 16, gy);
+                beakerCtx.stroke();
+            }
+
+            const fracA = Math.exp(-sim.k * sim.t);
+            const agitation = sim.tempActive ? 2.1 : 1.0;
+
+            for (let p of sim.particles) {
+                // Déplacement continu pour simuler l'agitation thermique
+                if (dt > 0) {
+                    p.x += (p.vx * agitation * dt) / w;
+                    p.y += (p.vy * agitation * dt) / h;
+
+                    if (p.x < 0.04) { p.x = 0.04; p.vx = Math.abs(p.vx); }
+                    if (p.x > 0.96) { p.x = 0.96; p.vx = -Math.abs(p.vx); }
+                    if (p.y < 0.18) { p.y = 0.18; p.vy = Math.abs(p.vy); }
+                    if (p.y > 0.95) { p.y = 0.95; p.vy = -Math.abs(p.vy); }
+                }
+
+                const isA = p.u <= fracA;
+                const px = p.x * w;
+                const py = p.y * h;
+
+                beakerCtx.beginPath();
+                beakerCtx.arc(px, py, 5.2, 0, Math.PI * 2);
+                beakerCtx.fillStyle = isA ? "#4f46e5" : "#10b981";
+                beakerCtx.fill();
+
+                // Petit reflet brillant
+                beakerCtx.beginPath();
+                beakerCtx.arc(px - 1.5, py - 1.5, 1.5, 0, Math.PI * 2);
+                beakerCtx.fillStyle = "rgba(255,255,255,0.65)";
+                beakerCtx.fill();
+            }
+        }
+
+        // Marges du graphique
+        const GPAD = { left: 56, right: 24, top: 24, bottom: 40 };
+
+        function drawGraph() {
+            const rect = graphCanvas.parentElement.getBoundingClientRect();
+            const w = rect.width, h = rect.height;
+            if (w === 0 || h === 0) return;
+
+            const ctx = graphCtx;
+            ctx.clearRect(0, 0, w, h);
+
+            const pw = w - GPAD.left - GPAD.right;
+            const ph = h - GPAD.top - GPAD.bottom;
+
+            if (sim.graphMode === 'conc') {
+                drawConcGraph(ctx, w, h, pw, ph);
+            } else if (sim.graphMode === 'ln') {
+                drawLnGraph(ctx, w, h, pw, ph);
+            } else {
+                drawRateGraph(ctx, w, h, pw, ph);
+            }
+        }
+
+        function drawAxes(ctx, w, h, pw, ph, xLabel, yLabel, xMin, xMax, yMin, yMax) {
+            // Grille légère
+            ctx.strokeStyle = "#f1f5f9";
+            ctx.lineWidth = 1;
+            const steps = 5;
+            ctx.font = "11px Inter, sans-serif";
+            ctx.fillStyle = "#64748b";
+
+            for (let i = 0; i <= steps; i++) {
+                const y = GPAD.top + (ph * i) / steps;
+                ctx.beginPath();
+                ctx.moveTo(GPAD.left, y);
+                ctx.lineTo(GPAD.left + pw, y);
+                ctx.stroke();
+
+                const yVal = yMax - ((yMax - yMin) * i) / steps;
+                ctx.textAlign = "right";
+                ctx.textBaseline = "middle";
+                ctx.fillText(fmt(yVal, 2), GPAD.left - 8, y);
+            }
+
+            for (let i = 0; i <= steps; i++) {
+                const x = GPAD.left + (pw * i) / steps;
+                ctx.beginPath();
+                ctx.moveTo(x, GPAD.top);
+                ctx.lineTo(x, GPAD.top + ph);
+                ctx.stroke();
+
+                const xVal = xMin + ((xMax - xMin) * i) / steps;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "top";
+                ctx.fillText(fmt(xVal, 1), x, GPAD.top + ph + 7);
+            }
+
+            // Axes principaux
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(GPAD.left, GPAD.top);
+            ctx.lineTo(GPAD.left, GPAD.top + ph);
+            ctx.lineTo(GPAD.left + pw, GPAD.top + ph);
+            ctx.stroke();
+
+            // Titres des axes
+            ctx.fillStyle = "#334155";
+            ctx.font = "bold 11px Inter, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(xLabel, GPAD.left + pw / 2, h - 12);
+
+            ctx.save();
+            ctx.translate(14, GPAD.top + ph / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText(yLabel, 0, 0);
+            ctx.restore();
+        }
+
+        function drawConcGraph(ctx, w, h, pw, ph) {
+            const yMax = Math.max(sim.a0 * 1.15, 0.2);
+            drawAxes(ctx, w, h, pw, ph, `Temps t (${sim.unit})`, "Concentration (mol/L)", 0, sim.tMax, 0, yMax);
+
+            const toX = t => GPAD.left + (t / sim.tMax) * pw;
+            const toY = c => GPAD.top + ph - (c / yMax) * ph;
+
+            // Repères t1/2, 2*t1/2, 3*t1/2
+            if (document.getElementById('chk-t12').checked) {
+                const t12 = Math.LN2 / sim.k;
+                [1, 2, 3].forEach(n => {
+                    const tn = n * t12;
+                    const cn = sim.a0 / Math.pow(2, n);
+                    if (tn <= sim.tMax) {
+                        const x = toX(tn);
+                        const y = toY(cn);
+                        ctx.save();
+                        ctx.setLineDash([4, 4]);
+                        ctx.strokeStyle = "#f59e0b";
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.moveTo(x, GPAD.top + ph);
+                        ctx.lineTo(x, y);
+                        ctx.lineTo(GPAD.left, y);
+                        ctx.stroke();
+                        ctx.restore();
+
+                        ctx.fillStyle = "#d97706";
+                        ctx.font = "bold 10px Inter, sans-serif";
+                        ctx.textAlign = "center";
+                        ctx.fillText(n === 1 ? "t₁/₂" : `${n}t₁/₂`, x, GPAD.top + ph - 6);
+                    }
+                });
+            }
+
+            // Courbe [B](t)
+            ctx.strokeStyle = "#10b981";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            for (let i = 0; i <= 120; i++) {
+                const t = (i / 120) * sim.tMax;
+                const b = sim.a0 * (1 - Math.exp(-sim.k * t));
+                const x = toX(t), y = toY(b);
+                i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Courbe [A](t)
+            ctx.strokeStyle = "#4f46e5";
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            for (let i = 0; i <= 120; i++) {
+                const t = (i / 120) * sim.tMax;
+                const a = sim.a0 * Math.exp(-sim.k * t);
+                const x = toX(t), y = toY(a);
+                i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Point courant & Tangente
+            const curA = sim.a0 * Math.exp(-sim.k * sim.t);
+            const curB = sim.a0 - curA;
+            const slope = -sim.k * curA; // d[A]/dt
+
+            const cx = toX(sim.t);
+            const cyA = toY(curA);
+            const cyB = toY(curB);
+
+            // Ligne verticale de curseur
+            ctx.save();
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = "#94a3b8";
+            ctx.beginPath();
+            ctx.moveTo(cx, GPAD.top);
+            ctx.lineTo(cx, GPAD.top + ph);
+            ctx.stroke();
+            ctx.restore();
+
+            // Tangente en [A](t)
+            const dtSpan = sim.tMax * 0.18;
+            const tLeft = Math.max(0, sim.t - dtSpan);
+            const tRight = Math.min(sim.tMax, sim.t + dtSpan);
+            const yLeft = curA + slope * (tLeft - sim.t);
+            const yRight = curA + slope * (tRight - sim.t);
+
+            ctx.strokeStyle = "#f43f5e";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(toX(tLeft), Math.min(GPAD.top + ph, Math.max(GPAD.top, toY(yLeft))));
+            ctx.lineTo(toX(tRight), Math.min(GPAD.top + ph, Math.max(GPAD.top, toY(yRight))));
+            ctx.stroke();
+
+            // Triangle de pente Δ[A]/Δt si assez de place
+            const dtTri = Math.min(sim.tMax * 0.12, sim.tMax - sim.t);
+            if (dtTri > sim.tMax * 0.03) {
+                const x2 = toX(sim.t + dtTri);
+                const y2 = toY(Math.max(0, curA + slope * dtTri));
+                ctx.fillStyle = "rgba(244, 63, 94, 0.12)";
+                ctx.beginPath();
+                ctx.moveTo(cx, cyA);
+                ctx.lineTo(x2, cyA);
+                ctx.lineTo(x2, y2);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // Points sur les courbes
+            ctx.fillStyle = "#4f46e5";
+            ctx.beginPath(); ctx.arc(cx, cyA, 5.5, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+
+            ctx.fillStyle = "#10b981";
+            ctx.beginPath(); ctx.arc(cx, cyB, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+
+            // Légende en haut à droite
+            ctx.font = "bold 11px Inter, sans-serif";
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#4f46e5"; ctx.fillText("— [A](t)", GPAD.left + pw - 6, GPAD.top + 12);
+            ctx.fillStyle = "#10b981"; ctx.fillText("— [B](t)", GPAD.left + pw - 6, GPAD.top + 27);
+            ctx.fillStyle = "#f43f5e"; ctx.fillText("— Tangente", GPAD.left + pw - 6, GPAD.top + 42);
+        }
+
+        function drawLnGraph(ctx, w, h, pw, ph) {
+            const yMax = Math.log(sim.a0) + 0.4;
+            const yMin = Math.log(sim.a0) - sim.k * sim.tMax - 0.4;
+            drawAxes(ctx, w, h, pw, ph, `Temps t (${sim.unit})`, "ln([A])", 0, sim.tMax, yMin, yMax);
+
+            const toX = t => GPAD.left + (t / sim.tMax) * pw;
+            const toY = v => GPAD.top + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+            // Droite ln([A]) = ln([A]0) - k*t
+            ctx.strokeStyle = "#4f46e5";
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            ctx.moveTo(toX(0), toY(Math.log(sim.a0)));
+            ctx.lineTo(toX(sim.tMax), toY(Math.log(sim.a0) - sim.k * sim.tMax));
+            ctx.stroke();
+
+            // Point courant
+            const curLn = Math.log(sim.a0) - sim.k * sim.t;
+            ctx.fillStyle = "#f43f5e";
+            ctx.beginPath(); ctx.arc(toX(sim.t), toY(curLn), 6, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+
+            // Équation de la droite
+            ctx.fillStyle = "#312e81";
+            ctx.font = "bold 12px Inter, sans-serif";
+            ctx.textAlign = "right";
+            ctx.fillText(`ln([A]) = ${fmt(Math.log(sim.a0), 2)} - ${fmt(sim.k, 2)}·t  (Pente = -k)`, GPAD.left + pw - 8, GPAD.top + 16);
+        }
+
+        function drawRateGraph(ctx, w, h, pw, ph) {
+            const vMax = sim.k * sim.a0 * 1.15;
+            const aMax = sim.a0 * 1.1;
+            drawAxes(ctx, w, h, pw, ph, "Concentration [A] (mol/L)", `v_disp (mol·L⁻¹·${sim.unit}⁻¹)`, 0, aMax, 0, vMax);
+
+            const toX = a => GPAD.left + (a / aMax) * pw;
+            const toY = v => GPAD.top + ph - (v / vMax) * ph;
+
+            // Droite v = k * [A]
+            ctx.strokeStyle = "#f43f5e";
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            ctx.moveTo(toX(0), toY(0));
+            ctx.lineTo(toX(sim.a0), toY(sim.k * sim.a0));
+            ctx.stroke();
+
+            // Point courant
+            const curA = sim.a0 * Math.exp(-sim.k * sim.t);
+            const curV = sim.k * curA;
+            ctx.fillStyle = "#4f46e5";
+            ctx.beginPath(); ctx.arc(toX(curA), toY(curV), 6, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+
+            ctx.fillStyle = "#be123c";
+            ctx.font = "bold 12px Inter, sans-serif";
+            ctx.textAlign = "left";
+            ctx.fillText(`v = ${fmt(sim.k, 2)} · [A]  (Droite passant par 0 → Ordre 1)`, GPAD.left + 12, GPAD.top + 16);
+        }
+
+        // Interaction souris & tactile sur le graphique
+        function handleGraphPointer(clientX) {
+            const rect = graphCanvas.getBoundingClientRect();
+            const x = clientX - rect.left;
+            const pw = rect.width - GPAD.left - GPAD.right;
+            const ratio = Math.max(0, Math.min(1, (x - GPAD.left) / pw));
+
+            if (sim.graphMode === 'rate') {
+                // En mode v = f([A]), x correspond à [A]
+                const aTarget = Math.max(0.001, Math.min(sim.a0, ratio * sim.a0 * 1.1));
+                sim.t = Math.min(sim.tMax, -Math.log(aTarget / sim.a0) / sim.k);
+            } else {
+                sim.t = ratio * sim.tMax;
+            }
+            document.getElementById('slider-time').value = sim.t;
+            updateReadouts();
+            drawGraph();
+        }
+
+        graphCanvas.addEventListener('mousedown', e => { sim.draggingGraph = true; handleGraphPointer(e.clientX); });
+        window.addEventListener('mousemove', e => { if (sim.draggingGraph) handleGraphPointer(e.clientX); });
+        window.addEventListener('mouseup', () => { sim.draggingGraph = false; });
+
+        graphCanvas.addEventListener('touchstart', e => {
+            sim.draggingGraph = true;
+            if (e.touches[0]) handleGraphPointer(e.touches[0].clientX);
+        }, { passive: true });
+        graphCanvas.addEventListener('touchmove', e => {
+            if (sim.draggingGraph && e.touches[0]) handleGraphPointer(e.touches[0].clientX);
+        }, { passive: true });
+        window.addEventListener('touchend', () => { sim.draggingGraph = false; });
+
+        // Boucle d'animation principale
+        function animateLoop(timestamp) {
+            if (!sim.lastFrameTime) sim.lastFrameTime = timestamp;
+            const dt = Math.min(0.05, (timestamp - sim.lastFrameTime) / 1000);
+            sim.lastFrameTime = timestamp;
+
+            if (sim.playing) {
+                sim.t += dt * sim.speed * (sim.tMax / 12);
+                if (sim.t >= sim.tMax) {
+                    sim.t = sim.tMax;
+                    sim.playing = false;
+                    document.getElementById('btn-play').innerHTML = "▶ Lecture";
+                }
+                document.getElementById('slider-time').value = sim.t;
+                updateReadouts();
+                drawGraph();
+            }
+
+            if (!document.getElementById('tab-sim').classList.contains('hidden')) {
+                drawBeaker(dt);
+            }
+            requestAnimationFrame(animateLoop);
+        }
+
+        /* =====================================================================
+           4. BANDEAU "LE SAVIEZ-VOUS ?"
+           ===================================================================== */
+        const DYK_LIST = [
+            "Pour une réaction d'ordre 1, le temps de demi-réaction t₁/₂ ne dépend pas de la concentration initiale [A]₀ !",
+            "Au bout de 3·t₁/₂, il ne reste que 12,5% du réactif initial (1/8). Au bout de 7·t₁/₂, plus de 99% a réagi !",
+            "Un catalyseur augmente la constante de vitesse k mais n'apparaît pas dans l'équation bilan et ne modifie pas l'état final.",
+            "La tangente à la courbe [A](t) est maximale à t = 0 : c'est à cet instant que la vitesse de réaction est la plus grande.",
+            "Si le tracé de ln([A]) en fonction de t est une droite, alors la réaction est d'ordre 1 et sa pente vaut -k."
+        ];
+        let dykIndex = 0;
+        function nextDidYouKnow() {
+            dykIndex = (dykIndex + 1) % DYK_LIST.length;
+            document.getElementById('dyk-text').textContent = DYK_LIST[dykIndex];
+        }
+
+        /* =====================================================================
+           5. CALCULATEUR PRÉCIS (ONGLET 2)
+           ===================================================================== */
+        function fmt(val, dec = 3) {
+            if (!isFinite(val)) return "—";
+            if (Math.abs(val) > 0 && (Math.abs(val) < 1e-3 || Math.abs(val) >= 1e5)) {
+                return val.toExponential(2).replace('.', ',');
+            }
+            return val.toFixed(dec).replace('.', ',');
+        }
+
+        // Module 1 : État à t
+        function calcState() {
+            const a0 = parseFloat(document.getElementById('c1-a0').value);
+            const ktype = document.getElementById('c1-ktype').value;
+            const kval = parseFloat(document.getElementById('c1-kval').value);
+            const t = parseFloat(document.getElementById('c1-t').value);
+            const cunit = document.getElementById('c1-cunit').value;
+            const tunit = document.getElementById('c1-tunit').value;
+            const out = document.getElementById('c1-output');
+
+            if (!(a0 > 0) || !(kval > 0) || !(t >= 0)) {
+                out.innerHTML = `<span class="text-rose-600 font-semibold">Veuillez saisir des valeurs strictement positives.</span>`;
+                return;
+            }
+
+            const k = (ktype === 'k') ? kval : Math.LN2 / kval;
+            const t12 = Math.LN2 / k;
+            const at = a0 * Math.exp(-k * t);
+            const bt = a0 - at;
+            const v = k * at;
+            const pct = (bt / a0) * 100;
+
+            out.innerHTML = `
+                <div class="text-xs text-slate-500">Formule : [A](t) = [A]₀ · e<sup>-k·t</sup> = ${fmt(a0, 3)} × e<sup>-${fmt(k, 4)} × ${fmt(t, 2)}</sup></div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <div><span class="text-slate-500 text-xs">[A](t) =</span> <strong class="text-indigo-700">${fmt(at, 4)} ${cunit}</strong></div>
+                    <div><span class="text-slate-500 text-xs">[B](t) =</span> <strong class="text-emerald-700">${fmt(bt, 4)} ${cunit}</strong></div>
+                    <div><span class="text-slate-500 text-xs">v<sub>disp</sub>(t) =</span> <strong class="text-rose-700">${fmt(v, 4)} ${cunit}·${tunit}⁻¹</strong></div>
+                    <div><span class="text-slate-500 text-xs">Avancement :</span> <strong class="text-slate-800">${fmt(pct, 1)} %</strong></div>
+                </div>
+                <div class="text-xs text-amber-700 font-semibold pt-1 border-t border-slate-200">
+                    Temps de demi-réaction : t₁/₂ = ln(2)/k = ${fmt(t12, 3)} ${tunit}
+                </div>
+            `;
+        }
+
+        // Module 2 : Convertisseur & 2 points
+        function convertKtoT12() {
+            const k = parseFloat(document.getElementById('c2-k').value);
+            if (k > 0) document.getElementById('c2-t12').value = (Math.LN2 / k).toFixed(4);
+        }
+        function convertT12toK() {
+            const t12 = parseFloat(document.getElementById('c2-t12').value);
+            if (t12 > 0) document.getElementById('c2-k').value = (Math.LN2 / t12).toFixed(4);
+        }
+        function calcFromTwoPoints() {
+            const t1 = parseFloat(document.getElementById('c2-t1').value);
+            const a1 = parseFloat(document.getElementById('c2-a1').value);
+            const t2 = parseFloat(document.getElementById('c2-t2').value);
+            const a2 = parseFloat(document.getElementById('c2-a2').value);
+            const out = document.getElementById('c2-output');
+
+            if (!(a1 > 0 && a2 > 0 && t2 !== t1)) {
+                out.innerHTML = `<span class="text-rose-600 text-xs font-semibold">Saisissez deux instants distincts et des concentrations positives.</span>`;
+                return;
+            }
+            const k = -Math.log(a2 / a1) / (t2 - t1);
+            if (k <= 0) {
+                out.innerHTML = `<span class="text-rose-600 text-xs font-semibold">Attention : [A] doit diminuer lorsque t augmente.</span>`;
+                return;
+            }
+            const t12 = Math.LN2 / k;
+            out.innerHTML = `
+                <div class="text-xs text-slate-500">Formule : k = -ln([A]₂ / [A]₁) / (t₂ - t₁)</div>
+                <div class="flex flex-wrap gap-4 pt-1">
+                    <div>k = <strong class="text-indigo-700">${fmt(k, 4)} unité⁻¹</strong></div>
+                    <div>t₁/₂ = <strong class="text-amber-700">${fmt(t12, 3)} unité</strong></div>
+                </div>
+            `;
+        }
+
+        // Module 3 : Temps cible
+        function setQuickPct(pct) {
+            document.getElementById('c3-mode').value = 'pct';
+            document.getElementById('c3-val').value = pct;
+            calcTargetTime();
+        }
+        function calcTargetTime() {
+            const k = parseFloat(document.getElementById('c3-k').value);
+            const mode = document.getElementById('c3-mode').value;
+            const val = parseFloat(document.getElementById('c3-val').value);
+            const a0 = parseFloat(document.getElementById('c3-a0').value);
+            const out = document.getElementById('c3-output');
+
+            document.getElementById('c3-a0-wrap').classList.toggle('hidden', mode !== 'conc');
+            document.getElementById('c3-target-label').textContent =
+                mode === 'pct' ? "Avancement (%)" : "Concentration [A] cible";
+
+            if (!(k > 0)) {
+                out.innerHTML = `<span class="text-rose-600 font-semibold">k doit être strictement positif.</span>`;
+                return;
+            }
+
+            let ratio;
+            if (mode === 'pct') {
+                if (!(val > 0 && val < 100)) {
+                    out.innerHTML = `<span class="text-rose-600 font-semibold">Le pourcentage doit être compris entre 0 et 100 (exclus).</span>`;
+                    return;
+                }
+                ratio = 1 - val / 100;
+            } else {
+                if (!(a0 > 0 && val > 0 && val < a0)) {
+                    out.innerHTML = `<span class="text-rose-600 font-semibold">Il faut 0 < [A] cible < [A]₀.</span>`;
+                    return;
+                }
+                ratio = val / a0;
+            }
+
+            const t = -Math.log(ratio) / k;
+            const t12 = Math.LN2 / k;
+            out.innerHTML = `
+                <div class="text-xs text-slate-500">Formule : t = -ln(${fmt(ratio, 3)}) / ${fmt(k, 4)}</div>
+                <div class="text-base font-extrabold text-emerald-700">Durée nécessaire : t = ${fmt(t, 2)} unités de temps</div>
+                <div class="text-xs text-slate-600">Soit environ <strong>${fmt(t / t12, 2)} × t₁/₂</strong></div>
+            `;
+        }
+
+        // Module 4 : Vérificateur d'ordre 1 (Tableau + Régression linéaire)
+        const TP_DEFAULT = [
+            { t: 0, a: 1.00 },
+            { t: 5, a: 0.74 },
+            { t: 10, a: 0.55 },
+            { t: 15, a: 0.41 },
+            { t: 20, a: 0.30 }
+        ];
+
+        function buildTPTable(data) {
+            const tbody = document.getElementById('tp-table-body');
+            tbody.innerHTML = '';
+            data.forEach((pt, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="p-1.5"><input type="number" step="any" value="${pt.t}" oninput="computeRegression()" class="tp-t w-16 rounded border border-slate-300 px-1.5 py-1 text-xs font-semibold"></td>
+                    <td class="p-1.5"><input type="number" step="any" value="${pt.a}" oninput="computeRegression()" class="tp-a w-20 rounded border border-slate-300 px-1.5 py-1 text-xs font-semibold"></td>
+                    <td class="p-1.5 font-mono text-slate-600 tp-ln">—</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            computeRegression();
+        }
+
+        function loadTPExample() {
+            buildTPTable(TP_DEFAULT);
+        }
+
+        function computeRegression() {
+            const tInputs = document.querySelectorAll('.tp-t');
+            const aInputs = document.querySelectorAll('.tp-a');
+            const lnCells = document.querySelectorAll('.tp-ln');
+
+            const pts = [];
+            for (let i = 0; i < tInputs.length; i++) {
+                const t = parseFloat(tInputs[i].value);
+                const a = parseFloat(aInputs[i].value);
+                if (isFinite(t) && a > 0) {
+                    const lna = Math.log(a);
+                    lnCells[i].textContent = fmt(lna, 3);
+                    pts.push({ x: t, y: lna });
+                } else {
+                    lnCells[i].textContent = "—";
+                }
+            }
+
+            const out = document.getElementById('reg-output');
+            if (pts.length < 2) {
+                out.innerHTML = `<span class="text-rose-600">Saisissez au moins 2 points valides.</span>`;
+                return;
+            }
+
+            const n = pts.length;
+            let sx = 0, sy = 0, sxx = 0, sxy = 0, syy = 0;
+            pts.forEach(p => { sx += p.x; sy += p.y; sxx += p.x * p.x; sxy += p.x * p.y; syy += p.y * p.y; });
+
+            const denom = n * sxx - sx * sx;
+            if (denom === 0) return;
+
+            const slope = (n * sxy - sx * sy) / denom;
+            const intercept = (sy - slope * sx) / n;
+
+            // Calcul R²
+            const ssTot = syy - (sy * sy) / n;
+            let ssRes = 0;
+            pts.forEach(p => {
+                const pred = slope * p.x + intercept;
+                ssRes += Math.pow(p.y - pred, 2);
+            });
+            const r2 = ssTot === 0 ? 1 : Math.max(0, 1 - ssRes / ssTot);
+            const k = -slope;
+            const t12 = k > 0 ? Math.LN2 / k : NaN;
+
+            out.innerHTML = `
+                <div><strong>R² = ${fmt(r2, 4)}</strong> ${r2 > 0.99 ? '<span class="text-emerald-700 font-bold">✅ Ordre 1 validé !</span>' : '<span class="text-amber-700">⚠️ Alignement imparfait</span>'}</div>
+                <div>k = -pente = <strong class="text-purple-800">${fmt(k, 4)}</strong> &nbsp;|&nbsp; t₁/₂ = <strong>${fmt(t12, 2)}</strong></div>
+            `;
+
+            drawRegressionCanvas(pts, slope, intercept);
+        }
+
+        function drawRegressionCanvas(pts, slope, intercept) {
+            const canvas = document.getElementById('reg-canvas');
+            const size = setupHiDPI(canvas);
+            if (size.w === 0) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, size.w, size.h);
+
+            const pad = 26;
+            const pw = size.w - pad * 2;
+            const ph = size.h - pad * 2;
+
+            const xs = pts.map(p => p.x);
+            const ys = pts.map(p => p.y);
+            const xMin = Math.min(...xs), xMax = Math.max(...xs) || 1;
+            const yMin = Math.min(...ys) - 0.15, yMax = Math.max(...ys) + 0.15;
+
+            const toX = x => pad + ((x - xMin) / (xMax - xMin || 1)) * pw;
+            const toY = y => pad + ph - ((y - yMin) / (yMax - yMin || 1)) * ph;
+
+            // Axes
+            ctx.strokeStyle = "#cbd5e1";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(pad, pad);
+            ctx.lineTo(pad, pad + ph);
+            ctx.lineTo(pad + pw, pad + ph);
+            ctx.stroke();
+
+            // Droite de régression
+            ctx.strokeStyle = "#9333ea";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(toX(xMin), toY(slope * xMin + intercept));
+            ctx.lineTo(toX(xMax), toY(slope * xMax + intercept));
+            ctx.stroke();
+
+            // Points expérimentaux
+            pts.forEach(p => {
+                ctx.fillStyle = "#4f46e5";
+                ctx.beginPath();
+                ctx.arc(toX(p.x), toY(p.y), 4, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        /* =====================================================================
+           6. DÉMONSTRATION ÉTAPE PAR ÉTAPE (ONGLET 3)
+           ===================================================================== */
+        let currentDemoStep = 1;
+        function updateDemoSteps() {
+            document.querySelectorAll('.demo-step').forEach(el => {
+                const s = parseInt(el.dataset.step);
+                el.classList.toggle('hidden', s > currentDemoStep);
+            });
+        }
+        function nextDemoStep() {
+            if (currentDemoStep < 5) currentDemoStep++;
+            updateDemoSteps();
+        }
+        function prevDemoStep() {
+            if (currentDemoStep > 1) currentDemoStep--;
+            updateDemoSteps();
+        }
+        function showAllDemoSteps() {
+            currentDemoStep = 5;
+            updateDemoSteps();
+        }
+
+        /* =====================================================================
+           7. QUIZ INTERACTIF DÉFI BAC (ONGLET 4)
+           ===================================================================== */
+        const QUIZ_DATA = [
+            {
+                q: "1. Quelle est l'expression de la vitesse volumique de disparition d'un réactif A ?",
+                options: ["v = +d[A]/dt", "v = -d[A]/dt", "v = [A]/t", "v = -k·t"],
+                correct: 1,
+                exp: "Comme [A] diminue au cours du temps, sa dérivée d[A]/dt est négative. On ajoute un signe « − » pour que la vitesse soit toujours positive."
+            },
+            {
+                q: "2. Pour une réaction d'ordre 1, si on double la concentration initiale [A]₀, que devient t₁/₂ ?",
+                options: ["Il est doublé", "Il est divisé par 2", "Il reste inchangé", "Il est multiplié par ln(2)"],
+                correct: 2,
+                exp: "Pour un ordre 1, t₁/₂ = ln(2)/k : il ne dépend que de la constante de vitesse k, pas de [A]₀ !"
+            },
+            {
+                q: "3. Quelle courbe doit être une droite pour prouver qu'une réaction est d'ordre 1 ?",
+                options: ["[A] = f(t)", "1/[A] = f(t)", "ln([A]) = f(t)", "t = f([A])"],
+                correct: 2,
+                exp: "Comme [A](t) = [A]₀·e^(-kt), en prenant le logarithme népérien on obtient ln([A]) = ln([A]₀) - k·t, qui est l'équation d'une droite de pente -k."
+            },
+            {
+                q: "4. Une réaction d'ordre 1 a un temps de demi-réaction t₁/₂ = 10 min. Quelle fraction de [A]₀ reste-t-il au bout de 30 min ?",
+                options: ["1/3 (33,3%)", "1/4 (25%)", "1/6 (16,7%)", "1/8 (12,5%)"],
+                correct: 3,
+                exp: "30 min = 3 × t₁/₂. La concentration est divisée par 2 trois fois de suite : (1/2)³ = 1/8 = 12,5%."
+            },
+            {
+                q: "5. Quel est l'effet d'un catalyseur sur une réaction chimique ?",
+                options: [
+                    "Il augmente k et diminue t₁/₂",
+                    "Il augmente le rendement final",
+                    "Il est consommé pendant la réaction",
+                    "Il diminue la vitesse de réaction"
+                ],
+                correct: 0,
+                exp: "Un catalyseur accélère la réaction (k augmente, donc t₁/₂ diminue) sans modifier l'état final et est régénéré en fin de réaction."
+            }
+        ];
+
+        let quizScore = 0;
+        function initQuiz() {
+            quizScore = 0;
+            document.getElementById('quiz-score').textContent = "0";
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+
+            QUIZ_DATA.forEach((item, qIdx) => {
+                const card = document.createElement('div');
+                card.className = "p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5";
+                card.innerHTML = `
+                    <div class="font-bold text-sm text-slate-800">${item.q}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="q-opts-${qIdx}">
+                        ${item.options.map((opt, oIdx) => `
+                            <button onclick="answerQuiz(${qIdx}, ${oIdx}, this)" class="text-left px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-xs sm:text-sm font-medium transition-all">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="q-exp-${qIdx}" class="hidden text-xs p-2.5 rounded-lg"></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function answerQuiz(qIdx, oIdx, btn) {
+            const optsWrap = document.getElementById(`q-opts-${qIdx}`);
+            if (optsWrap.dataset.answered) return;
+            optsWrap.dataset.answered = "true";
+
+            const item = QUIZ_DATA[qIdx];
+            const buttons = optsWrap.querySelectorAll('button');
+            buttons.forEach(b => b.disabled = true);
+
+            const expEl = document.getElementById(`q-exp-${qIdx}`);
+            expEl.classList.remove('hidden');
+
+            if (oIdx === item.correct) {
+                quizScore++;
+                document.getElementById('quiz-score').textContent = quizScore;
+                btn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'font-bold');
+                expEl.className = "text-xs p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800";
+                expEl.innerHTML = `<strong>✅ Bravo !</strong> ${item.exp}`;
+            } else {
+                btn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+                buttons[item.correct].classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'font-bold');
+                expEl.className = "text-xs p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800";
+                expEl.innerHTML = `<strong>❌ Pas tout à fait.</strong> ${item.exp}`;
+            }
+        }
+
+        /* =====================================================================
+           8. INITIALISATION AU CHARGEMENT
+           ===================================================================== */
+        window.addEventListener('resize', () => {
+            resizeSimCanvases();
+            if (!document.getElementById('tab-calc').classList.contains('hidden')) {
+                computeRegression();
+            }
+        });
+
+        window.onload = function () {
+            initParticles();
+            applyEffectiveK();
+            updateReadouts();
+            resizeSimCanvases();
+
+            // Initialisation du calculateur
+            calcState();
+            calcFromTwoPoints();
+            calcTargetTime();
+            buildTPTable(TP_DEFAULT);
+
+            // Initialisation du quiz
+            initQuiz();
+
+            // Démarrage de la boucle d'animation
+            requestAnimationFrame(animateLoop);
+        };
+    </script>
+</body>
+</html>

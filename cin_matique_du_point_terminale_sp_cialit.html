@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cinématique du Point — Terminale Spécialité Physique-Chimie</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & BASE STYLES (Autonome, sans dépendances externes)
+       ========================================================================== */
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --canvas-bg: #0b1120;
+
+      /* Code couleur scientifique des vecteurs */
+      --vec-pos: #38bdf8;   /* Bleu ciel : Position OM */
+      --vec-vel: #4ade80;   /* Vert émeraude : Vitesse v */
+      --vec-acc: #fb7185;   /* Rouge/Corail : Accélération a */
+      --vec-frenet: #c084fc;/* Violet : Repère de Frenet (uT, uN, aT, aN) */
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 12px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ==========================================================================
+       HEADER & NAVIGATION
+       ========================================================================== */
+    .app-header {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--bg-subtle);
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 8px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: #e2e8f0;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+    }
+
+    /* Sections d'onglets */
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       CARDS & COMMON UI ELEMENTS
+       ========================================================================== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+      border-color: #cbd5e1;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 0.78rem;
+    }
+
+    /* Notation vectorielle propre en HTML/CSS */
+    .vec {
+      display: inline-block;
+      position: relative;
+      font-style: italic;
+      font-weight: 600;
+      padding-top: 0.25em;
+    }
+    .vec::before {
+      content: "→";
+      position: absolute;
+      top: -0.45em;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.72em;
+      font-style: normal;
+      line-height: 1;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.9em;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 4px 1px;
+      line-height: 1.1;
+    }
+    .frac > span:last-child {
+      padding: 1px 4px 0;
+      line-height: 1.1;
+    }
+
+    /* ==========================================================================
+       ONGLET 1 : SIMULATEUR INTERACTIF
+       ========================================================================== */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .sim-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mode-selector {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .mode-btn:hover {
+      border-color: #94a3b8;
+      color: var(--text-main);
+    }
+
+    .mode-btn.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary);
+    }
+
+    .control-group {
+      margin-bottom: 12px;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .control-val {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .planet-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .planet-btn {
+      flex: 1;
+      min-width: 60px;
+      padding: 4px 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .planet-btn:hover, .planet-btn.active {
+      background: #dbeafe;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .chk-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .chk-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Zone Canvas Principale */
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 440px;
+      background: var(--canvas-bg);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.4);
+    }
+
+    @media (max-width: 640px) {
+      .canvas-wrapper {
+        height: 330px;
+      }
+    }
+
+    #simCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #cbd5e1;
+      font-size: 0.74rem;
+      padding: 4px 9px;
+      border-radius: 6px;
+      pointer-events: none;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .canvas-legend {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.1);
+      pointer-events: none;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    /* Barre de lecture */
+    .playback-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .playback-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .speed-group {
+      display: flex;
+      background: #e2e8f0;
+      border-radius: 6px;
+      padding: 2px;
+    }
+
+    .speed-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 4px;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .speed-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .time-scrubber {
+      flex: 1;
+      min-width: 160px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* Tableau de bord temps réel */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .tele-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tele-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tele-val {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Graphiques synchronisés */
+    .graphs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .graphs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .graph-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .graph-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .graph-canvas-wrap {
+      width: 100%;
+      height: 150px;
+      background: #0f172a;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .graph-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* Bandeau Le saviez-vous */
+    .funfact-banner {
+      margin-top: 14px;
+      background: linear-gradient(90deg, #eff6ff, #f5f3ff);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .funfact-banner-text {
+      font-size: 0.86rem;
+      color: #1e293b;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .funfact-banner-text strong {
+      color: #1d4ed8;
+    }
+
+    /* ==========================================================================
+       ONGLET 2 : CALCULATEUR PRÉCIS (LABO)
+       ========================================================================== */
+    .calc-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .subtab-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .subtab-btn.active {
+      background: var(--text-main);
+      color: #ffffff;
+      border-color: var(--text-main);
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .calc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .input-row label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .input-row input, .input-row select {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-main);
+      background: #ffffff;
+    }
+
+    .input-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .result-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .result-box h4 {
+      font-size: 0.84rem;
+      color: var(--primary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .formula-line {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86rem;
+      background: #ffffff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 6px;
+      overflow-x: auto;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+    }
+
+    .res-item {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    .res-item span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .res-item strong {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       ONGLET 3 : FORMULAIRE TERM SPÉ
+       ========================================================================== */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 14px;
+    }
+
+    .formula-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--primary);
+    }
+
+    .formula-card h3 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    .math-block {
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--primary);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      margin: 8px 0;
+      font-size: 0.92rem;
+      line-height: 1.8;
+    }
+
+    .formula-note {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* ==========================================================================
+       ONGLET 4 : FUN FACTS & DÉFIS
+       ========================================================================== */
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+    }
+
+    .fact-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.2s ease;
+    }
+
+    .fact-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .fact-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .fact-card h3 {
+      font-size: 1.02rem;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .fact-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .fact-stat {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- EN-TÊTE & NAVIGATION -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon">v(t)</div>
+      <div>
+        <h1>Cinématique du Point</h1>
+        <p>Terminale Spécialité Physique-Chimie • Simulateur, Labo de calcul &amp; Cours</p>
+      </div>
+    </div>
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="sim" role="tab">🚀 Simulateur Interactif</button>
+      <button class="tab-btn" data-tab="calc" role="tab">🧮 Calculateur Précis (Labo)</button>
+      <button class="tab-btn" data-tab="form" role="tab">📘 Formulaire Term Spé</button>
+      <button class="tab-btn" data-tab="facts" role="tab">💡 Fun Facts &amp; Défis</button>
+    </nav>
+  </header>
+
+  <!-- ========================================================================
+       ONGLET 1 : SIMULATEUR INTERACTIF
+       ======================================================================== -->
+  <section id="tab-sim" class="tab-panel active">
+    <div class="sim-layout">
+      <!-- COLONNE GAUCHE : PARAMÈTRES -->
+      <aside class="card">
+        <div class="card-title">1. Type de mouvement</div>
+        <div class="mode-selector">
+          <button class="mode-btn active" data-mode="parabolic">🏀 Tir Parabolique (Pesanteur)</button>
+          <button class="mode-btn" data-mode="circular">🎡 Circulaire &amp; Repère de Frenet</button>
+          <button class="mode-btn" data-mode="rectilinear">🚄 Rectiligne (MRU / MRUA)</button>
+        </div>
+
+        <div class="card-title" style="margin-top: 14px;">2. Paramètres physiques</div>
+
+        <!-- Paramètres Tir Parabolique -->
+        <div id="params-parabolic">
+          <div class="control-group">
+            <div class="control-header"><span>Vitesse initiale v₀</span><span class="control-val" id="val-p-v0">22.0 m/s</span></div>
+            <input type="range" id="p-v0" min="1" max="50" step="0.5" value="22">
+          </div>
+          <div class="control-group">
+            <div class="control-header"><span>Angle de tir α</span><span class="control-val" id="val-p-alpha">45°</span></div>
+            <input type="range" id="p-alpha" min="0" max="90" step="1" value="45">
+          </div>
+          <div class="control-group">
+            <div class="control-header"><span>Hauteur initiale y₀</span><span class="control-val" id="val-p-y0">2.0 m</span></div>
+            <input type="range" id="p-y0" min="0" max="30" step="0.5" value="2">
+          </div>
+          <div class="control-group">
+            <div class="control-header"><span>Gravité g</span><span class="control-val" id="val-p-g">9.81 m/s²</span></div>
+            <div class="planet-btns">
+              <button class="planet-btn active" data-g="9.81">🌍 Terre</button>
+              <button class="planet-btn" data-g="1.62">🌕 Lune</button>
+              <button class="planet-btn" data-g="3.72">🔴 Mars</button>
+              <button class="planet-btn" data-g="24.79">🪐 Jupiter</button>
+            </div>
+            <input type="range" id="p-g" min="0.5" max="30" step="0.01" value="9.81">
+          </div>
+        </div>
+
+        <!-- Paramètres Mouvement Circulaire -->
+        <div id="params-circular" style="display:none;">
+          <div class="control-group">
+            <div class="control-header"><span>Rayon R</span><span class="control-val" id="val-c-r">8.0 m</span></div>
+            <input type="range" id="c-r" min="1" max="15" step="0.5" value="8">
+          </div>
+          <div class="control-group">
+            <div class="control-header"><span>Vitesse angulaire ω₀</span><span class="control-val" id="val-c-w0">1.50 rad/s</span></div>
+            <input type="range" id="c-w0" min="-4" max="4" step="0.1" value="1.5">
+          </div>
+          <div class="control-group">
+            <div class="control-header"><span>Accél. angulaire α</span><span class="control-val" id="val-c-a">0.40 rad/s²</span></div>
+            <input type="range" id="c-a" min="-2" max="2" step="0.05" value="0.4">
+          </div>
+        </div>
+
+        <!-- Paramètres Mouvement Rectiligne -->
+        <div id="params-rectilinear" style="display:none;">
+          <div class="control-group">
+            <div class="control-header"><span>Position initiale x₀</span><span class="control-val" id="val-r-x0">-8.0 m</span></div>
+            <input type="range" id="r-x0" min="-10" max="10" step="0.5" value="-8">
+          </div>
+          <div class="control-group">
+            <div class="control-header"><span>Vitesse initiale v₀</span><span class="control-val" id="val-r-v0">4.0 m/s</span></div>
+            <input type="range" id="r-v0" min="-15" max="15" step="0.5" value="4">
+          </div>
+          <div class="control-group">
+            <div class="control-header"><span>Accélération aₓ</span><span class="control-val" id="val-r-ax">2.0 m/s²</span></div>
+            <input type="range" id="r-ax" min="-10" max="10" step="0.5" value="2">
+          </div>
+        </div>
+
+        <div class="card-title" style="margin-top: 14px;">3. Affichage &amp; Vecteurs</div>
+        <div class="checkbox-grid">
+          <label class="chk-label"><input type="checkbox" id="chk-pos" checked><span class="chk-dot" style="background:var(--vec-pos)"></span>Position OM</label>
+          <label class="chk-label"><input type="checkbox" id="chk-vel" checked><span class="chk-dot" style="background:var(--vec-vel)"></span>Vitesse v</label>
+          <label class="chk-label"><input type="checkbox" id="chk-comp"><span class="chk-dot" style="background:#86efac"></span>Comp. (vₓ, vᵧ)</label>
+          <label class="chk-label"><input type="checkbox" id="chk-acc" checked><span class="chk-dot" style="background:var(--vec-acc)"></span>Accél. a</label>
+          <label class="chk-label"><input type="checkbox" id="chk-frenet" checked><span class="chk-dot" style="background:var(--vec-frenet)"></span>Frenet (aₜ, aₙ)</label>
+          <label class="chk-label"><input type="checkbox" id="chk-chrono" checked><span class="chk-dot" style="background:#facc15"></span>Chronophoto</label>
+          <label class="chk-label" style="grid-column: span 2;"><input type="checkbox" id="chk-grid" checked><span>Grille et repère orthonormé (O, i, j)</span></label>
+        </div>
+
+        <div class="control-group" style="margin-top: 10px; margin-bottom: 0;">
+          <div class="control-header"><span>Intervalle chronophoto Δt</span><span class="control-val" id="val-dt">0.25 s</span></div>
+          <input type="range" id="sim-dt" min="0.05" max="1.0" step="0.05" value="0.25">
+        </div>
+      </aside>
+
+      <!-- COLONNE DROITE : CANVAS + LECTURE + TÉLÉMÉTRIE -->
+      <div class="card" style="padding: 14px;">
+        <div class="canvas-wrapper">
+          <canvas id="simCanvas"></canvas>
+          <div class="canvas-legend">
+            <span class="legend-item"><span class="chk-dot" style="background:var(--vec-pos)"></span><span class="vec">OM</span></span>
+            <span class="legend-item"><span class="chk-dot" style="background:var(--vec-vel)"></span><span class="vec">v</span></span>
+            <span class="legend-item"><span class="chk-dot" style="background:var(--vec-acc)"></span><span class="vec">a</span></span>
+            <span class="legend-item"><span class="chk-dot" style="background:var(--vec-frenet)"></span>Frenet (<span class="vec">u</span><sub>T</sub>, <span class="vec">u</span><sub>N</sub>)</span>
+          </div>
+          <div class="canvas-hint">💡 Cliquez sur la trajectoire pour sauter à un instant t</div>
+        </div>
+
+        <!-- Contrôles de lecture -->
+        <div class="playback-bar">
+          <div class="playback-btns">
+            <button class="btn btn-primary" id="btn-play">▶ Lecture</button>
+            <button class="btn" id="btn-step-back" title="Reculer d'un pas -Δt">⏮ -Δt</button>
+            <button class="btn" id="btn-step-fwd" title="Avancer d'un pas +Δt">⏭ +Δt</button>
+            <button class="btn" id="btn-reset" title="Réinitialiser à t = 0">↺ Reset</button>
+          </div>
+          <div class="speed-group">
+            <button class="speed-btn" data-speed="0.25">0.25x</button>
+            <button class="speed-btn" data-speed="0.5">0.5x</button>
+            <button class="speed-btn active" data-speed="1">1x</button>
+            <button class="speed-btn" data-speed="2">2x</button>
+          </div>
+          <div class="time-scrubber">
+            <span>t =</span>
+            <input type="range" id="time-slider" min="0" max="5" step="0.01" value="0">
+            <span id="time-display" style="min-width:54px; text-align:right; font-family:monospace;">0.00 s</span>
+          </div>
+        </div>
+
+        <!-- Tableau de bord temps réel -->
+        <div class="telemetry-grid">
+          <div class="tele-box"><span class="tele-label">Temps t</span><span class="tele-val" id="tel-t">0.00 s</span></div>
+          <div class="tele-box"><span class="tele-label" style="color:#0284c7;">Position x</span><span class="tele-val" id="tel-x">0.00 m</span></div>
+          <div class="tele-box"><span class="tele-label" style="color:#0284c7;">Position y</span><span class="tele-val" id="tel-y">0.00 m</span></div>
+          <div class="tele-box"><span class="tele-label" style="color:#16a34a;">Vitesse vₓ</span><span class="tele-val" id="tel-vx">0.00 m/s</span></div>
+          <div class="tele-box"><span class="tele-label" style="color:#16a34a;">Vitesse vᵧ</span><span class="tele-val" id="tel-vy">0.00 m/s</span></div>
+          <div class="tele-box"><span class="tele-label" style="color:#16a34a;">Norme ||v||</span><span class="tele-val" id="tel-v">0.00 m/s</span></div>
+          <div class="tele-box"><span class="tele-label" style="color:#e11d48;">Accél. aₓ</span><span class="tele-val" id="tel-ax">0.00 m/s²</span></div>
+          <div class="tele-box"><span class="tele-label" style="color:#e11d48;">Accél. aᵧ</span><span class="tele-val" id="tel-ay">0.00 m/s²</span></div>
+          <div class="tele-box"><span class="tele-label" style="color:#e11d48;">Norme ||a||</span><span class="tele-val" id="tel-a">0.00 m/s²</span></div>
+          <div class="tele-box circular-only" style="display:none;"><span class="tele-label" style="color:#9333ea;">Angle θ / ω</span><span class="tele-val" id="tel-theta">0.00 rad</span></div>
+          <div class="tele-box circular-only" style="display:none;"><span class="tele-label" style="color:#9333ea;">Frenet aₜ / aₙ</span><span class="tele-val" id="tel-frenet">0 / 0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRAPHIQUES SYNCHRONISÉS -->
+    <div class="graphs-grid">
+      <div class="graph-card">
+        <div class="graph-title"><span>Positions x(t) et y(t)</span><span style="font-size:0.74rem; color:#64748b;">Bleu: x(t) • Cyan: y(t)</span></div>
+        <div class="graph-canvas-wrap"><canvas id="graphPos"></canvas></div>
+      </div>
+      <div class="graph-card">
+        <div class="graph-title"><span>Vitesse ||v(t)||</span><span style="font-size:0.74rem; color:#64748b;">Vert: ||v|| (m/s)</span></div>
+        <div class="graph-canvas-wrap"><canvas id="graphVel"></canvas></div>
+      </div>
+      <div class="graph-card">
+        <div class="graph-title"><span>Accélération ||a(t)||</span><span style="font-size:0.74rem; color:#64748b;">Rouge: ||a|| (m/s²)</span></div>
+        <div class="graph-canvas-wrap"><canvas id="graphAcc"></canvas></div>
+      </div>
+    </div>
+
+    <!-- BANDEAU FUN FACT RAPIDE -->
+    <div class="funfact-banner">
+      <div class="funfact-banner-text" id="quick-fact-text">
+        <strong>Le saviez-vous ?</strong> Au lancer de poids, l'angle optimal pour aller le plus loin n'est pas 45°, mais environ 42° car le poids est lâché à une hauteur y₀ ≈ 2 m au-dessus du sol !
+      </div>
+      <button class="btn btn-sm" id="btn-next-fact">Autre anecdote ➔</button>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       ONGLET 2 : CALCULATEUR PRÉCIS (LABO DE CALCUL)
+       ======================================================================== -->
+  <section id="tab-calc" class="tab-panel">
+    <div class="card">
+      <div class="calc-header">
+        <div class="subtabs">
+          <button class="subtab-btn active" data-calc="parabola">A. Tir Parabolique</button>
+          <button class="subtab-btn" data-calc="circular">B. Circulaire &amp; Frenet</button>
+          <button class="subtab-btn" data-calc="chrono">C. Outil TP Chronophotographie</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; font-size:0.84rem; font-weight:600;">
+          <label for="calc-precision">Précision :</label>
+          <select id="calc-precision" style="padding:5px 8px; border-radius:6px; border:1px solid #cbd5e1;">
+            <option value="2">2 décimales</option>
+            <option value="3" selected>3 décimales</option>
+            <option value="4">4 décimales</option>
+            <option value="5">5 décimales</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- SOUS-MODE A : TIR PARABOLIQUE -->
+      <div id="calc-parabola" class="calc-subpanel">
+        <div class="calc-grid">
+          <div class="card" style="background:var(--bg-subtle); box-shadow:none;">
+            <div class="card-title">Données initiales</div>
+            <div class="input-pair">
+              <div class="input-row"><label>v₀ (m/s)</label><input type="number" id="cp-v0" value="20" step="0.1"></div>
+              <div class="input-row"><label>Angle α (°)</label><input type="number" id="cp-alpha" value="40" step="0.5"></div>
+            </div>
+            <div class="input-pair">
+              <div class="input-row"><label>Hauteur y₀ (m)</label><input type="number" id="cp-y0" value="1.8" step="0.1"></div>
+              <div class="input-row"><label>Gravité g (m/s²)</label><input type="number" id="cp-g" value="9.81" step="0.01"></div>
+            </div>
+            <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;">
+            <div class="card-title">Calcul ponctuel</div>
+            <div class="input-row">
+              <label>Mode d'évaluation</label>
+              <select id="cp-eval-mode">
+                <option value="t">À un instant t donné (s)</option>
+                <option value="x">À une abscisse x donnée (m)</option>
+              </select>
+            </div>
+            <div class="input-row">
+              <label id="cp-eval-label">Instant t (s)</label>
+              <input type="number" id="cp-eval-val" value="1.0" step="0.05">
+            </div>
+          </div>
+
+          <div id="cp-results">
+            <!-- Rempli dynamiquement par JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- SOUS-MODE B : CIRCULAIRE & FRENET -->
+      <div id="calc-circular" class="calc-subpanel" style="display:none;">
+        <div class="calc-grid">
+          <div class="card" style="background:var(--bg-subtle); box-shadow:none;">
+            <div class="card-title">Données du mouvement circulaire</div>
+            <div class="input-row"><label>Rayon de courbure R (m)</label><input type="number" id="cc-r" value="12" step="0.5" min="0.01"></div>
+            <div class="input-row">
+              <label>Grandeur connue</label>
+              <select id="cc-mode">
+                <option value="v">Vitesse linéaire v (m/s)</option>
+                <option value="w">Vitesse angulaire ω (rad/s)</option>
+              </select>
+            </div>
+            <div class="input-row"><label id="cc-val-label">Vitesse linéaire v (m/s)</label><input type="number" id="cc-val" value="15" step="0.5"></div>
+            <div class="input-row"><label>Accélération tangentielle aₜ (m/s²)</label><input type="number" id="cc-at" value="2.5" step="0.1"></div>
+          </div>
+
+          <div id="cc-results">
+            <!-- Rempli dynamiquement par JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- SOUS-MODE C : TP CHRONOPHOTOGRAPHIE -->
+      <div id="calc-chrono" class="calc-subpanel" style="display:none;">
+        <div class="calc-grid">
+          <div class="card" style="background:var(--bg-subtle); box-shadow:none;">
+            <div class="card-title">Pointage de 3 positions successives</div>
+            <div class="input-row"><label>Intervalle de temps Δt (s)</label><input type="number" id="ch-dt" value="0.040" step="0.005" min="0.0001"></div>
+            <div class="input-pair">
+              <div class="input-row"><label>x(i-1) (m)</label><input type="number" id="ch-x0" value="0.120" step="0.01"></div>
+              <div class="input-row"><label>y(i-1) (m)</label><input type="number" id="ch-y0" value="0.450" step="0.01"></div>
+            </div>
+            <div class="input-pair">
+              <div class="input-row"><label>x(i) (m)</label><input type="number" id="ch-x1" value="0.240" step="0.01"></div>
+              <div class="input-row"><label>y(i) (m)</label><input type="number" id="ch-y1" value="0.560" step="0.01"></div>
+            </div>
+            <div class="input-pair">
+              <div class="input-row"><label>x(i+1) (m)</label><input type="number" id="ch-x2" value="0.360" step="0.01"></div>
+              <div class="input-row"><label>y(i+1) (m)</label><input type="number" id="ch-y2" value="0.654" step="0.01"></div>
+            </div>
+          </div>
+
+          <div id="ch-results">
+            <!-- Rempli dynamiquement par JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       ONGLET 3 : FORMULAIRE TERM SPÉ
+       ======================================================================== -->
+  <section id="tab-form" class="tab-panel">
+    <div class="formula-grid">
+      <!-- Fiche 1 -->
+      <article class="formula-card" style="border-top-color: var(--vec-pos);">
+        <h3>1. Définitions fondamentales (Repère cartésien)</h3>
+        <div class="math-block">
+          <strong>Vecteur position :</strong> <span class="vec">OM</span>(t) = x(t)·<span class="vec">i</span> + y(t)·<span class="vec">j</span> + z(t)·<span class="vec">k</span><br>
+          <strong>Vecteur vitesse :</strong> <span class="vec">v</span>(t) = <span class="frac"><span>d<span class="vec">OM</span></span><span>dt</span></span> &nbsp;⇒&nbsp; v<sub>x</sub> = <span class="frac"><span>dx</span><span>dt</span></span> ; v<sub>y</sub> = <span class="frac"><span>dy</span><span>dt</span></span><br>
+          <strong>Norme :</strong> v = ||<span class="vec">v</span>|| = √(v<sub>x</sub>² + v<sub>y</sub>² + v<sub>z</sub>²)<br>
+          <strong>Vecteur accélération :</strong> <span class="vec">a</span>(t) = <span class="frac"><span>d<span class="vec">v</span></span><span>dt</span></span> = <span class="frac"><span>d²<span class="vec">OM</span></span><span>dt²</span></span>
+        </div>
+        <p class="formula-note">Le vecteur vitesse <span class="vec">v</span> est toujours tangent à la trajectoire et orienté dans le sens du mouvement.</p>
+      </article>
+
+      <!-- Fiche 2 -->
+      <article class="formula-card" style="border-top-color: var(--vec-vel);">
+        <h3>2. Mouvement Rectiligne (MRU &amp; MRUA)</h3>
+        <div class="math-block">
+          <strong>MRU (Uniforme) :</strong> a<sub>x</sub> = 0 &nbsp;⇒&nbsp; v<sub>x</sub>(t) = v₀ &nbsp;⇒&nbsp; x(t) = v₀·t + x₀<br>
+          <strong>MRUA (Uniformément accéléré) :</strong> a<sub>x</sub> = constante<br>
+          • v<sub>x</sub>(t) = a<sub>x</sub>·t + v₀<br>
+          • x(t) = <span class="frac"><span>1</span><span>2</span></span> a<sub>x</sub>·t² + v₀·t + x₀
+        </div>
+        <p class="formula-note">Si <span class="vec">a</span>·<span class="vec">v</span> &gt; 0 le mouvement est accéléré ; si <span class="vec">a</span>·<span class="vec">v</span> &lt; 0 il est décéléré (freiné).</p>
+      </article>
+
+      <!-- Fiche 3 -->
+      <article class="formula-card" style="border-top-color: var(--vec-acc);">
+        <h3>3. Champ de pesanteur uniforme (Tir parabolique)</h3>
+        <div class="math-block">
+          <strong>Accélération :</strong> a<sub>x</sub> = 0 &nbsp;;&nbsp; a<sub>y</sub> = −g<br>
+          <strong>Vitesse :</strong> v<sub>x</sub>(t) = v₀·cos(α) &nbsp;;&nbsp; v<sub>y</sub>(t) = −g·t + v₀·sin(α)<br>
+          <strong>Position :</strong> x(t) = v₀·cos(α)·t &nbsp;;&nbsp; y(t) = −<span class="frac"><span>1</span><span>2</span></span>g·t² + v₀·sin(α)·t + y₀<br>
+          <strong>Trajectoire y(x) :</strong> y(x) = −<span class="frac"><span>g</span><span>2·v₀²·cos²(α)</span></span>·x² + tan(α)·x + y₀
+        </div>
+        <p class="formula-note"><strong>Sommet (flèche) :</strong> atteint lorsque v<sub>y</sub>(t<sub>S</sub>) = 0, soit t<sub>S</sub> = (v₀·sin α)/g. <strong>Portée :</strong> abscisse x<sub>max</sub> lorsque y(x) = 0.</p>
+      </article>
+
+      <!-- Fiche 4 -->
+      <article class="formula-card" style="border-top-color: var(--vec-frenet);">
+        <h3>4. Repère de Frenet &amp; Mouvement Circulaire</h3>
+        <div class="math-block">
+          Base locale mobile (M, <span class="vec">u</span><sub>T</sub>, <span class="vec">u</span><sub>N</sub>) avec <span class="vec">u</span><sub>N</sub> dirigé vers le centre :<br>
+          <span class="vec">v</span> = v·<span class="vec">u</span><sub>T</sub> &nbsp;&nbsp;|&nbsp;&nbsp; <span class="vec">a</span> = a<sub>T</sub>·<span class="vec">u</span><sub>T</sub> + a<sub>N</sub>·<span class="vec">u</span><sub>N</sub><br>
+          • a<sub>T</sub> = <span class="frac"><span>dv</span><span>dt</span></span> (accélération tangentielle)<br>
+          • a<sub>N</sub> = <span class="frac"><span>v²</span><span>R</span></span> = R·ω² (accélération normale centripète)
+        </div>
+        <p class="formula-note"><strong>Mouvement circulaire uniforme :</strong> v = cte ⇒ a<sub>T</sub> = 0 et <span class="vec">a</span> = (v²/R)·<span class="vec">u</span><sub>N</sub> (accélération purement centripète).</p>
+      </article>
+
+      <!-- Fiche 5 -->
+      <article class="formula-card" style="border-top-color: #eab308;">
+        <h3>5. Exploitation d'une chronophotographie (TP)</h3>
+        <div class="math-block">
+          <strong>Vitesse instantanée (méthode centrée, recommandée) :</strong><br>
+          <span class="vec">v</span><sub>i</sub> ≈ <span class="frac"><span><span class="vec">M<sub>i−1</sub>M<sub>i+1</sub></span></span><span>2·Δt</span></span> &nbsp;⇒&nbsp; v<sub>x,i</sub> = <span class="frac"><span>x<sub>i+1</sub> − x<sub>i−1</sub></span><span>2·Δt</span></span><br>
+          <strong>Vitesse (méthode avant, programme Python) :</strong><br>
+          <span class="vec">v</span><sub>i</sub> ≈ <span class="frac"><span><span class="vec">M<sub>i</sub>M<sub>i+1</sub></span></span><span>Δt</span></span> &nbsp;&nbsp;|&nbsp;&nbsp; <strong>Accélération :</strong> <span class="vec">a</span><sub>i</sub> ≈ <span class="frac"><span><span class="vec">v</span><sub>i+1</sub> − <span class="vec">v</span><sub>i−1</sub></span><span>2·Δt</span></span>
+        </div>
+        <p class="formula-note">Plus l'intervalle de temps Δt entre deux clichés est petit, meilleure est l'approximation de la dérivée.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       ONGLET 4 : FUN FACTS & DÉFIS INTERACTIFS
+       ======================================================================== -->
+  <section id="tab-facts" class="tab-panel">
+    <div class="facts-grid">
+      <!-- Fact 1 -->
+      <article class="fact-card">
+        <div>
+          <span class="fact-tag">🏅 Biomécanique &amp; Sport</span>
+          <h3>1. Pourquoi 45° n'est PAS l'angle optimal au lancer de poids</h3>
+          <p>On apprend souvent que 45° donne la portée maximale. C'est vrai uniquement si le projectile part du sol (y₀ = 0) ! Un athlète lâche le poids à environ 2,1 m de hauteur : l'angle optimal descend alors autour de <strong>41° à 42°</strong>.</p>
+        </div>
+        <div class="fact-stat">Paramètres : v₀ = 14 m/s • y₀ = 2.1 m • α = 42°</div>
+        <button class="btn btn-primary" onclick="loadPreset('shotput')">🚀 Tester dans le simulateur</button>
+      </article>
+
+      <!-- Fact 2 -->
+      <article class="fact-card">
+        <div>
+          <span class="fact-tag">✈️ Aéronautique &amp; Frenet</span>
+          <h3>2. Les pilotes de chasse et les « G »</h3>
+          <p>En virage serré à grande vitesse, l'accélération normale a<sub>N</sub> = v²/R devient colossale. À 9 G (soit ≈ 88 m/s²), le sang reflue vers les jambes, risquant le voile noir. Une combinaison anti-G comprime les jambes pour maintenir l'irrigation du cerveau.</p>
+        </div>
+        <div class="fact-stat">Exemple : R = 10 m, ω = 3 rad/s ⇒ a<sub>N</sub> = 90 m/s² (≈ 9,2 G)</div>
+        <button class="btn btn-primary" onclick="loadPreset('fighter')">🚀 Tester dans le simulateur</button>
+      </article>
+
+      <!-- Fact 3 -->
+      <article class="fact-card">
+        <div>
+          <span class="fact-tag">🌕 Exploration Spatiale</span>
+          <h3>3. La chute libre sur la Lune (Apollo 15)</h3>
+          <p>En 1971, l'astronaute David Scott lâcha simultanément un marteau et une plume de faucon sur la Lune. Sans atmosphère, les deux objets touchèrent le sol exactement en même temps ! Avec g = 1,62 m/s², un tir parabolique va 6 fois plus loin que sur Terre.</p>
+        </div>
+        <div class="fact-stat">Gravité lunaire : g = 1,62 m/s² (6× plus faible que sur Terre)</div>
+        <button class="btn btn-primary" onclick="loadPreset('moon')">🚀 Tester dans le simulateur</button>
+      </article>
+
+      <!-- Fact 4 -->
+      <article class="fact-card">
+        <div>
+          <span class="fact-tag">🔭 Histoire des Sciences</span>
+          <h3>4. L'indépendance des mouvements selon Galilée</h3>
+          <p>Si vous lancez une balle parfaitement à l'horizontale (α = 0°) depuis une falaise et que vous en lâchez une autre sans vitesse initiale au même instant, elles toucheront le sol <strong>exactement au même moment</strong> ! Le mouvement vertical y(t) ne dépend pas de v₀ₓ.</p>
+        </div>
+        <div class="fact-stat">À tester : α = 0°, y₀ = 20 m ⇒ t<sub>chute</sub> = √(2y₀/g) ≈ 2,02 s</div>
+        <button class="btn btn-primary" onclick="loadPreset('galileo')">🚀 Tester dans le simulateur</button>
+      </article>
+
+      <!-- Fact 5 -->
+      <article class="fact-card">
+        <div>
+          <span class="fact-tag">🌍 Astrophysique</span>
+          <h3>5. La Terre fonce à 107 000 km/h... en douceur</h3>
+          <p>Notre planète orbite autour du Soleil à v ≈ 29,8 km/s (presque 30 km chaque seconde !). Pourtant, nous ne sentons aucune force centrifuge car le rayon R ≈ 150 millions de km est immense : l'accélération normale a<sub>N</sub> = v²/R ne vaut que <strong>0,0059 m/s²</strong>.</p>
+        </div>
+        <div class="fact-stat">a<sub>N</sub>(Terre) ≈ 5,9 × 10⁻³ m/s² (1600× plus petit que g)</div>
+      </article>
+
+      <!-- Fact 6 -->
+      <article class="fact-card">
+        <div>
+          <span class="fact-tag">🎾 Physique du Quotidien</span>
+          <h3>6. L'accélération foudroyante d'une balle de tennis</h3>
+          <p>Lors d'un service professionnel à 210 km/h (58 m/s), la balle reste en contact avec le tamis de la raquette pendant seulement 4 millisecondes. Son accélération moyenne dépasse <strong>14 000 m/s²</strong> (soit plus de 1 400 G) !</p>
+        </div>
+        <div class="fact-stat">Défi MRUA : observer la parabole de x(t) à forte accélération</div>
+        <button class="btn btn-primary" onclick="loadPreset('mrua')">🚀 Tester dans le simulateur</button>
+      </article>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ============================================================================
+   LOGIQUE GLOBALE DE L'APPLICATION — CINÉMATIQUE DU POINT (TERM SPÉ)
+   ============================================================================ */
+
+// --- Gestion des onglets principaux ---
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'sim') {
+      resizeAllCanvases();
+      renderAll();
+    }
+  });
+});
+
+// --- Bandeau Fun Facts rapides dans le simulateur ---
+const quickFacts = [
+  "Au lancer de poids, l'angle optimal n'est pas 45°, mais environ 42° car le poids est lâché à une hauteur y₀ ≈ 2 m au-dessus du sol !",
+  "Sur la Lune (g = 1,62 m/s²), une balle frappée avec la même vitesse initiale parcourt une distance 6 fois plus grande que sur Terre.",
+  "Dans un mouvement circulaire uniforme, la vitesse ||v|| est constante mais l'accélération n'est PAS nulle : a = v²/R est dirigée vers le centre !",
+  "L'accélération d'un objet en chute libre (sans frottements) ne dépend pas de sa masse : un marteau et une plume tombent à la même vitesse dans le vide.",
+  "Au sommet de la trajectoire d'un tir parabolique, la vitesse n'est pas nulle : seule sa composante verticale vᵧ s'annule, il reste vₓ = v₀·cos(α)."
+];
+let factIdx = 0;
+document.getElementById('btn-next-fact').addEventListener('click', () => {
+  factIdx = (factIdx + 1) % quickFacts.length;
+  document.getElementById('quick-fact-text').innerHTML = `<strong>Le saviez-vous ?</strong> ${quickFacts[factIdx]}`;
+});
+
+/* ============================================================================
+   MODULE 1 : SIMULATEUR INTERACTIF
+   ============================================================================ */
+const simState = {
+  mode: 'parabolic', // 'parabolic' | 'circular' | 'rectilinear'
+  playing: false,
+  t: 0,
+  tMax: 4,
+  speed: 1,
+  dtChrono: 0.25,
+  lastFrameTime: 0,
+  // Paramètres Parabolique
+  p_v0: 22, p_alpha: 45, p_y0: 2, p_g: 9.81,
+  // Paramètres Circulaire
+  c_r: 8, c_w0: 1.5, c_a: 0.4,
+  // Paramètres Rectiligne
+  r_x0: -8, r_v0: 4, r_ax: 2,
+  // Options d'affichage
+  showPos: true, showVel: true, showComp: false, showAcc: true,
+  showFrenet: true, showChrono: true, showGrid: true,
+  // Cache de transformation écran pour clic interactif
+  view: { scale: 10, ox: 50, oy: 350 }
+};
+
+const simCanvas = document.getElementById('simCanvas');
+const simCtx = simCanvas.getContext('2d');
+const gPosCanvas = document.getElementById('graphPos');
+const gVelCanvas = document.getElementById('graphVel');
+const gAccCanvas = document.getElementById('graphAcc');
+
+// Calcul de la durée totale tMax adaptée au mouvement
+function computeTMax() {
+  if (simState.mode === 'parabolic') {
+    const rad = simState.p_alpha * Math.PI / 180;
+    const vy0 = simState.p_v0 * Math.sin(rad);
+    const g = Math.max(0.1, simState.p_g);
+    const tFlight = (vy0 + Math.sqrt(vy0 * vy0 + 2 * g * simState.p_y0)) / g;
+    simState.tMax = Math.max(0.5, tFlight);
+  } else if (simState.mode === 'circular') {
+    simState.tMax = 8.0;
+  } else {
+    simState.tMax = 6.0;
+  }
+  const slider = document.getElementById('time-slider');
+  slider.max = simState.tMax.toFixed(3);
+  if (simState.t > simState.tMax) simState.t = simState.tMax;
+  slider.value = simState.t;
+}
+
+// Calcule l'état cinématique complet à un instant t donné
+function getKinematics(t) {
+  if (simState.mode === 'parabolic') {
+    const rad = simState.p_alpha * Math.PI / 180;
+    const vx = simState.p_v0 * Math.cos(rad);
+    const vy = -simState.p_g * t + simState.p_v0 * Math.sin(rad);
+    const x = vx * t;
+    const y = -0.5 * simState.p_g * t * t + simState.p_v0 * Math.sin(rad) * t + simState.p_y0;
+    const ax = 0;
+    const ay = -simState.p_g;
+    const v = Math.hypot(vx, vy);
+    const a = Math.hypot(ax, ay);
+    // Composantes Frenet pour trajectoire quelconque
+    let uTx = 1, uTy = 0, uNx = 0, uNy = -1, aT = 0, aN = a;
+    if (v > 1e-4) {
+      uTx = vx / v; uTy = vy / v;
+      // uN vers la concavité (vers le bas ici)
+      uNx = uTy; uNy = -uTx;
+      if (ax * uNx + ay * uNy < 0) { uNx = -uNx; uNy = -uNy; }
+      aT = ax * uTx + ay * uTy;
+      aN = ax * uNx + ay * uNy;
+    }
+    return { x, y, vx, vy, v, ax, ay, a, uTx, uTy, uNx, uNy, aT, aN };
+  }
+
+  if (simState.mode === 'circular') {
+    const R = simState.c_r;
+    const w = simState.c_w0 + simState.c_a * t;
+    const theta = simState.c_w0 * t + 0.5 * simState.c_a * t * t;
+    const x = R * Math.cos(theta);
+    const y = R * Math.sin(theta);
+    const vx = -R * w * Math.sin(theta);
+    const vy = R * w * Math.cos(theta);
+    const v = Math.abs(R * w);
+    const aT_signed = R * simState.c_a;
+    const aN = R * w * w;
+    const dir = w >= 0 ? 1 : -1;
+    // Vecteurs unitaires de Frenet
+    const uTx = -Math.sin(theta) * dir;
+    const uTy = Math.cos(theta) * dir;
+    const uNx = -Math.cos(theta);
+    const uNy = -Math.sin(theta);
+    const aT = aT_signed * dir;
+    const ax = aT * uTx + aN * uNx;
+    const ay = aT * uTy + aN * uNy;
+    const a = Math.hypot(ax, ay);
+    return { x, y, vx, vy, v, ax, ay, a, theta, w, uTx, uTy, uNx, uNy, aT, aN };
+  }
+
+  // Mode rectiligne
+  const x = simState.r_x0 + simState.r_v0 * t + 0.5 * simState.r_ax * t * t;
+  const y = 0;
+  const vx = simState.r_v0 + simState.r_ax * t;
+  const vy = 0;
+  const v = Math.abs(vx);
+  const ax = simState.r_ax;
+  const ay = 0;
+  const a = Math.abs(ax);
+  const dir = vx >= 0 ? 1 : -1;
+  return { x, y, vx, vy, v, ax, ay, a, uTx: dir, uTy: 0, uNx: 0, uNy: 1, aT: ax * dir, aN: 0 };
+}
+
+// Redimensionnement propre des canvas (HiDPI / Retina)
+function resizeCanvas(canvas) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+  canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { w: rect.width, h: rect.height };
+}
+
+function resizeAllCanvases() {
+  resizeCanvas(simCanvas);
+  resizeCanvas(gPosCanvas);
+  resizeCanvas(gVelCanvas);
+  resizeCanvas(gAccCanvas);
+}
+
+// Dessin d'une flèche vectorielle propre avec étiquette
+function drawVector(ctx, x1, y1, x2, y2, color, label, dashed = false) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 2) return;
+
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = dashed ? 1.8 : 2.6;
+  if (dashed) ctx.setLineDash([5, 4]);
+
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Pointe de flèche
+  const headLen = Math.min(11, len * 0.35);
+  const angle = Math.atan2(dy, dx);
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+  ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+  ctx.closePath();
+  ctx.fill();
+
+  // Étiquette décalée pour éviter le chevauchement
+  if (label) {
+    ctx.font = 'bold 12px Inter, sans-serif';
+    const lx = x2 + Math.cos(angle) * 10 - Math.sin(angle) * 10;
+    const ly = y2 + Math.sin(angle) * 10 + Math.cos(angle) * 10;
+    ctx.fillStyle = 'rgba(11, 17, 32, 0.75)';
+    const tw = ctx.measureText(label).width;
+    ctx.fillRect(lx - 3, ly - 11, tw + 6, 15);
+    ctx.fillStyle = color;
+    ctx.fillText(label, lx, ly);
+  }
+  ctx.restore();
+}
+
+// Rendu principal du simulateur
+function renderSim() {
+  const rect = simCanvas.parentElement.getBoundingClientRect();
+  const W = rect.width;
+  const H = rect.height;
+  if (W <= 0 || H <= 0) return;
+
+  simCtx.clearRect(0, 0, W, H);
+
+  // Calcul des bornes du monde physique pour cadrer automatiquement
+  let minX = -2, maxX = 20, minY = -2, maxY = 15;
+  if (simState.mode === 'parabolic') {
+    const end = getKinematics(simState.tMax);
+    const rad = simState.p_alpha * Math.PI / 180;
+    const vy0 = simState.p_v0 * Math.sin(rad);
+    const yPeak = simState.p_y0 + (vy0 * vy0) / (2 * Math.max(0.1, simState.p_g));
+    minX = -Math.max(2, end.x * 0.08);
+    maxX = Math.max(10, end.x * 1.15);
+    minY = -Math.max(2, yPeak * 0.12);
+    maxY = Math.max(8, yPeak * 1.25);
+  } else if (simState.mode === 'circular') {
+    const bound = simState.c_r * 1.45;
+    minX = -bound; maxX = bound; minY = -bound; maxY = bound;
+  } else {
+    let xMin = simState.r_x0, xMax = simState.r_x0;
+    for (let i = 0; i <= 40; i++) {
+      const k = getKinematics((i / 40) * simState.tMax);
+      if (k.x < xMin) xMin = k.x;
+      if (k.x > xMax) xMax = k.x;
+    }
+    const span = Math.max(16, (xMax - xMin) * 1.25);
+    const mid = (xMin + xMax) / 2;
+    minX = mid - span / 2; maxX = mid + span / 2;
+    minY = -span * 0.25; maxY = span * 0.25;
+  }
+
+  const scale = Math.min((W - 60) / (maxX - minX), (H - 50) / (maxY - minY));
+  const ox = 35 - minX * scale + ((W - 60) - (maxX - minX) * scale) / 2;
+  const oy = H - 25 + minY * scale - ((H - 50) - (maxY - minY) * scale) / 2;
+  simState.view = { scale, ox, oy };
+
+  const toSX = x => ox + x * scale;
+  const toSY = y => oy - y * scale;
+
+  // 1. Grille et axes gradués
+  if (simState.showGrid) {
+    const rawStep = 65 / scale;
+    const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+    const step = rawStep / mag < 2 ? mag : (rawStep / mag < 5 ? 2 * mag : 5 * mag);
+
+    simCtx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    simCtx.lineWidth = 1;
+    simCtx.font = '11px monospace';
+    simCtx.fillStyle = '#64748b';
+
+    const startX = Math.floor(minX / step) * step;
+    for (let x = startX; x <= maxX + step; x += step) {
+      const sx = toSX(x);
+      simCtx.beginPath(); simCtx.moveTo(sx, 0); simCtx.lineTo(sx, H); simCtx.stroke();
+      if (Math.abs(x) > 1e-6) simCtx.fillText(Number(x.toFixed(1)), sx + 3, Math.min(H - 6, Math.max(14, oy + 13)));
+    }
+    const startY = Math.floor(minY / step) * step;
+    for (let y = startY; y <= maxY + step; y += step) {
+      const sy = toSY(y);
+      simCtx.beginPath(); simCtx.moveTo(0, sy); simCtx.lineTo(W, sy); simCtx.stroke();
+      if (Math.abs(y) > 1e-6) simCtx.fillText(Number(y.toFixed(1)), Math.min(W - 30, Math.max(6, ox + 5)), sy - 3);
+    }
+
+    // Axes X et Y principaux
+    simCtx.strokeStyle = 'rgba(203, 213, 225, 0.45)';
+    simCtx.lineWidth = 1.5;
+    simCtx.beginPath(); simCtx.moveTo(0, oy); simCtx.lineTo(W, oy); simCtx.stroke();
+    simCtx.beginPath(); simCtx.moveTo(ox, 0); simCtx.lineTo(ox, H); simCtx.stroke();
+    simCtx.fillStyle = '#cbd5e1';
+    simCtx.fillText('O', ox - 14, oy + 14);
+    simCtx.fillText('x (m)', W - 38, oy - 6);
+    simCtx.fillText('y (m)', ox + 8, 16);
+  }
+
+  // Sol en mode parabolique
+  if (simState.mode === 'parabolic') {
+    simCtx.fillStyle = 'rgba(30, 41, 59, 0.55)';
+    simCtx.fillRect(0, oy, W, H - oy);
+    simCtx.strokeStyle = '#475569';
+    simCtx.lineWidth = 2;
+    simCtx.beginPath(); simCtx.moveTo(0, oy); simCtx.lineTo(W, oy); simCtx.stroke();
+  }
+
+  // 2. Trajectoire complète (pointillés)
+  simCtx.save();
+  simCtx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+  simCtx.lineWidth = 2;
+  simCtx.setLineDash([6, 5]);
+  simCtx.beginPath();
+  const steps = 120;
+  for (let i = 0; i <= steps; i++) {
+    const k = getKinematics((i / steps) * simState.tMax);
+    const sx = toSX(k.x), sy = toSY(k.y);
+    if (i === 0) simCtx.moveTo(sx, sy);
+    else simCtx.lineTo(sx, sy);
+  }
+  simCtx.stroke();
+  simCtx.restore();
+
+  // 3. Chronophotographie (points espacés de dtChrono)
+  if (simState.showChrono) {
+    for (let tc = 0; tc <= simState.t + 1e-6; tc += simState.dtChrono) {
+      const kc = getKinematics(tc);
+      const sx = toSX(kc.x), sy = toSY(kc.y);
+      simCtx.beginPath();
+      simCtx.arc(sx, sy, 3.8, 0, Math.PI * 2);
+      simCtx.fillStyle = '#facc15';
+      simCtx.fill();
+    }
+  }
+
+  // 4. État actuel du point M(t)
+  const cur = getKinematics(simState.t);
+  const mx = toSX(cur.x);
+  const my = toSY(cur.y);
+
+  // Mise à l'échelle dynamique des vecteurs pour une lisibilité optimale
+  const vScale = Math.min(4.5, Math.max(1.2, 75 / Math.max(10, cur.v)));
+  const aScale = Math.min(5.0, Math.max(1.2, 65 / Math.max(10, cur.a)));
+
+  // Vecteur Position OM
+  if (simState.showPos) {
+    drawVector(simCtx, ox, oy, mx, my, '#38bdf8', 'OM');
+  }
+
+  // Composantes de vitesse (vx, vy)
+  if (simState.showComp) {
+    drawVector(simCtx, mx, my, mx + cur.vx * vScale, my, '#86efac', 'vₓ', true);
+    drawVector(simCtx, mx, my, mx, my - cur.vy * vScale, '#86efac', 'vᵧ', true);
+  }
+
+  // Vecteur Vitesse v
+  if (simState.showVel) {
+    drawVector(simCtx, mx, my, mx + cur.vx * vScale, my - cur.vy * vScale, '#4ade80', 'v');
+  }
+
+  // Repère de Frenet (uT, uN) et composantes (aT, aN)
+  if (simState.showFrenet) {
+    const uLen = 34;
+    drawVector(simCtx, mx, my, mx + cur.uTx * uLen, my - cur.uTy * uLen, 'rgba(192, 132, 252, 0.55)', 'uₜ', true);
+    drawVector(simCtx, mx, my, mx + cur.uNx * uLen, my - cur.uNy * uLen, 'rgba(192, 132, 252, 0.55)', 'uₙ', true);
+    if (Math.abs(cur.aT) > 0.05) {
+      drawVector(simCtx, mx, my, mx + cur.aT * cur.uTx * aScale, my - cur.aT * cur.uTy * aScale, '#c084fc', 'aₜ', true);
+    }
+    if (Math.abs(cur.aN) > 0.05) {
+      drawVector(simCtx, mx, my, mx + cur.aN * cur.uNx * aScale, my - cur.aN * cur.uNy * aScale, '#c084fc', 'aₙ', true);
+    }
+  }
+
+  // Vecteur Accélération a
+  if (simState.showAcc) {
+    drawVector(simCtx, mx, my, mx + cur.ax * aScale, my - cur.ay * aScale, '#fb7185', 'a');
+  }
+
+  // Point mobile M
+  simCtx.beginPath();
+  simCtx.arc(mx, my, 7, 0, Math.PI * 2);
+  simCtx.fillStyle = '#ffffff';
+  simCtx.fill();
+  simCtx.lineWidth = 2.5;
+  simCtx.strokeStyle = '#38bdf8';
+  simCtx.stroke();
+
+  // Mise à jour du tableau de bord télémétrique
+  document.getElementById('time-display').textContent = simState.t.toFixed(2) + ' s';
+  document.getElementById('tel-t').textContent = simState.t.toFixed(2) + ' s';
+  document.getElementById('tel-x').textContent = cur.x.toFixed(2) + ' m';
+  document.getElementById('tel-y').textContent = cur.y.toFixed(2) + ' m';
+  document.getElementById('tel-vx').textContent = cur.vx.toFixed(2) + ' m/s';
+  document.getElementById('tel-vy').textContent = cur.vy.toFixed(2) + ' m/s';
+  document.getElementById('tel-v').textContent = cur.v.toFixed(2) + ' m/s';
+  document.getElementById('tel-ax').textContent = cur.ax.toFixed(2) + ' m/s²';
+  document.getElementById('tel-ay').textContent = cur.ay.toFixed(2) + ' m/s²';
+  document.getElementById('tel-a').textContent = cur.a.toFixed(2) + ' m/s²';
+
+  const circBoxes = document.querySelectorAll('.circular-only');
+  if (simState.mode === 'circular') {
+    circBoxes.forEach(b => b.style.display = 'flex');
+    document.getElementById('tel-theta').textContent = `${cur.theta.toFixed(2)} rad | ${cur.w.toFixed(2)} rad/s`;
+    document.getElementById('tel-frenet').textContent = `${cur.aT.toFixed(2)} / ${cur.aN.toFixed(2)} m/s²`;
+  } else {
+    circBoxes.forEach(b => b.style.display = 'none');
+  }
+}
+
+// Rendu d'un graphique temporel synchronisé
+function renderGraph(canvas, seriesList) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const W = rect.width, H = rect.height;
+  if (W <= 0 || H <= 0) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+
+  const N = 80;
+  let minV = Infinity, maxV = -Infinity;
+  const sampled = seriesList.map(s => {
+    const pts = [];
+    for (let i = 0; i <= N; i++) {
+      const ti = (i / N) * simState.tMax;
+      const val = s.fn(getKinematics(ti));
+      if (val < minV) minV = val;
+      if (val > maxV) maxV = val;
+      pts.push({ t: ti, v: val });
+    }
+    return { color: s.color, pts };
+  });
+
+  if (Math.abs(maxV - minV) < 0.5) { minV -= 1; maxV += 1; }
+  const padL = 36, padR = 10, padT = 12, padB = 20;
+  const gw = W - padL - padR, gh = H - padT - padB;
+  const toX = t => padL + (t / simState.tMax) * gw;
+  const toY = v => padT + gh - ((v - minV) / (maxV - minV)) * gh;
+
+  // Axe zéro si visible
+  if (minV < 0 && maxV > 0) {
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, toY(0)); ctx.lineTo(W - padR, toY(0)); ctx.stroke();
+  }
+
+  // Graduations Y min/max
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '10px monospace';
+  ctx.fillText(maxV.toFixed(1), 3, padT + 8);
+  ctx.fillText(minV.toFixed(1), 3, H - padB);
+  ctx.fillText(simState.tMax.toFixed(1) + 's', W - 32, H - 5);
+
+  // Courbes
+  sampled.forEach(s => {
+    ctx.strokeStyle = s.color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    s.pts.forEach((p, idx) => {
+      const x = toX(p.t), y = toY(p.v);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  });
+
+  // Marqueur vertical de l'instant t actuel
+  const curX = toX(simState.t);
+  ctx.strokeStyle = '#facc15';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(curX, padT); ctx.lineTo(curX, H - padB); ctx.stroke();
+}
+
+function renderAll() {
+  renderSim();
+  renderGraph(gPosCanvas, [
+    { color: '#38bdf8', fn: k => k.x },
+    { color: '#22d3ee', fn: k => k.y }
+  ]);
+  renderGraph(gVelCanvas, [
+    { color: '#4ade80', fn: k => k.v }
+  ]);
+  renderGraph(gAccCanvas, [
+    { color: '#fb7185', fn: k => k.a }
+  ]);
+}
+
+// Boucle d'animation fluide
+function animate(now) {
+  if (simState.playing) {
+    const dtReal = Math.min(0.05, (now - simState.lastFrameTime) / 1000);
+    simState.t += dtReal * simState.speed;
+    if (simState.t >= simState.tMax) {
+      simState.t = simState.tMax;
+      simState.playing = false;
+      document.getElementById('btn-play').textContent = '▶ Lecture';
+    }
+    document.getElementById('time-slider').value = simState.t;
+    renderAll();
+  }
+  simState.lastFrameTime = now;
+  requestAnimationFrame(animate);
+}
+
+// Interaction directe : clic sur le canvas principal pour sauter à l'instant t le plus proche
+simCanvas.addEventListener('click', (e) => {
+  const rect = simCanvas.getBoundingClientRect();
+  const cx = e.clientX - rect.left;
+  const cy = e.clientY - rect.top;
+  const { scale, ox, oy } = simState.view;
+
+  let bestT = simState.t, bestDist = Infinity;
+  for (let i = 0; i <= 200; i++) {
+    const ti = (i / 200) * simState.tMax;
+    const k = getKinematics(ti);
+    const sx = ox + k.x * scale;
+    const sy = oy - k.y * scale;
+    const d = Math.hypot(sx - cx, sy - cy);
+    if (d < bestDist) { bestDist = d; bestT = ti; }
+  }
+  if (bestDist < 45) {
+    simState.t = bestT;
+    document.getElementById('time-slider').value = simState.t;
+    renderAll();
+  }
+});
+
+// Clic sur les graphiques pour déplacer le temps t
+[gPosCanvas, gVelCanvas, gAccCanvas].forEach(c => {
+  c.addEventListener('click', (e) => {
+    const rect = c.getBoundingClientRect();
+    const frac = Math.max(0, Math.min(1, (e.clientX - rect.left - 36) / (rect.width - 46)));
+    simState.t = frac * simState.tMax;
+    document.getElementById('time-slider').value = simState.t;
+    renderAll();
+  });
+});
+
+// Liaison des contrôles de mode et curseurs
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    simState.mode = btn.dataset.mode;
+    document.getElementById('params-parabolic').style.display = simState.mode === 'parabolic' ? 'block' : 'none';
+    document.getElementById('params-circular').style.display = simState.mode === 'circular' ? 'block' : 'none';
+    document.getElementById('params-rectilinear').style.display = simState.mode === 'rectilinear' ? 'block' : 'none';
+    simState.t = 0;
+    simState.playing = false;
+    document.getElementById('btn-play').textContent = '▶ Lecture';
+    computeTMax();
+    renderAll();
+  });
+});
+
+function bindSlider(id, prop, valId, unit, decimals = 1) {
+  const el = document.getElementById(id);
+  el.addEventListener('input', () => {
+    simState[prop] = parseFloat(el.value);
+    document.getElementById(valId).textContent = simState[prop].toFixed(decimals) + unit;
+    computeTMax();
+    renderAll();
+  });
+}
+
+bindSlider('p-v0', 'p_v0', 'val-p-v0', ' m/s', 1);
+bindSlider('p-alpha', 'p_alpha', 'val-p-alpha', '°', 0);
+bindSlider('p-y0', 'p_y0', 'val-p-y0', ' m', 1);
+bindSlider('p-g', 'p_g', 'val-p-g', ' m/s²', 2);
+bindSlider('c-r', 'c_r', 'val-c-r', ' m', 1);
+bindSlider('c-w0', 'c_w0', 'val-c-w0', ' rad/s', 2);
+bindSlider('c-a', 'c_a', 'val-c-a', ' rad/s²', 2);
+bindSlider('r-x0', 'r_x0', 'val-r-x0', ' m', 1);
+bindSlider('r-v0', 'r_v0', 'val-r-v0', ' m/s', 1);
+bindSlider('r-ax', 'r_ax', 'val-r-ax', ' m/s²', 1);
+bindSlider('sim-dt', 'dtChrono', 'val-dt', ' s', 2);
+
+// Boutons planètes (gravité)
+document.querySelectorAll('.planet-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.planet-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const g = parseFloat(btn.dataset.g);
+    simState.p_g = g;
+    document.getElementById('p-g').value = g;
+    document.getElementById('val-p-g').textContent = g.toFixed(2) + ' m/s²';
+    computeTMax();
+    renderAll();
+  });
+});
+
+// Cases à cocher d'affichage
+const chkMap = [
+  ['chk-pos', 'showPos'], ['chk-vel', 'showVel'], ['chk-comp', 'showComp'],
+  ['chk-acc', 'showAcc'], ['chk-frenet', 'showFrenet'], ['chk-chrono', 'showChrono'], ['chk-grid', 'showGrid']
+];
+chkMap.forEach(([id, prop]) => {
+  document.getElementById(id).addEventListener('change', e => {
+    simState[prop] = e.target.checked;
+    renderAll();
+  });
+});
+
+// Contrôles de lecture
+document.getElementById('btn-play').addEventListener('click', () => {
+  if (simState.t >= simState.tMax - 0.01) simState.t = 0;
+  simState.playing = !simState.playing;
+  document.getElementById('btn-play').textContent = simState.playing ? '⏸ Pause' : '▶ Lecture';
+});
+
+document.getElementById('btn-reset').addEventListener('click', () => {
+  simState.playing = false;
+  simState.t = 0;
+  document.getElementById('btn-play').textContent = '▶ Lecture';
+  document.getElementById('time-slider').value = 0;
+  renderAll();
+});
+
+document.getElementById('btn-step-fwd').addEventListener('click', () => {
+  simState.playing = false;
+  document.getElementById('btn-play').textContent = '▶ Lecture';
+  simState.t = Math.min(simState.tMax, simState.t + simState.dtChrono);
+  document.getElementById('time-slider').value = simState.t;
+  renderAll();
+});
+
+document.getElementById('btn-step-back').addEventListener('click', () => {
+  simState.playing = false;
+  document.getElementById('btn-play').textContent = '▶ Lecture';
+  simState.t = Math.max(0, simState.t - simState.dtChrono);
+  document.getElementById('time-slider').value = simState.t;
+  renderAll();
+});
+
+document.querySelectorAll('.speed-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    simState.speed = parseFloat(btn.dataset.speed);
+  });
+});
+
+document.getElementById('time-slider').addEventListener('input', (e) => {
+  simState.t = parseFloat(e.target.value);
+  renderAll();
+});
+
+/* ============================================================================
+   MODULE 2 : CALCULATEUR PRÉCIS (LABO DE CALCUL)
+   ============================================================================ */
+document.querySelectorAll('.subtab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.calc-subpanel').forEach(p => p.style.display = 'none');
+    btn.classList.add('active');
+    document.getElementById('calc-' + btn.dataset.calc).style.display = 'block';
+  });
+});
+
+function getPrec() {
+  return parseInt(document.getElementById('calc-precision').value, 10);
+}
+
+function updateCalcParabola() {
+  const p = getPrec();
+  const v0 = parseFloat(document.getElementById('cp-v0').value) || 0;
+  const alpha = parseFloat(document.getElementById('cp-alpha').value) || 0;
+  const y0 = parseFloat(document.getElementById('cp-y0').value) || 0;
+  const g = Math.max(0.001, parseFloat(document.getElementById('cp-g').value) || 9.81);
+  const mode = document.getElementById('cp-eval-mode').value;
+  const evalVal = parseFloat(document.getElementById('cp-eval-val').value) || 0;
+
+  document.getElementById('cp-eval-label').textContent = mode === 't' ? 'Instant t (s)' : 'Abscisse x (m)';
+
+  const rad = alpha * Math.PI / 180;
+  const vx0 = v0 * Math.cos(rad);
+  const vy0 = v0 * Math.sin(rad);
+
+  const tVol = (vy0 + Math.sqrt(vy0 * vy0 + 2 * g * y0)) / g;
+  const xMax = vx0 * tVol;
+  const tSommet = Math.max(0, vy0 / g);
+  const xSommet = vx0 * tSommet;
+  const ySommet = -0.5 * g * tSommet * tSommet + vy0 * tSommet + y0;
+  const vyImp = -g * tVol + vy0;
+  const vImp = Math.hypot(vx0, vyImp);
+  const angImp = Math.atan2(vyImp, vx0) * 180 / Math.PI;
+
+  const tEval = mode === 't' ? evalVal : (vx0 > 1e-6 ? evalVal / vx0 : 0);
+  const xE = vx0 * tEval;
+  const yE = -0.5 * g * tEval * tEval + vy0 * tEval + y0;
+  const vyE = -g * tEval + vy0;
+  const vE = Math.hypot(vx0, vyE);
+
+  const coeffA = vx0 > 1e-6 ? (-g / (2 * vx0 * vx0)) : 0;
+  const coeffB = vx0 > 1e-6 ? Math.tan(rad) : 0;
+
+  document.getElementById('cp-results').innerHTML = `
+    <div class="result-box">
+      <h4>Équations horaires &amp; Trajectoire</h4>
+      <div class="formula-line">x(t) = ${vx0.toFixed(p)} · t</div>
+      <div class="formula-line">y(t) = -${(0.5 * g).toFixed(p)} · t² + ${vy0.toFixed(p)} · t + ${y0.toFixed(p)}</div>
+      <div class="formula-line">y(x) = ${vx0 > 1e-6 ? `${coeffA.toFixed(p + 1)} · x² + ${coeffB.toFixed(p)} · x + ${y0.toFixed(p)}` : 'Tir vertical (x = 0)'}</div>
+    </div>
+    <div class="result-box">
+      <h4>Grandeurs caractéristiques</h4>
+      <div class="result-grid">
+        <div class="res-item"><span>Temps de vol t<sub>vol</sub></span><strong>${tVol.toFixed(p)} s</strong></div>
+        <div class="res-item"><span>Portée maximale x<sub>max</sub></span><strong>${xMax.toFixed(p)} m</strong></div>
+        <div class="res-item"><span>Flèche (Sommet y<sub>S</sub>)</span><strong>${ySommet.toFixed(p)} m</strong></div>
+        <div class="res-item"><span>Instant sommet t<sub>S</sub></span><strong>${tSommet.toFixed(p)} s</strong></div>
+        <div class="res-item"><span>Vitesse à l'impact</span><strong>${vImp.toFixed(p)} m/s</strong></div>
+        <div class="res-item"><span>Angle à l'impact</span><strong>${angImp.toFixed(p)} °</strong></div>
+      </div>
+    </div>
+    <div class="result-box">
+      <h4>Évaluation ponctuelle (à t = ${tEval.toFixed(p)} s)</h4>
+      <div class="result-grid">
+        <div class="res-item"><span>Position (x ; y)</span><strong>(${xE.toFixed(p)} ; ${yE.toFixed(p)}) m</strong></div>
+        <div class="res-item"><span>Vitesse (vₓ ; vᵧ)</span><strong>(${vx0.toFixed(p)} ; ${vyE.toFixed(p)}) m/s</strong></div>
+        <div class="res-item"><span>Norme ||v||</span><strong>${vE.toFixed(p)} m/s</strong></div>
+      </div>
+    </div>
+  `;
+}
+
+function updateCalcCircular() {
+  const p = getPrec();
+  const R = Math.max(0.001, parseFloat(document.getElementById('cc-r').value) || 1);
+  const mode = document.getElementById('cc-mode').value;
+  const val = parseFloat(document.getElementById('cc-val').value) || 0;
+  const aT = parseFloat(document.getElementById('cc-at').value) || 0;
+
+  document.getElementById('cc-val-label').textContent = mode === 'v' ? 'Vitesse linéaire v (m/s)' : 'Vitesse angulaire ω (rad/s)';
+
+  const v = mode === 'v' ? Math.abs(val) : Math.abs(val * R);
+  const w = mode === 'w' ? Math.abs(val) : Math.abs(val / R);
+  const T = w > 1e-6 ? (2 * Math.PI) / w : Infinity;
+  const f = w > 1e-6 ? w / (2 * Math.PI) : 0;
+  const aN = (v * v) / R;
+  const aTot = Math.hypot(aT, aN);
+  const angleAV = aTot > 1e-6 ? Math.atan2(aN, aT) * 180 / Math.PI : 0;
+
+  document.getElementById('cc-results').innerHTML = `
+    <div class="result-box">
+      <h4>Cinématique angulaire &amp; Période</h4>
+      <div class="result-grid">
+        <div class="res-item"><span>Vitesse linéaire v = R·ω</span><strong>${v.toFixed(p)} m/s</strong></div>
+        <div class="res-item"><span>Vitesse angulaire ω = v/R</span><strong>${w.toFixed(p)} rad/s</strong></div>
+        <div class="res-item"><span>Période T = 2π/ω</span><strong>${isFinite(T) ? T.toFixed(p) + ' s' : '∞'}</strong></div>
+        <div class="res-item"><span>Fréquence f = 1/T</span><strong>${f.toFixed(p)} Hz</strong></div>
+      </div>
+    </div>
+    <div class="result-box">
+      <h4>Accélération dans le repère de Frenet</h4>
+      <div class="result-grid">
+        <div class="res-item"><span>Accél. normale aₙ = v²/R</span><strong>${aN.toFixed(p)} m/s²</strong></div>
+        <div class="res-item"><span>Accél. tangentielle aₜ</span><strong>${aT.toFixed(p)} m/s²</strong></div>
+        <div class="res-item"><span>Norme ||a|| = √(aₜ²+aₙ²)</span><strong>${aTot.toFixed(p)} m/s²</strong></div>
+        <div class="res-item"><span>Angle entre a et v</span><strong>${angleAV.toFixed(p)} °</strong></div>
+      </div>
+    </div>
+  `;
+}
+
+function updateCalcChrono() {
+  const p = getPrec();
+  const dt = Math.max(1e-6, parseFloat(document.getElementById('ch-dt').value) || 0.04);
+  const x0 = parseFloat(document.getElementById('ch-x0').value) || 0;
+  const y0 = parseFloat(document.getElementById('ch-y0').value) || 0;
+  const x1 = parseFloat(document.getElementById('ch-x1').value) || 0;
+  const y1 = parseFloat(document.getElementById('ch-y1').value) || 0;
+  const x2 = parseFloat(document.getElementById('ch-x2').value) || 0;
+  const y2 = parseFloat(document.getElementById('ch-y2').value) || 0;
+
+  // Méthode centrée : M(i-1)M(i+1) / (2dt)
+  const vcx = (x2 - x0) / (2 * dt);
+  const vcy = (y2 - y0) / (2 * dt);
+  const vc = Math.hypot(vcx, vcy);
+
+  // Méthode avant : M(i)M(i+1) / dt
+  const vfx = (x2 - x1) / dt;
+  const vfy = (y2 - y1) / dt;
+  const vf = Math.hypot(vfx, vfy);
+
+  // Estimation accélération au point i : (v_avant - v_arriere) / dt
+  const vbx = (x1 - x0) / dt;
+  const vby = (y1 - y0) / dt;
+  const ax = (vfx - vbx) / dt;
+  const ay = (vfy - vby) / dt;
+  const aNorm = Math.hypot(ax, ay);
+
+  document.getElementById('ch-results').innerHTML = `
+    <div class="result-box">
+      <h4>Méthode centrée : vᵢ = Mᵢ₋₁Mᵢ₊₁ / (2·Δt)</h4>
+      <div class="result-grid">
+        <div class="res-item"><span>Composante vₓ</span><strong>${vcx.toFixed(p)} m/s</strong></div>
+        <div class="res-item"><span>Composante vᵧ</span><strong>${vcy.toFixed(p)} m/s</strong></div>
+        <div class="res-item"><span>Norme ||vᵢ||</span><strong>${vc.toFixed(p)} m/s</strong></div>
+      </div>
+    </div>
+    <div class="result-box">
+      <h4>Méthode avant (Python) : vᵢ = MᵢMᵢ₊₁ / Δt</h4>
+      <div class="result-grid">
+        <div class="res-item"><span>Composante vₓ</span><strong>${vfx.toFixed(p)} m/s</strong></div>
+        <div class="res-item"><span>Composante vᵧ</span><strong>${vfy.toFixed(p)} m/s</strong></div>
+        <div class="res-item"><span>Norme ||vᵢ||</span><strong>${vf.toFixed(p)} m/s</strong></div>
+      </div>
+    </div>
+    <div class="result-box">
+      <h4>Estimation de l'accélération aᵢ (différence seconde)</h4>
+      <div class="result-grid">
+        <div class="res-item"><span>aₓ = (xᵢ₊₁ - 2xᵢ + xᵢ₋₁)/Δt²</span><strong>${ax.toFixed(p)} m/s²</strong></div>
+        <div class="res-item"><span>aᵧ = (yᵢ₊₁ - 2yᵢ + yᵢ₋₁)/Δt²</span><strong>${ay.toFixed(p)} m/s²</strong></div>
+        <div class="res-item"><span>Norme ||aᵢ||</span><strong>${aNorm.toFixed(p)} m/s²</strong></div>
+      </div>
+    </div>
+  `;
+}
+
+function updateAllCalcs() {
+  updateCalcParabola();
+  updateCalcCircular();
+  updateCalcChrono();
+}
+
+document.querySelectorAll('#tab-calc input, #tab-calc select').forEach(el => {
+  el.addEventListener('input', updateAllCalcs);
+  el.addEventListener('change', updateAllCalcs);
+});
+
+/* ============================================================================
+   MODULE 4 : PRESETS INTERACTIFS DEPUIS LES FUN FACTS
+   ============================================================================ */
+window.loadPreset = function(preset) {
+  // Bascule vers l'onglet simulateur
+  document.querySelector('.tab-btn[data-tab="sim"]').click();
+
+  if (preset === 'shotput') {
+    document.querySelector('.mode-btn[data-mode="parabolic"]').click();
+    setSlider('p-v0', 14, 'p_v0', 'val-p-v0', ' m/s', 1);
+    setSlider('p-alpha', 42, 'p_alpha', 'val-p-alpha', '°', 0);
+    setSlider('p-y0', 2.1, 'p_y0', 'val-p-y0', ' m', 1);
+    setSlider('p-g', 9.81, 'p_g', 'val-p-g', ' m/s²', 2);
+  } else if (preset === 'moon') {
+    document.querySelector('.mode-btn[data-mode="parabolic"]').click();
+    setSlider('p-v0', 15, 'p_v0', 'val-p-v0', ' m/s', 1);
+    setSlider('p-alpha', 45, 'p_alpha', 'val-p-alpha', '°', 0);
+    setSlider('p-y0', 0, 'p_y0', 'val-p-y0', ' m', 1);
+    setSlider('p-g', 1.62, 'p_g', 'val-p-g', ' m/s²', 2);
+  } else if (preset === 'galileo') {
+    document.querySelector('.mode-btn[data-mode="parabolic"]').click();
+    setSlider('p-v0', 20, 'p_v0', 'val-p-v0', ' m/s', 1);
+    setSlider('p-alpha', 0, 'p_alpha', 'val-p-alpha', '°', 0);
+    setSlider('p-y0', 20, 'p_y0', 'val-p-y0', ' m', 1);
+    setSlider('p-g', 9.81, 'p_g', 'val-p-g', ' m/s²', 2);
+  } else if (preset === 'fighter') {
+    document.querySelector('.mode-btn[data-mode="circular"]').click();
+    setSlider('c-r', 10, 'c_r', 'val-c-r', ' m', 1);
+    setSlider('c-w0', 3.0, 'c_w0', 'val-c-w0', ' rad/s', 2);
+    setSlider('c-a', 0.0, 'c_a', 'val-c-a', ' rad/s²', 2);
+  } else if (preset === 'mrua') {
+    document.querySelector('.mode-btn[data-mode="rectilinear"]').click();
+    setSlider('r-x0', -10, 'r_x0', 'val-r-x0', ' m', 1);
+    setSlider('r-v0', 0, 'r_v0', 'val-r-v0', ' m/s', 1);
+    setSlider('r-ax', 8, 'r_ax', 'val-r-ax', ' m/s²', 1);
+  }
+
+  computeTMax();
+  simState.t = 0;
+  simState.playing = true;
+  document.getElementById('btn-play').textContent = '⏸ Pause';
+  renderAll();
+};
+
+function setSlider(id, val, prop, valId, unit, dec) {
+  simState[prop] = val;
+  document.getElementById(id).value = val;
+  document.getElementById(valId).textContent = val.toFixed(dec) + unit;
+}
+
+/* ============================================================================
+   INITIALISATION AU CHARGEMENT
+   ============================================================================ */
+window.addEventListener('resize', () => {
+  resizeAllCanvases();
+  renderAll();
+});
+
+window.onload = function() {
+  computeTMax();
+  resizeAllCanvases();
+  updateAllCalcs();
+  renderAll();
+  simState.lastFrameTime = performance.now();
+  requestAnimationFrame(animate);
+};
+</script>
+</body>
+</html>

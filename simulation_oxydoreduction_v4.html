@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulation Interactive : Oxydoréduction</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    
+    <!-- Babel pour compiler le JSX dans le navigateur -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* Animations */
+        @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes zoom-in { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .animate-in.fade-in { animation: fade-in 0.5s ease-out forwards; }
+        .animate-in.zoom-in { animation: zoom-in 0.5s ease-out forwards; }
+        
+        /* Pour les range inputs */
+        input[type=range] {
+            -webkit-appearance: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #2563eb;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        /* SVG Text Shadow pour lisibilité */
+        .svg-text {
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 font-sans">
+    
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- ICONS ---
+        const Icon = ({ children, className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                {children}
+            </svg>
+        );
+        const Play = ({ className }) => <Icon className={className}><polygon points="5 3 19 12 5 21 5 3"></polygon></Icon>;
+        const Pause = ({ className }) => <Icon className={className}><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></Icon>;
+        const RotateCcw = ({ className }) => <Icon className={className}><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></Icon>;
+        const BookOpen = ({ className }) => <Icon className={className}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></Icon>;
+        const Calculator = ({ className }) => <Icon className={className}><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line><line x1="8" y1="10" x2="8" y2="10.01"></line><line x1="12" y1="10" x2="12" y2="10.01"></line><line x1="16" y1="10" x2="16" y2="10.01"></line><line x1="8" y1="14" x2="8" y2="14.01"></line><line x1="12" y1="14" x2="12" y2="14.01"></line><line x1="8" y1="18" x2="8" y2="18.01"></line><line x1="12" y1="18" x2="12" y2="18.01"></line></Icon>;
+        const Target = ({ className }) => <Icon className={className}><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></Icon>;
+        const Beaker = ({ className }) => <Icon className={className}><path d="M4.5 3h15"></path><path d="M6 3v16a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V3"></path><path d="M6 14h12"></path></Icon>;
+        const Flame = ({ className }) => <Icon className={className}><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></Icon>;
+        const Clock = ({ className }) => <Icon className={className}><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></Icon>;
+        const Trophy = ({ className }) => <Icon className={className}><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"></path></Icon>;
+
+        // --- DONNÉES DES COUPLES REDOX MISES À JOUR ---
+        const REDOX_REACTIONS = [
+          {
+            id: 'daniell',
+            name: 'Zn / Cu²⁺',
+            context: "Pile Daniell (1836) et batteries usuelles",
+            description: "Le Zinc (Zn) métallique, très réducteur, cède spontanément 2 électrons aux ions Cuivre (Cu²⁺). On observe la lame de zinc se faire ronger (elle s'affine) et se recouvrir d'un dépôt poreux rouge-orangé de cuivre, tandis que la solution bleue se décolore. C'est le principe fondamental de génération d'électricité des piles !",
+            macroColors: { solutionStart: '#3b82f6', solutionEnd: '#e0f2fe', solidStart: '#94a3b8', solidEnd: '#b45309' },
+            particleColors: { solIon: '#3b82f6', solAt: '#ea580c', solidAt: '#64748b', solidIon: '#94a3b8' },
+            labels: { solIon: 'Cu²⁺', solAt: 'Cu', solidAt: 'Zn', solidIon: 'Zn²⁺' },
+            equation: {
+              demi1: { left: ['Cu²⁺', '2e⁻'], right: ['Cu'] },
+              demi2: { left: ['Zn'], right: ['Zn²⁺', '2e⁻'] },
+              bilan: { left: ['Cu²⁺', 'Zn'], right: ['Cu', 'Zn²⁺'] }
+            },
+            coefs: { d1_1: 1, d1_e: 2, d1_2: 1, d2_1: 1, d2_2: 1, d2_e: 2, b_1: 1, b_2: 1, b_3: 1, b_4: 1 }
+          },
+          {
+            id: 'argenture',
+            name: 'Cu / Ag⁺',
+            context: "Argenture, orfèvrerie et miroirs",
+            description: "Le cuivre (Cu) réduit les ions argent (Ag⁺) incolores pour former de magnifiques cristaux étincelants d'Argent métallique (l'Arbre de Diane). En contrepartie, le cuivre s'oxyde et libère des ions Cu²⁺ qui teintent la solution en bleu ! Très utilisé pour argenter des bijoux ou fabriquer le dos réfléchissant des miroirs.",
+            macroColors: { solutionStart: '#f8fafc', solutionEnd: '#3b82f6', solidStart: '#b45309', solidEnd: '#cbd5e1' },
+            particleColors: { solIon: '#94a3b8', solAt: '#f8fafc', solidAt: '#b45309', solidIon: '#3b82f6' },
+            labels: { solIon: 'Ag⁺', solAt: 'Ag', solidAt: 'Cu', solidIon: 'Cu²⁺' },
+            equation: {
+              demi1: { left: ['Ag⁺', 'e⁻'], right: ['Ag'] },
+              demi2: { left: ['Cu'], right: ['Cu²⁺', '2e⁻'] },
+              bilan: { left: ['2Ag⁺', 'Cu'], right: ['2Ag', 'Cu²⁺'] }
+            },
+            coefs: { d1_1: 1, d1_e: 1, d1_2: 1, d2_1: 1, d2_2: 1, d2_e: 2, b_1: 2, b_2: 1, b_3: 2, b_4: 1 }
+          },
+          {
+            id: 'titrage',
+            name: 'Fe²⁺ / MnO₄⁻',
+            context: "Dosages de labo et traitement des eaux",
+            description: "L'ion permanganate (MnO₄⁻), puissant oxydant violet, est versé sur des ions Fer II (Fe²⁺). La solution violette se décolore totalement au fur et à mesure que les ions réagissent. Cette disparition de couleur est très utilisée en labo pour titrer (doser) le fer, par exemple dans l'eau ou les médicaments contre l'anémie (Tardyferon) !",
+            macroColors: { solutionStart: '#d946ef', solutionEnd: '#fdf4ff', solidStart: '#cbd5e1', solidEnd: '#cbd5e1' },
+            particleColors: { solIon: '#d946ef', solAt: '#fbcfe8', solidAt: '#94a3b8', solidIon: '#f59e0b' },
+            labels: { solIon: 'MnO₄⁻', solAt: 'Mn²⁺', solidAt: 'Fe²⁺', solidIon: 'Fe³⁺' },
+            equation: {
+              demi1: { left: ['MnO₄⁻', '8H⁺', '5e⁻'], right: ['Mn²⁺', '4H₂O'] },
+              demi2: { left: ['Fe²⁺'], right: ['Fe³⁺', 'e⁻'] },
+              bilan: { left: ['MnO₄⁻', '8H⁺', '5Fe²⁺'], right: ['Mn²⁺', '4H₂O', '5Fe³⁺'] }
+            },
+            coefs: { d1_1: 1, d1_h: 8, d1_e: 5, d1_2: 1, d1_h2o: 4, d2_1: 1, d2_2: 1, d2_e: 1, b_1: 1, b_h: 8, b_2: 5, b_3: 1, b_h2o: 4, b_4: 5 }
+          }
+        ];
+
+        const App = () => {
+          const [activeTab, setActiveTab] = useState('exploration');
+          const [selectedReaction, setSelectedReaction] = useState(REDOX_REACTIONS[0]);
+
+          return (
+            <div className="min-h-screen bg-slate-50 font-sans text-slate-800">
+              <header className="bg-white border-b border-slate-200 sticky top-0 z-10">
+                <div className="max-w-6xl mx-auto px-4 md:px-8">
+                  <div className="py-6">
+                    <h1 className="text-2xl md:text-3xl font-extrabold text-slate-800 flex items-center gap-3">
+                      <Beaker className="w-8 h-8 text-blue-600" />
+                      L'Oxydoréduction Interactive
+                    </h1>
+                    <p className="mt-2 text-slate-600 font-medium">
+                      1ère Spécialité Physique-Chimie
+                    </p>
+                  </div>
+                  
+                  <div className="flex gap-2 overflow-x-auto pb-[-1px]">
+                    <TabButton active={activeTab === 'exploration'} onClick={() => setActiveTab('exploration')} icon={<Play className="w-4 h-4"/>} text="1. Exploration" />
+                    <TabButton active={activeTab === 'calcul'} onClick={() => setActiveTab('calcul')} icon={<Calculator className="w-4 h-4"/>} text="2. Calcul (Équilibrage)" />
+                    <TabButton active={activeTab === 'defi'} onClick={() => setActiveTab('defi')} icon={<Target className="w-4 h-4"/>} text="3. Défi (QCM)" />
+                  </div>
+                </div>
+              </header>
+
+              <main className="max-w-6xl mx-auto p-4 md:p-8 space-y-6">
+                <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row items-start md:items-center gap-4 justify-between">
+                  <div>
+                    <h2 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">Choisir un système chimique</h2>
+                    <div className="flex flex-wrap gap-2">
+                      {REDOX_REACTIONS.map(rx => (
+                        <button
+                          key={rx.id}
+                          onClick={() => setSelectedReaction(rx)}
+                          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${selectedReaction.id === rx.id ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                        >
+                          {rx.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="bg-blue-50 border border-blue-100 p-3 rounded-lg max-w-sm">
+                    <div className="text-xs font-bold text-blue-800 uppercase mb-1">Application courante</div>
+                    <div className="text-sm text-blue-900 font-medium">{selectedReaction.context}</div>
+                  </div>
+                </div>
+
+                {activeTab === 'exploration' && <ExplorationMode reaction={selectedReaction} />}
+                {activeTab === 'calcul' && <CalculMode reaction={selectedReaction} />}
+                {activeTab === 'defi' && <DefiMode />}
+              </main>
+            </div>
+          );
+        }
+
+        const TabButton = ({ active, onClick, icon, text }) => (
+          <button
+            onClick={onClick}
+            className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-colors whitespace-nowrap ${active ? 'border-blue-600 text-blue-700 bg-blue-50/50' : 'border-transparent text-slate-500 hover:text-slate-700 hover:bg-slate-50'}`}
+          >
+            {icon}
+            {text}
+          </button>
+        );
+
+        /* =========================================
+           MODE 1 : EXPLORATION AVANCÉE (MULTIPLE IONS + SWELLING)
+           ========================================= */
+        const ExplorationMode = ({ reaction }) => {
+          const [progress, setProgress] = useState(0);
+          const [isPlaying, setIsPlaying] = useState(false);
+
+          useEffect(() => {
+            setProgress(0);
+            setIsPlaying(false);
+          }, [reaction]);
+
+          useEffect(() => {
+            let interval;
+            if (isPlaying && progress < 100) {
+              interval = setInterval(() => setProgress(p => Math.min(100, p + 0.3)), 30); // Plus lent, plus d'étapes (0.3/30ms)
+            } else if (progress >= 100) {
+              setIsPlaying(false);
+            }
+            return () => clearInterval(interval);
+          }, [isPlaying, progress]);
+
+          // Calculs du gonflement (swelling)
+          const bulge = (progress / 100) * 18; // Max 18px de gonflement de chaque côté
+          const shrink = (progress / 100) * 6; // Max 6px de dissolution du métal central
+
+          return (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-in fade-in">
+              <div className="lg:col-span-7 flex flex-col gap-6">
+                <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                  <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <BookOpen className="w-5 h-5 text-blue-600" />
+                    Vues Macroscopique et Microscopique
+                  </h2>
+                  <div className="flex flex-col md:flex-row gap-6 items-center justify-center">
+                    
+                    {/* VUE MACROSCOPIQUE (Bécher Animé) */}
+                    <div className="w-48 h-64 flex-shrink-0 relative bg-slate-50 rounded-lg border border-slate-200 overflow-hidden">
+                      <svg viewBox="0 0 200 270" className="w-full h-full">
+                        
+                        {/* Liquide état initial */}
+                        <path d="M 42 100 Q 100 110 158 100 L 158 238 Q 158 240 156 240 L 44 240 Q 42 240 42 238 Z" fill={reaction.macroColors.solutionStart} />
+                        {/* Liquide état final (fade in par dessus) */}
+                        <path d="M 42 100 Q 100 110 158 100 L 158 238 Q 158 240 156 240 L 44 240 Q 42 240 42 238 Z" fill={reaction.macroColors.solutionEnd} opacity={progress / 100} />
+                        
+                        {/* Lame métallique (Solide Reactif - se dissout légèrement) */}
+                        <rect x={85 + shrink/2} y="20" width={30 - shrink} height="210" fill={reaction.macroColors.solidStart} rx="2" />
+                        
+                        {/* Dépôt métallique (Solide Produit - gonfle) */}
+                        <path 
+                          d={`M 85 110
+                              C ${85 - bulge} 130, ${85 - bulge} 190, 85 225
+                              C 100 ${225 + bulge/2}, 115 ${225 + bulge/2}, 115 225
+                              C ${115 + bulge} 190, ${115 + bulge} 130, 115 110
+                              C 100 115, 90 115, 85 110 Z`} 
+                          fill={reaction.macroColors.solidEnd} 
+                          opacity={Math.min(1, progress / 15)} /* Apparait très vite puis gonfle */
+                        />
+                        
+                        {/* Contours du Bécher */}
+                        <path d="M 40 20 L 40 220 Q 40 240 60 240 L 140 240 Q 160 240 160 220 L 160 20" fill="none" stroke="#cbd5e1" strokeWidth="4" strokeLinecap="round" />
+                      </svg>
+                    </div>
+
+                    {/* VUE MICROSCOPIQUE (Animation multi-particules) */}
+                    <div className="w-full max-w-sm aspect-[3/2] relative bg-slate-50 rounded-lg border border-slate-200 overflow-hidden">
+                       <MicroView progress={progress} labels={reaction.labels} colors={reaction.particleColors} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 flex flex-col gap-6">
+                <div className="bg-white p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col gap-5">
+                  <p className="text-slate-600 text-sm leading-relaxed text-justify">{reaction.description}</p>
+                  <div className="flex items-center gap-2">
+                    <button onClick={() => setIsPlaying(!isPlaying)} className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition-colors shadow-sm">
+                      {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+                      {isPlaying ? 'Pause' : 'Lecture'}
+                    </button>
+                    <button onClick={() => {setProgress(0); setIsPlaying(false)}} className="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-lg font-semibold transition-colors">
+                      <RotateCcw className="w-5 h-5" /> Reset
+                    </button>
+                  </div>
+                  <div className="w-full">
+                    <div className="flex justify-between text-xs font-bold text-slate-500 mb-2">
+                      <span>État Initial</span>
+                      <span>Avancement : {Math.round(progress)}%</span>
+                      <span>État Final</span>
+                    </div>
+                    <input 
+                      type="range" min="0" max="100" value={progress} 
+                      onChange={(e) => { setProgress(Number(e.target.value)); setIsPlaying(false); }}
+                      className="w-full h-3 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        const MicroView = ({ progress, labels, colors }) => {
+          const t = Math.min(1, progress / 100);
+          
+          // Essaim de particules : 5 atomes/ions s'échangeant
+          const particles = [
+            { id: 1, y1: 40,  y2: 70 },
+            { id: 2, y1: 85,  y2: 120 },
+            { id: 3, y1: 155, y2: 90 },
+            { id: 4, y1: 110, y2: 165 },
+            { id: 5, y1: 60,  y2: 30 }
+          ];
+
+          return (
+            <svg viewBox="0 0 300 200" className="w-full h-full">
+              <rect x="0" y="0" width="50" height="200" fill="#cbd5e1" />
+              <rect x="50" y="0" width="250" height="200" fill="#e0f2fe" opacity="0.3" />
+              
+              {particles.map((p, index) => {
+                 // On décale l'animation de chaque particule dans le temps pour un effet naturel
+                 let t_local = Math.max(0, Math.min(1, (t - index * 0.1) / 0.5));
+
+                 // Position Ion -> se rapproche du solide (gauche)
+                 const ionStartX = 230 + (index % 2) * 30; // 230 ou 260
+                 const ionTargetX = 65; 
+                 const p1X = ionStartX - (ionStartX - ionTargetX) * t_local;
+                 
+                 // Position Atome -> se dissout vers la solution (droite)
+                 const solidStartX = 15 + (index % 2) * 15; // 15 ou 30
+                 const solidTargetX = 180 + (index % 3) * 20;
+                 const p2X = solidStartX + (solidTargetX - solidStartX) * t_local;
+
+                 const isTransformed = t_local > 0.8;
+                 const isDissolved = t_local > 0.2;
+
+                 return (
+                   <g key={p.id}>
+                     {/* Ion de la solution devenant solide */}
+                     <circle cx={p1X} cy={p.y1} r="14" fill={isTransformed ? colors.solAt : colors.solIon} stroke="rgba(255,255,255,0.2)" strokeWidth="1" />
+                     <text x={p1X} y={p.y1+3} fontSize="9" textAnchor="middle" fill="#ffffff" fontWeight="bold" className="svg-text">
+                       {isTransformed ? labels.solAt : labels.solIon}
+                     </text>
+
+                     {/* Atome du métal se dissolvant */}
+                     <circle cx={p2X} cy={p.y2} r="14" fill={isDissolved ? colors.solidIon : colors.solidAt} stroke="rgba(0,0,0,0.1)" strokeWidth="1" />
+                     <text x={p2X} y={p.y2+3} fontSize="9" textAnchor="middle" fill="#ffffff" fontWeight="bold" className="svg-text">
+                       {isDissolved ? labels.solidIon : labels.solidAt}
+                     </text>
+                     
+                     {/* Électron(s) visible(s) pendant le croisement (0.3 à 0.7 de l'animation locale) */}
+                     {t_local > 0.3 && t_local < 0.7 && (
+                       <g>
+                         <circle cx={(p1X+p2X)/2} cy={(p.y1+p.y2)/2 - 12} r="6" fill="#facc15" />
+                         <text x={(p1X+p2X)/2} y={(p.y1+p.y2)/2 - 9} fontSize="8" textAnchor="middle" fill="#854d0e" fontWeight="bold">e⁻</text>
+                       </g>
+                     )}
+                   </g>
+                 );
+              })}
+
+              <text x="8" y="20" fontSize="11" fill="#475569" fontWeight="bold">Lame Métal</text>
+              <text x="240" y="20" fontSize="11" fill="#3b82f6" fontWeight="bold">Solution</text>
+            </svg>
+          );
+        };
+
+        /* =========================================
+           MODE 2 : DÉFI ÉQUATIONS
+           ========================================= */
+        const CalculMode = ({ reaction }) => {
+          const [answers, setAnswers] = useState({});
+          const [showResult, setShowResult] = useState(false);
+
+          useEffect(() => {
+            setAnswers({});
+            setShowResult(false);
+          }, [reaction]);
+
+          const handleChange = (key, val) => {
+            setAnswers(prev => ({ ...prev, [key]: parseInt(val) || '' }));
+            setShowResult(false);
+          };
+
+          const checkAnswers = () => {
+            setShowResult(true);
+          };
+
+          const isCorrect = (key) => answers[key] === reaction.coefs[key];
+
+          const InputBox = ({ k }) => (
+            <input 
+              type="number" min="1" max="10"
+              value={answers[k] || ''}
+              onChange={(e) => handleChange(k, e.target.value)}
+              className={`w-12 h-10 text-center font-bold text-lg rounded-md border-2 outline-none transition-colors ${
+                showResult 
+                  ? isCorrect(k) ? 'border-green-500 bg-green-50 text-green-700' : 'border-red-500 bg-red-50 text-red-700'
+                  : 'border-slate-300 focus:border-blue-500'
+              }`}
+            />
+          );
+
+          return (
+            <div className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 animate-in fade-in">
+              <h2 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+                <Target className="w-6 h-6 text-blue-600" />
+                Défi : Équilibrer les demi-équations et l'équation bilan
+              </h2>
+              
+              <div className="space-y-8 max-w-3xl mx-auto">
+                
+                {reaction.id !== 'titrage' ? (
+                  <>
+                    <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 flex items-center gap-4 flex-wrap justify-center text-xl font-mono">
+                      <InputBox k="d1_1" /> <span className="font-semibold text-slate-700">{reaction.equation.demi1.left[0]}</span>
+                      <span className="text-slate-400">+</span>
+                      <InputBox k="d1_e" /> <span className="font-semibold text-yellow-600">e⁻</span>
+                      <span className="text-slate-400 mx-2">⇌</span>
+                      <InputBox k="d1_2" /> <span className="font-semibold text-slate-700">{reaction.equation.demi1.right[0]}</span>
+                    </div>
+
+                    <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 flex items-center gap-4 flex-wrap justify-center text-xl font-mono">
+                      <InputBox k="d2_1" /> <span className="font-semibold text-slate-700">{reaction.equation.demi2.left[0]}</span>
+                      <span className="text-slate-400 mx-2">⇌</span>
+                      <InputBox k="d2_2" /> <span className="font-semibold text-slate-700">{reaction.equation.demi2.right[0]}</span>
+                      <span className="text-slate-400">+</span>
+                      <InputBox k="d2_e" /> <span className="font-semibold text-yellow-600">e⁻</span>
+                    </div>
+
+                    <div className="bg-blue-50/50 p-6 rounded-lg border-2 border-blue-200 flex items-center gap-4 flex-wrap justify-center text-xl font-mono mt-8">
+                      <div className="w-full text-center text-sm font-bold text-blue-800 uppercase tracking-wider mb-2 font-sans">Équation Bilan</div>
+                      <InputBox k="b_1" /> <span className="font-semibold text-slate-700">{reaction.equation.bilan.left[0]}</span>
+                      <span className="text-slate-400">+</span>
+                      <InputBox k="b_2" /> <span className="font-semibold text-slate-700">{reaction.equation.bilan.left[1]}</span>
+                      <span className="text-slate-400 mx-2">➔</span>
+                      <InputBox k="b_3" /> <span className="font-semibold text-slate-700">{reaction.equation.bilan.right[0]}</span>
+                      <span className="text-slate-400">+</span>
+                      <InputBox k="b_4" /> <span className="font-semibold text-slate-700">{reaction.equation.bilan.right[1]}</span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-center text-slate-500 py-10 italic border border-slate-200 rounded-xl bg-slate-50">
+                    <p className="font-bold mb-2">Equation complexe (Milieu Acide)</p>
+                    <p>(Interface de défi simplifiée. Essayez un autre couple pour tester l'équilibrage basique).</p>
+                  </div>
+                )}
+
+                {reaction.id !== 'titrage' && (
+                  <div className="flex justify-center mt-6">
+                    <button 
+                      onClick={checkAnswers}
+                      className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold text-lg shadow-sm transition-colors"
+                    >
+                      Vérifier mes réponses
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        };
+
+        /* =========================================
+           MODE 3 : DÉFI QCM
+           ========================================= */
+        const QCM_QUESTIONS = [
+          {
+            question: "Un oxydant est une espèce chimique capable de...",
+            options: ["Céder un ou plusieurs électrons", "Capter un ou plusieurs électrons", "Capter des protons", "Ne réagir avec rien"],
+            answer: 1
+          },
+          {
+            question: "Dans la pile Daniell (Zn / Cu²⁺), quelle réaction se produit à l'anode (pôle -) ?",
+            options: ["Oxydation du Zinc", "Réduction du Zinc", "Oxydation du Cuivre", "Réduction du Cuivre"],
+            answer: 0
+          },
+          {
+            question: "Lors d'une réduction, l'espèce chimique...",
+            options: ["Gagne des électrons", "Perd des électrons", "Change de couleur", "S'évapore"],
+            answer: 0
+          },
+          {
+            question: "Quel est le réducteur dans le couple Ag⁺ / Ag ?",
+            options: ["L'ion Ag⁺", "L'argent métallique Ag", "L'électron e⁻", "L'eau"],
+            answer: 1
+          },
+          {
+            question: "Quelle est l'application courante d'une réaction d'oxydoréduction ?",
+            options: ["La fusion de la glace", "Le fonctionnement des piles", "La dissolution du sel", "L'ébullition de l'eau"],
+            answer: 1
+          },
+          {
+            question: "L'équation : Fe²⁺ ⇌ Fe³⁺ + e⁻ représente...",
+            options: ["Une demi-équation d'oxydation", "Une demi-équation de réduction", "Une équation bilan", "Une réaction acido-basique"],
+            answer: 0
+          }
+        ];
+
+        const DefiMode = () => {
+          const [currentQ, setCurrentQ] = useState(0);
+          const [score, setScore] = useState(0);
+          const [winStreak, setWinStreak] = useState(0);
+          const [maxStreak, setMaxStreak] = useState(0);
+          const [timeLeft, setTimeLeft] = useState(20);
+          const [gameOver, setGameOver] = useState(false);
+          const [selectedAnswer, setSelectedAnswer] = useState(null);
+
+          useEffect(() => {
+            if (gameOver || selectedAnswer !== null) return;
+            if (timeLeft <= 0) {
+              handleAnswer(-1); 
+              return;
+            }
+            const timer = setInterval(() => setTimeLeft(prev => prev - 1), 1000);
+            return () => clearInterval(timer);
+          }, [timeLeft, gameOver, selectedAnswer]);
+
+          const handleAnswer = (idx) => {
+            setSelectedAnswer(idx);
+            const isCorrect = idx === QCM_QUESTIONS[currentQ].answer;
+            
+            setTimeout(() => {
+              if (isCorrect) {
+                setScore(s => s + 1);
+                setWinStreak(w => {
+                  const newStreak = w + 1;
+                  setMaxStreak(m => Math.max(m, newStreak));
+                  return newStreak;
+                });
+              } else {
+                setWinStreak(0);
+              }
+              
+              if (currentQ < QCM_QUESTIONS.length - 1) {
+                setCurrentQ(q => q + 1);
+                setTimeLeft(20);
+                setSelectedAnswer(null);
+              } else {
+                setGameOver(true);
+              }
+            }, 1500); 
+          };
+
+          const restart = () => {
+            setCurrentQ(0);
+            setScore(0);
+            setWinStreak(0);
+            setMaxStreak(0);
+            setTimeLeft(20);
+            setGameOver(false);
+            setSelectedAnswer(null);
+          };
+
+          if (gameOver) {
+            return (
+              <div className="bg-white p-8 rounded-xl shadow-sm border border-slate-200 text-center animate-in zoom-in max-w-2xl mx-auto">
+                <Trophy className="w-20 h-20 text-yellow-500 mx-auto mb-4" />
+                <h2 className="text-3xl font-extrabold text-slate-800 mb-2">Défi Terminé !</h2>
+                <p className="text-slate-600 text-lg mb-6">Voici votre bilan d'oxydoréduction :</p>
+                
+                <div className="grid grid-cols-2 gap-4 mb-8">
+                  <div className="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                    <div className="text-sm font-bold text-blue-800 uppercase">Score Final</div>
+                    <div className="text-3xl font-black text-blue-600">{score} / {QCM_QUESTIONS.length}</div>
+                  </div>
+                  <div className="bg-orange-50 p-4 rounded-lg border border-orange-100">
+                    <div className="text-sm font-bold text-orange-800 uppercase">Série Max</div>
+                    <div className="text-3xl font-black text-orange-600 flex justify-center items-center gap-2">
+                      <Flame className="w-6 h-6" /> {maxStreak}
+                    </div>
+                  </div>
+                </div>
+
+                <button onClick={restart} className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-bold text-lg shadow-sm transition-colors w-full">
+                  Rejouer le Défi
+                </button>
+              </div>
+            );
+          }
+
+          const q = QCM_QUESTIONS[currentQ];
+
+          return (
+            <div className="bg-white p-6 md:p-8 rounded-xl shadow-sm border border-slate-200 animate-in fade-in max-w-3xl mx-auto">
+              
+              <div className="flex justify-between items-center mb-6">
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-1.5 font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-lg">
+                    <Trophy className="w-5 h-5" /> Score: {score}
+                  </div>
+                  <div className={`flex items-center gap-1.5 font-bold px-3 py-1.5 rounded-lg transition-colors ${winStreak >= 3 ? 'text-orange-600 bg-orange-50 animate-pulse' : 'text-slate-600 bg-slate-50'}`}>
+                    <Flame className="w-5 h-5" /> Série: {winStreak}
+                  </div>
+                </div>
+                <div className="text-slate-500 font-bold">
+                  Question {currentQ + 1} / {QCM_QUESTIONS.length}
+                </div>
+              </div>
+
+              <div className="w-full bg-slate-100 h-3 rounded-full overflow-hidden mb-8 relative">
+                <div 
+                  className={`h-full transition-all duration-1000 ease-linear ${timeLeft <= 5 ? 'bg-red-500' : 'bg-blue-500'}`}
+                  style={{ width: `${(timeLeft / 20) * 100}%` }}
+                />
+                <Clock className={`absolute right-1 top-1/2 -translate-y-1/2 w-4 h-4 ${timeLeft <= 5 ? 'text-red-200' : 'text-blue-200'} opacity-50`} />
+              </div>
+
+              <h2 className="text-xl md:text-2xl font-extrabold text-slate-800 mb-8 text-center leading-tight">
+                {q.question}
+              </h2>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {q.options.map((opt, i) => {
+                  let btnClass = "bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:border-blue-300";
+                  
+                  if (selectedAnswer !== null) {
+                    if (i === q.answer) {
+                      btnClass = "bg-green-50 text-green-800 border-green-500 shadow-sm"; 
+                    } else if (i === selectedAnswer && selectedAnswer !== q.answer) {
+                      btnClass = "bg-red-50 text-red-800 border-red-500 shadow-sm"; 
+                    } else {
+                      btnClass = "bg-slate-50 text-slate-400 border-slate-100 opacity-50"; 
+                    }
+                  }
+
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => handleAnswer(i)}
+                      disabled={selectedAnswer !== null}
+                      className={`p-4 md:p-6 rounded-xl border-2 font-semibold text-left text-lg transition-all duration-300 disabled:cursor-not-allowed ${btnClass}`}
+                    >
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById("root"));
+        root.render(<App />);
+    </script>
+</body>
+</html>

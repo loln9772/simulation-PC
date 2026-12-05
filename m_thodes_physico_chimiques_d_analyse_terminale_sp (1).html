@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Méthodes Physico-Chimiques d'Analyse — Terminale Spé</title>
+<style>
+  /* =========================================================
+     DESIGN SYSTEM & VARIABLES (Zéro dépendance externe)
+     ========================================================= */
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-light: #eff6ff;
+    --indigo: #4f46e5;
+    --indigo-light: #eef2ff;
+    --emerald: #059669;
+    --emerald-light: #ecfdf5;
+    --amber: #d97706;
+    --amber-light: #fffbeb;
+    --rose: #e11d48;
+    --rose-light: #fff1f2;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    padding-bottom: 24px;
+  }
+
+  /* =========================================================
+     HEADER & NAVIGATION
+     ========================================================= */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0f766e 100%);
+    color: #fff;
+    padding: 18px 20px 14px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
+  }
+
+  .header-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+
+  .brand h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .brand p {
+    font-size: 0.82rem;
+    color: #cbd5e1;
+  }
+
+  .badge-level {
+    background: rgba(16, 185, 129, 0.2);
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    color: #a7f3d0;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  nav.tabs {
+    max-width: 1240px;
+    margin: 14px auto 0;
+    padding: 0 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tab-btn {
+    flex: 1 1 160px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  }
+
+  .tab-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    transform: translateY(-1px);
+  }
+
+  .tab-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+  }
+
+  /* =========================================================
+     LAYOUT & CARDS
+     ========================================================= */
+  main {
+    max-width: 1240px;
+    margin: 16px auto 0;
+    padding: 0 12px;
+  }
+
+  .tab-panel {
+    display: none;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .tab-panel.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .card-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* =========================================================
+     CONTROLS & INPUTS
+     ========================================================= */
+  .control-group {
+    margin-bottom: 14px;
+  }
+
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .control-val {
+    font-family: var(--mono);
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    cursor: pointer;
+    height: 6px;
+  }
+
+  select, input[type="number"] {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-family: var(--font);
+    font-size: 0.9rem;
+    background: #fff;
+    color: var(--text);
+  }
+
+  select:focus, input[type="number"]:focus {
+    outline: 2px solid var(--primary);
+    border-color: var(--primary);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-emerald { background: var(--emerald); color: #fff; }
+  .btn-emerald:hover { background: #047857; }
+  .btn-indigo { background: var(--indigo); color: #fff; }
+  .btn-indigo:hover { background: #4338ca; }
+  .btn-outline {
+    background: #fff;
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+  .btn-outline:hover { background: var(--surface-alt); border-color: var(--primary); color: var(--primary); }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: 14px;
+  }
+
+  .mode-btn {
+    padding: 7px 14px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .mode-btn.active {
+    background: var(--indigo);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+  }
+
+  /* =========================================================
+     CANVAS WRAPPERS & METRICS
+     ========================================================= */
+  .canvas-box {
+    position: relative;
+    width: 100%;
+    background: #fcfdff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .metric-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    text-align: center;
+  }
+
+  .metric-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .metric-value {
+    font-family: var(--mono);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin-top: 2px;
+  }
+
+  /* =========================================================
+     MATH & FORMULA BOXES
+     ========================================================= */
+  .formula-box {
+    background: var(--indigo-light);
+    border-left: 4px solid var(--indigo);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    margin-top: 14px;
+    font-size: 0.92rem;
+  }
+
+  .formula-title {
+    font-weight: 700;
+    color: var(--indigo);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+
+  .math {
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 1.08rem;
+    font-style: italic;
+    color: var(--text);
+  }
+
+  .math-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    font-size: 0.92em;
+  }
+
+  .frac-num {
+    border-bottom: 1.5px solid currentColor;
+    padding: 0 4px 1px;
+    line-height: 1.1;
+  }
+
+  .frac-den {
+    padding: 1px 4px 0;
+    line-height: 1.1;
+  }
+
+  /* =========================================================
+     FUN FACT & ALERT BOXES
+     ========================================================= */
+  .funfact-box {
+    background: var(--amber-light);
+    border: 1px solid #fde68a;
+    border-left: 4px solid var(--amber);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    margin-top: 14px;
+    font-size: 0.88rem;
+    color: #78350f;
+  }
+
+  .funfact-box strong {
+    color: #92400e;
+  }
+
+  .feedback-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.86rem;
+    font-weight: 600;
+    display: none;
+  }
+
+  .feedback-ok {
+    display: block;
+    background: var(--emerald-light);
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+  }
+
+  .feedback-err {
+    display: block;
+    background: var(--rose-light);
+    color: #9f1239;
+    border: 1px solid #fecdd3;
+  }
+
+  /* Color swatch row for Spectro */
+  .color-compare {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .swatch-card {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+
+  .swatch-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid rgba(0,0,0,0.12);
+    flex-shrink: 0;
+  }
+
+  /* Distribution bar for pH */
+  .dist-bar-wrap {
+    margin-top: 12px;
+  }
+  .dist-bar {
+    height: 24px;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    border: 1px solid var(--border-strong);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .dist-ah {
+    background: #ef4444;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: width 0.15s ease;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .dist-a {
+    background: #3b82f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: width 0.15s ease;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  /* Checkbox row */
+  .check-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 10px;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  .check-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  /* Calculator step output */
+  .calc-steps {
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    margin-top: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+
+  .calc-highlight {
+    color: #34d399;
+    font-weight: 700;
+  }
+
+  /* Table styling */
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    margin-top: 8px;
+  }
+  table.data-table th, table.data-table td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+  }
+  table.data-table th {
+    background: var(--surface-alt);
+    font-weight: 700;
+  }
+
+  /* Fun fact gallery cards */
+  .ff-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .ff-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+  }
+  .ff-icon {
+    font-size: 1.8rem;
+    margin-bottom: 8px;
+  }
+  .ff-card h4 {
+    font-size: 0.96rem;
+    margin-bottom: 6px;
+    color: var(--primary-dark);
+  }
+  .ff-card p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .pitfall-box {
+    background: var(--rose-light);
+    border-left: 4px solid var(--rose);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    margin-top: 10px;
+    font-size: 0.86rem;
+    color: #881337;
+  }
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     EN-TÊTE
+     ========================================================= -->
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">🧪</div>
+      <div>
+        <h1>Méthodes Physico-Chimiques d'Analyse</h1>
+        <p>Spectrophotométrie • Conductimétrie • pH-métrie &amp; Titrages</p>
+      </div>
+    </div>
+    <span class="badge-level">Terminale Spécialité Physique-Chimie</span>
+  </div>
+</header>
+
+<!-- =========================================================
+     NAVIGATION PAR ONGLETS
+     ========================================================= -->
+<nav class="tabs" role="tablist">
+  <button class="tab-btn active" data-tab="spectro" role="tab">🌈 Spectrophotométrie</button>
+  <button class="tab-btn" data-tab="conducti" role="tab">⚡ Conductimétrie</button>
+  <button class="tab-btn" data-tab="phmetrie" role="tab">🧫 pH-métrie &amp; Titrage</button>
+  <button class="tab-btn" data-tab="calc" role="tab">🧮 Calculateur de Précision</button>
+  <button class="tab-btn" data-tab="formules" role="tab">📚 Formules &amp; Fun Facts</button>
+</nav>
+
+<main>
+
+  <!-- =========================================================
+       ONGLET 1 : SPECTROPHOTOMÉTRIE
+       ========================================================= -->
+  <section id="tab-spectro" class="tab-panel active">
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header">
+        <div class="card-title">🔦 Banc de Spectrophotométrie UV-Visible (Loi de Beer-Lambert)</div>
+        <button class="btn btn-indigo" id="btn-spectro-mystery">🕵️ Tester un échantillon inconnu</button>
+      </div>
+      <div class="canvas-box" style="height:210px;">
+        <canvas id="cv-spectro-bench"></canvas>
+      </div>
+      <div class="metrics-row">
+        <div class="metric-box">
+          <div class="metric-label">Absorbance A</div>
+          <div class="metric-value" id="sp-val-A">0.000</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Transmittance T</div>
+          <div class="metric-value" id="sp-val-T">100.0 %</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Rapport I / I₀</div>
+          <div class="metric-value" id="sp-val-I">1.000</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Coeff. ε(λ)</div>
+          <div class="metric-value" id="sp-val-eps">0 L·mol⁻¹·cm⁻¹</div>
+        </div>
+      </div>
+
+      <!-- Zone défi échantillon inconnu -->
+      <div id="sp-mystery-box" style="display:none; margin-top:14px; padding:12px; background:var(--indigo-light); border:1px solid #c7d2fe; border-radius:8px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div>
+            <strong>🎯 Échantillon inconnu généré !</strong> Absorbance mesurée à λ<sub>max</sub> :
+            <span id="sp-mystery-A" style="font-family:var(--mono); font-weight:700; color:var(--indigo);"></span>.
+            Lis sa concentration sur la droite d'étalonnage :
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input type="number" id="sp-mystery-input" step="0.1" placeholder="C en mmol/L" style="width:130px;">
+            <button class="btn btn-emerald" id="btn-sp-check">Vérifier</button>
+            <button class="btn btn-outline" id="btn-sp-close-mystery">Fermer</button>
+          </div>
+        </div>
+        <div id="sp-mystery-feedback" class="feedback-box"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Panneau de contrôle -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🎛️ Paramètres expérimentaux</div>
+        </div>
+        <div class="control-group">
+          <div class="control-label"><span>Espèce chimique colorée en solution</span></div>
+          <select id="sp-species">
+            <option value="cu">Ions Cu²⁺ (bleu — λmax = 700 nm)</option>
+            <option value="mno4">Ions MnO₄⁻ (violet/magenta — λmax = 530 nm)</option>
+            <option value="i2">Diiode I₂ (jaune-brun — λmax = 450 nm)</option>
+            <option value="bpv">Bleu patenté V (bleu-vert — λmax = 640 nm)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Longueur d'onde λ du monochromateur</span>
+            <span class="control-val" id="sp-lbl-lambda">700 nm</span>
+          </div>
+          <input type="range" id="sp-lambda" min="400" max="750" step="5" value="700">
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-sp-lmax">🎯 Régler sur λ<sub>max</sub></button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Concentration molaire C</span>
+            <span class="control-val" id="sp-lbl-C">5.0 mmol/L</span>
+          </div>
+          <input type="range" id="sp-C" min="0" max="10" step="0.2" value="5.0">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Épaisseur de la cuve ℓ</span>
+            <span class="control-val" id="sp-lbl-l">1.0 cm</span>
+          </div>
+          <input type="range" id="sp-l" min="0.5" max="2.0" step="0.1" value="1.0">
+        </div>
+
+        <div class="color-compare">
+          <div class="swatch-card">
+            <div class="swatch-dot" id="sp-swatch-abs"></div>
+            <div>
+              <div style="font-weight:700;">Couleur absorbée (λ<sub>max</sub>)</div>
+              <div id="sp-txt-abs" style="color:var(--text-muted);">Rouge (700 nm)</div>
+            </div>
+          </div>
+          <div class="swatch-card">
+            <div class="swatch-dot" id="sp-swatch-perc"></div>
+            <div>
+              <div style="font-weight:700;">Couleur perçue (complémentaire)</div>
+              <div id="sp-txt-perc" style="color:var(--text-muted);">Bleu cyan</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="formula-box">
+          <div class="formula-title">Formules clés</div>
+          <div class="math-row">
+            <span class="math">A = ε<sub>λ</sub> · ℓ · C = k · C</span>
+            <span class="math">T = <span class="frac"><span class="frac-num">I</span><span class="frac-den">I₀</span></span></span>
+            <span class="math">A = −log(T)</span>
+          </div>
+        </div>
+
+        <div class="funfact-box">
+          <strong>💡 Fun Fact :</strong> La loi de Beer-Lambert sauve des vies chaque seconde ! L'<strong>oxymètre de pouls</strong> pincé au bout du doigt mesure l'absorbance du sang à deux longueurs d'onde (rouge et infrarouge) pour calculer la saturation en O₂. En astronomie, la même méthode analyse la lumière filtrée par l'atmosphère des <strong>exoplanètes</strong> !
+        </div>
+      </div>
+
+      <!-- Graphiques temps réel -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📈 Spectre d'absorption A = f(λ) &amp; Droite d'étalonnage A = f(C)</div>
+        </div>
+        <div class="canvas-box" style="height:215px; margin-bottom:14px;">
+          <canvas id="cv-spectro-spec"></canvas>
+        </div>
+        <div class="canvas-box" style="height:215px;">
+          <canvas id="cv-spectro-cal"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ONGLET 2 : CONDUCTIMÉTRIE
+       ========================================================= -->
+  <section id="tab-conducti" class="tab-panel">
+    <div class="mode-switch">
+      <button class="mode-btn active" id="btn-cond-modeA">Mode A : Loi de Kohlrausch (Ions en mouvement)</button>
+      <button class="mode-btn" id="btn-cond-modeB">Mode B : Titrage conductimétrique (HCl par NaOH)</button>
+    </div>
+
+    <!-- MODE A : KOHLRAUSCH -->
+    <div id="cond-panel-A">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚡ Cellule conductimétrique animée</div>
+          </div>
+          <div class="canvas-box" style="height:280px;">
+            <canvas id="cv-cond-ions"></canvas>
+          </div>
+          <div class="metrics-row">
+            <div class="metric-box">
+              <div class="metric-label">Conductivité σ (SI)</div>
+              <div class="metric-value" id="co-val-sigma-si">0.000 S·m⁻¹</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Conductivité σ</div>
+              <div class="metric-value" id="co-val-sigma-cm">0.00 mS·cm⁻¹</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Concentration [X]</div>
+              <div class="metric-value" id="co-val-molm3">0.0 mol·m⁻³</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🎛️ Électrolyte &amp; Contributions ioniques</div>
+          </div>
+          <div class="control-group">
+            <div class="control-label"><span>Solution électrolytique</span></div>
+            <select id="co-elec">
+              <option value="hcl">Acide chlorhydrique : H₃O⁺ + Cl⁻</option>
+              <option value="naoh">Soude : Na⁺ + HO⁻</option>
+              <option value="nacl">Eau salée : Na⁺ + Cl⁻</option>
+              <option value="kcl">Chlorure de potassium : K⁺ + Cl⁻</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <div class="control-label">
+              <span>Concentration C</span>
+              <span class="control-val" id="co-lbl-C">5.0 mmol/L</span>
+            </div>
+            <input type="range" id="co-C" min="0" max="20" step="0.5" value="5.0">
+          </div>
+
+          <div id="co-contrib-bars" style="margin-top:12px;"></div>
+
+          <div class="formula-box">
+            <div class="formula-title">Loi de Kohlrausch (solutions diluées)</div>
+            <div class="math-row">
+              <span class="math">σ = ∑ λ<sub>i</sub> · [X<sub>i</sub>]</span>
+              <span class="math">G = σ · <span class="frac"><span class="frac-num">S</span><span class="frac-den">L</span></span></span>
+            </div>
+            <div style="font-size:0.8rem; color:var(--rose); font-weight:600; margin-top:6px;">
+              ⚠️ Piège classique : [X<sub>i</sub>] doit être en <strong>mol·m⁻³</strong> (1 mmol/L = 1 mol·m⁻³ ; 1 mol/L = 1000 mol·m⁻³) !
+            </div>
+          </div>
+
+          <div class="funfact-box">
+            <strong>💡 Fun Fact (Mécanisme de Grotthuss) :</strong> Pourquoi H₃O⁺ (λ° = 35,0 mS·m²·mol⁻¹) est-il 7 fois plus rapide que Na⁺ ? En réalité, le proton H⁺ ne traverse pas toute l'eau : il saute de molécule d'eau en molécule d'eau par un effet domino ultra-rapide, comme un relais de seaux d'eau !
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODE B : TITRAGE CONDUCTIMETRIQUE -->
+    <div id="cond-panel-B" style="display:none;">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🧪 Burette &amp; Bécher (HCl 10 mL à 0,10 mol/L titré par NaOH 0,10 mol/L)</div>
+          </div>
+          <div class="canvas-box" style="height:260px;">
+            <canvas id="cv-cond-beaker"></canvas>
+          </div>
+          <div class="control-group" style="margin-top:12px;">
+            <div class="control-label">
+              <span>Volume de soude versé V<sub>b</sub></span>
+              <span class="control-val" id="cot-lbl-Vb">0.0 mL</span>
+            </div>
+            <input type="range" id="cot-Vb" min="0" max="25" step="0.5" value="0">
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-cot-drop">💧 +0,5 mL</button>
+            <button class="btn btn-emerald" id="btn-cot-auto">▶️ Auto</button>
+            <button class="btn btn-outline" id="btn-cot-reset">↺ Réinitialiser</button>
+          </div>
+          <div id="cot-explanation" style="margin-top:10px; font-size:0.85rem; padding:10px; background:var(--surface-alt); border-radius:8px; border:1px solid var(--border);"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📉 Courbe de titrage σ = f(V<sub>b</sub>)</div>
+          </div>
+          <div class="canvas-box" style="height:310px;">
+            <canvas id="cv-cond-graph"></canvas>
+          </div>
+          <div class="metrics-row">
+            <div class="metric-box">
+              <div class="metric-label">Conductivité σ</div>
+              <div class="metric-value" id="cot-val-sigma">0.00 mS·cm⁻¹</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Volume équivalent V<sub>E</sub></div>
+              <div class="metric-value" style="color:var(--emerald);">10.0 mL</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ONGLET 3 : pH-MÉTRIE & TITRAGE ACIDO-BASIQUE
+       ========================================================= -->
+  <section id="tab-phmetrie" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🧫 Dispositif de Titrage pH-métrique</div>
+        </div>
+        <div class="canvas-box" style="height:240px;">
+          <canvas id="cv-ph-beaker"></canvas>
+        </div>
+
+        <div class="control-group" style="margin-top:12px;">
+          <div class="control-label"><span>Système acido-basique</span></div>
+          <select id="ph-system">
+            <option value="strong">Acide fort (HCl) par Base forte (NaOH)</option>
+            <option value="weak">Acide faible (CH₃COOH, pKa = 4,8) par Base forte (NaOH)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Indicateur coloré (optionnel)</span></div>
+          <select id="ph-indicator">
+            <option value="none">Aucun (solution incolore)</option>
+            <option value="bbt">Bleu de bromothymol — BBT (6,0 – 7,6)</option>
+            <option value="phen">Phénolphtaléine (8,2 – 10,0)</option>
+            <option value="hel">Hélianthine (3,1 – 4,4)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Volume versé V<sub>b</sub></span>
+            <span class="control-val" id="ph-lbl-Vb">0.0 mL</span>
+          </div>
+          <input type="range" id="ph-Vb" min="0" max="25" step="0.2" value="0">
+        </div>
+
+        <div class="grid-3" style="margin-bottom:8px;">
+          <div>
+            <div class="control-label" style="font-size:0.78rem;"><span>C<sub>A</sub> (mol/L)</span><span id="ph-lbl-Ca">0.10</span></div>
+            <input type="range" id="ph-Ca" min="0.05" max="0.20" step="0.01" value="0.10">
+          </div>
+          <div>
+            <div class="control-label" style="font-size:0.78rem;"><span>V<sub>A</sub> (mL)</span><span id="ph-lbl-Va">10</span></div>
+            <input type="range" id="ph-Va" min="5" max="20" step="1" value="10">
+          </div>
+          <div>
+            <div class="control-label" style="font-size:0.78rem;"><span>C<sub>B</sub> (mol/L)</span><span id="ph-lbl-Cb">0.10</span></div>
+            <input type="range" id="ph-Cb" min="0.05" max="0.20" step="0.01" value="0.10">
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-emerald" id="btn-ph-auto">▶️ Lecture Auto</button>
+          <button class="btn btn-outline" id="btn-ph-reset">↺ Réinitialiser</button>
+        </div>
+
+        <div class="dist-bar-wrap">
+          <div style="font-size:0.8rem; font-weight:600; margin-bottom:4px; display:flex; justify-content:space-between;">
+            <span>Répartition des espèces en solution</span>
+            <span id="ph-dist-txt">100% AH / 0% A⁻</span>
+          </div>
+          <div class="dist-bar">
+            <div class="dist-ah" id="ph-bar-ah" style="width:100%;">AH</div>
+            <div class="dist-a" id="ph-bar-a" style="width:0%;">A⁻</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📈 Courbe de titrage pH = f(V<sub>b</sub>)</div>
+        </div>
+        <div class="canvas-box" style="height:310px;">
+          <canvas id="cv-ph-graph"></canvas>
+        </div>
+
+        <div class="check-row">
+          <label><input type="checkbox" id="ph-chk-deriv" checked> Dérivée dpH/dV<sub>b</sub></label>
+          <label><input type="checkbox" id="ph-chk-tang"> Tangentes parallèles</label>
+          <label><input type="checkbox" id="ph-chk-half" checked> Demi-équivalence (pH = pK<sub>a</sub>)</label>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-box">
+            <div class="metric-label">pH actuel</div>
+            <div class="metric-value" id="ph-val-ph">1.00</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Volume équivalent V<sub>E</sub></div>
+            <div class="metric-value" id="ph-val-ve" style="color:var(--emerald);">10.0 mL</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">pH à l'équivalence</div>
+            <div class="metric-value" id="ph-val-phe">7.00</div>
+          </div>
+        </div>
+
+        <div class="formula-box">
+          <div class="formula-title">Relations fondamentales</div>
+          <div class="math-row">
+            <span class="math">pH = −log(<span class="frac"><span class="frac-num">[H₃O⁺]</span><span class="frac-den">c°</span></span>)</span>
+            <span class="math">[H₃O⁺] = c° · 10<sup>−pH</sup></span>
+            <span class="math">C<sub>A</sub> · V<sub>A</sub> = C<sub>B</sub> · V<sub>E</sub></span>
+          </div>
+        </div>
+
+        <div class="funfact-box">
+          <strong>💡 Fun Fact :</strong> Le sang humain est une solution tampon naturelle dont le pH est maintenu avec une précision vitale entre <strong>7,35 et 7,45</strong> (grâce au couple CO₂,H₂O / HCO₃⁻). Un écart de seulement 0,4 unité de pH peut être fatal !
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ONGLET 4 : CALCULATEUR DE PRÉCISION
+       ========================================================= -->
+  <section id="tab-calc" class="tab-panel">
+    <div class="grid-3">
+      <!-- Module 1 : Beer-Lambert -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🌈 Module Beer-Lambert</div>
+        </div>
+        <div class="control-group">
+          <div class="control-label"><span>Grandeur à calculer</span></div>
+          <select id="calc-bl-target">
+            <option value="A">Absorbance A</option>
+            <option value="C">Concentration C (mol/L)</option>
+            <option value="eps">Coeff. ε (L·mol⁻¹·cm⁻¹)</option>
+            <option value="l">Épaisseur ℓ (cm)</option>
+          </select>
+        </div>
+        <div class="control-group" id="bl-grp-A" style="display:none;">
+          <div class="control-label"><span>Absorbance A (sans unité)</span></div>
+          <input type="number" id="calc-bl-A" step="any" value="0.65">
+        </div>
+        <div class="control-group" id="bl-grp-eps">
+          <div class="control-label"><span>ε (L·mol⁻¹·cm⁻¹)</span></div>
+          <input type="number" id="calc-bl-eps" step="any" value="2200">
+        </div>
+        <div class="control-group" id="bl-grp-l">
+          <div class="control-label"><span>Épaisseur ℓ (cm)</span></div>
+          <input type="number" id="calc-bl-l" step="any" value="1.0">
+        </div>
+        <div class="control-group" id="bl-grp-C">
+          <div class="control-label"><span>Concentration C (mol/L)</span></div>
+          <input type="number" id="calc-bl-C" step="any" value="0.0003">
+        </div>
+        <button class="btn btn-primary" style="width:100%;" id="btn-calc-bl">Calculer Beer-Lambert</button>
+        <div class="calc-steps" id="out-calc-bl">Résultat détaillé ici...</div>
+
+        <hr style="margin:14px 0; border:none; border-top:1px solid var(--border);">
+        <div style="font-weight:700; font-size:0.86rem; margin-bottom:8px;">Convertisseur A ↔ Transmittance T (%)</div>
+        <div style="display:flex; gap:8px;">
+          <input type="number" id="conv-A" step="0.01" placeholder="A (ex: 0.30)" value="0.30">
+          <input type="number" id="conv-T" step="0.1" placeholder="T (%)" value="50.12">
+        </div>
+      </div>
+
+      <!-- Module 2 : Kohlrausch -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⚡ Module Kohlrausch (σ)</div>
+        </div>
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">
+          Choisis jusqu'à 4 ions (λ° en mS·m²·mol⁻¹) et saisis leurs concentrations :
+        </div>
+        <div id="calc-kohl-rows"></div>
+        <div class="control-group" style="margin-top:8px;">
+          <div class="control-label"><span>Unité de saisie des concentrations</span></div>
+          <select id="calc-kohl-unit">
+            <option value="mmol">mmol/L (= mol·m⁻³)</option>
+            <option value="mol">mol/L (× 1000 → mol·m⁻³)</option>
+          </select>
+        </div>
+        <button class="btn btn-indigo" style="width:100%;" id="btn-calc-kohl">Calculer σ exact</button>
+        <div class="calc-steps" id="out-calc-kohl">Résultat détaillé ici...</div>
+      </div>
+
+      <!-- Module 3 : pH & Titrage + Incertitude -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🧫 Module pH &amp; Titrage</div>
+        </div>
+        <div style="font-weight:700; font-size:0.86rem; margin-bottom:6px;">Convertisseur pH ↔ [H₃O⁺] (mol/L)</div>
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <input type="number" id="conv-ph" step="0.01" placeholder="pH" value="2.50">
+          <input type="text" id="conv-h3o" placeholder="[H₃O⁺]" value="3.16e-3" style="width:100%; padding:8px; border:1px solid var(--border-strong); border-radius:8px; font-family:var(--mono);">
+        </div>
+
+        <hr style="margin:12px 0; border:none; border-top:1px solid var(--border);">
+        <div style="font-weight:700; font-size:0.86rem; margin-bottom:8px;">Titrage C<sub>A</sub> = (C<sub>B</sub> · V<sub>E</sub>) / V<sub>A</sub> &amp; Incertitude u(C<sub>A</sub>)</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <div>
+            <label style="font-size:0.76rem; font-weight:600;">C<sub>B</sub> (mol/L)</label>
+            <input type="number" id="ct-Cb" step="any" value="0.100">
+          </div>
+          <div>
+            <label style="font-size:0.76rem; font-weight:600;">u(C<sub>B</sub>) (mol/L)</label>
+            <input type="number" id="ct-uCb" step="any" value="0.001">
+          </div>
+          <div>
+            <label style="font-size:0.76rem; font-weight:600;">V<sub>E</sub> (mL)</label>
+            <input type="number" id="ct-Ve" step="any" value="12.4">
+          </div>
+          <div>
+            <label style="font-size:0.76rem; font-weight:600;">u(V<sub>E</sub>) (mL)</label>
+            <input type="number" id="ct-uVe" step="any" value="0.1">
+          </div>
+          <div>
+            <label style="font-size:0.76rem; font-weight:600;">V<sub>A</sub> (mL)</label>
+            <input type="number" id="ct-Va" step="any" value="10.0">
+          </div>
+          <div>
+            <label style="font-size:0.76rem; font-weight:600;">u(V<sub>A</sub>) (mL)</label>
+            <input type="number" id="ct-uVa" step="any" value="0.05">
+          </div>
+        </div>
+        <button class="btn btn-emerald" style="width:100%;" id="btn-calc-titr">Calculer C<sub>A</sub> et u(C<sub>A</sub>)</button>
+        <div class="calc-steps" id="out-calc-titr">Résultat détaillé ici...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ONGLET 5 : FORMULES & FUN FACTS
+       ========================================================= -->
+  <section id="tab-formules" class="tab-panel">
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header">
+        <div class="card-title">📋 Fiche de Révision Bac — Formules &amp; Pièges classiques</div>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Méthode</th>
+            <th>Formules essentielles</th>
+            <th>Unités SI / Usuelles</th>
+            <th>Pièges classiques du Bac</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Spectrophotométrie</strong></td>
+            <td><span class="math">A = ε<sub>λ</sub> · ℓ · C</span><br><span class="math">A = −log(I / I₀)</span></td>
+            <td>A : sans unité<br>ℓ : cm ; C : mol·L⁻¹<br>ε : L·mol⁻¹·cm⁻¹</td>
+            <td>Toujours régler le spectrophotomètre sur <strong>λ<sub>max</sub></strong> (maximum d'absorption) et faire le <strong>blanc</strong> avec le solvant. Valable uniquement pour solutions diluées (A &lt; 1,5 à 2).</td>
+          </tr>
+          <tr>
+            <td><strong>Conductimétrie</strong></td>
+            <td><span class="math">σ = ∑ λ<sub>i</sub> · [X<sub>i</sub>]</span><br><span class="math">G = σ · (S / L) = 1 / R</span></td>
+            <td>σ : S·m⁻¹<br>λ<sub>i</sub> : S·m²·mol⁻¹<br><strong>[X<sub>i</sub>] : mol·m⁻³</strong></td>
+            <td><strong>Conversion obligatoire :</strong> 1 mol·L⁻¹ = 1000 mol·m⁻³ ! Lors d'un titrage, ajouter un grand volume d'eau distillée dans le bécher pour négliger la <strong>dilution</strong> et obtenir des droites.</td>
+          </tr>
+          <tr>
+            <td><strong>pH-métrie &amp; Titrage</strong></td>
+            <td><span class="math">pH = −log([H₃O⁺]/c°)</span><br><span class="math">C<sub>A</sub>·V<sub>A</sub> = C<sub>B</sub>·V<sub>E</sub></span></td>
+            <td>pH : sans unité<br>c° = 1 mol·L⁻¹<br>V<sub>A</sub> et V<sub>E</sub> : même unité</td>
+            <td>La relation <span class="math">pH = −log(C)</span> n'est valable que pour un <strong>acide fort</strong> ! Pour un titrage colorimétrique, la zone de virage de l'indicateur doit contenir <strong>pH<sub>E</sub></strong>.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="pitfall-box">
+        <strong>🎯 Astuce Bac (Incertitude composée) :</strong> Pour un titrage <span class="math">C<sub>A</sub> = (C<sub>B</sub>·V<sub>E</sub>)/V<sub>A</sub></span>, l'incertitude relative est donnée par :
+        <span class="math">u(C<sub>A</sub>)/C<sub>A</sub> = √[ (u(C<sub>B</sub>)/C<sub>B</sub>)² + (u(V<sub>E</sub>)/V<sub>E</sub>)² + (u(V<sub>A</sub>)/V<sub>A</sub>)² ]</span>.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🌍 Galerie : 6 Fun Facts sur l'analyse chimique dans le monde réel</div>
+      </div>
+      <div class="grid-3" style="margin-bottom:0;">
+        <div class="ff-card">
+          <div class="ff-icon">🪐</div>
+          <h4>1. Des spectrophotomètres dans l'espace</h4>
+          <p>Le télescope spatial James Webb utilise la spectroscopie de transmission (le même principe que Beer-Lambert) pour détecter de la vapeur d'eau, du CO₂ et du méthane dans l'atmosphère d'exoplanètes situées à des centaines d'années-lumière.</p>
+        </div>
+        <div class="ff-card">
+          <div class="ff-icon">🩸</div>
+          <h4>2. L'oxymètre de pouls à l'hôpital</h4>
+          <p>L'hémoglobine oxygénée absorbe davantage l'infrarouge (940 nm) tandis que l'hémoglobine désoxygénée absorbe davantage le rouge (660 nm). Une simple pince lumineuse au doigt mesure ainsi votre taux d'oxygène sans prise de sang !</p>
+        </div>
+        <div class="ff-card">
+          <div class="ff-icon">⚡</div>
+          <h4>3. L'eau pure ne conduit pas le courant !</h4>
+          <p>L'eau ultra-pure utilisée dans l'industrie des puces électroniques a une conductivité minuscule (0,055 µS·cm⁻¹). Ce sont les ions dissous (Ca²⁺, Mg²⁺, Cl⁻...) qui rendent l'eau du robinet conductrice et dangereuse près des appareils électriques.</p>
+        </div>
+        <div class="ff-card">
+          <div class="ff-icon">🏊</div>
+          <h4>4. Le pH des piscines et les yeux rouges</h4>
+          <p>Les yeux rouges à la piscine ne viennent pas que du chlore ! Si le pH s'écarte de 7,2–7,4 (le pH de nos larmes), l'eau devient irritante et le chlore actif (HClO) se transforme en ions hypochlorite (ClO⁻) beaucoup moins désinfectants.</p>
+        </div>
+        <div class="ff-card">
+          <div class="ff-icon">🍷</div>
+          <h4>5. L'œnologie, reine des titrages</h4>
+          <p>Les vignerons pratiquent quotidiennement des titrages pH-métriques et conductimétriques pour doser l'acidité totale du raisin (acide tartrique) et le dioxyde de soufre (SO₂) afin de décider du jour parfait des vendanges.</p>
+        </div>
+        <div class="ff-card">
+          <div class="ff-icon">🌊</div>
+          <h4>6. Acidification des océans</h4>
+          <p>Depuis la révolution industrielle, le pH moyen des océans est passé de 8,2 à 8,1. Cela semble infime, mais comme le pH est une échelle logarithmique (−log), cela représente une hausse de près de <strong>30 %</strong> de la concentration en ions H₃O⁺ !</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* =========================================================
+   UTILITAIRES GÉNÉRAUX & GESTION CANVAS HD
+   ========================================================= */
+function setupCanvas(canvas) {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(260, Math.floor(rect.width));
+  const h = Math.max(160, Math.floor(rect.height));
+  if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+function wavelengthToRGB(wl) {
+  let r = 0, g = 0, b = 0;
+  if (wl >= 380 && wl < 440) { r = -(wl - 440) / 60; g = 0; b = 1; }
+  else if (wl >= 440 && wl < 490) { r = 0; g = (wl - 440) / 50; b = 1; }
+  else if (wl >= 490 && wl < 510) { r = 0; g = 1; b = -(wl - 510) / 20; }
+  else if (wl >= 510 && wl < 580) { r = (wl - 510) / 70; g = 1; b = 0; }
+  else if (wl >= 580 && wl < 645) { r = 1; g = -(wl - 645) / 65; b = 0; }
+  else if (wl >= 645 && wl <= 780) { r = 1; g = 0; b = 0; }
+  let factor = 1;
+  if (wl > 700) factor = Math.max(0.35, 1 - (wl - 700) / 100);
+  if (wl < 420) factor = Math.max(0.4, 0.4 + 0.6 * (wl - 380) / 40);
+  return `rgb(${Math.round(r * 255 * factor)}, ${Math.round(g * 255 * factor)}, ${Math.round(b * 255 * factor)})`;
+}
+
+function sciNotation(val, sig = 3) {
+  if (!isFinite(val)) return "—";
+  if (val === 0) return "0";
+  const abs = Math.abs(val);
+  if (abs >= 0.01 && abs < 10000) return Number(val.toPrecision(sig)).toString();
+  return val.toExponential(sig - 1);
+}
+
+/* =========================================================
+   NAVIGATION PAR ONGLETS
+   ========================================================= */
+let activeTab = 'spectro';
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    activeTab = btn.dataset.tab;
+    document.getElementById('tab-' + activeTab).classList.add('active');
+    // Redraw visible canvases
+    setTimeout(redrawAll, 30);
+  });
+});
+
+/* =========================================================
+   1. SPECTROPHOTOMÉTRIE
+   ========================================================= */
+const SPECTRO_SPECIES = {
+  cu:   { name: 'Ions Cu²⁺', lmax: 700, epsMax: 120, sigma: 75, rgb: [14, 165, 233], absName: 'Rouge (700 nm)', percName: 'Bleu cyan', absColor: '#ef4444', percColor: '#0ea5e9' },
+  mno4: { name: 'Ions MnO₄⁻', lmax: 530, epsMax: 220, sigma: 45, rgb: [192, 38, 211], absName: 'Vert (530 nm)', percName: 'Violet / Magenta', absColor: '#22c55e', percColor: '#c026d3' },
+  i2:   { name: 'Diiode I₂', lmax: 450, epsMax: 180, sigma: 55, rgb: [217, 119, 6], absName: 'Bleu-violet (450 nm)', percName: 'Jaune-brun', absColor: '#3b82f6', percColor: '#d97706' },
+  bpv:  { name: 'Bleu patenté V', lmax: 640, epsMax: 250, sigma: 38, rgb: [6, 182, 212], absName: 'Orange-rouge (640 nm)', percName: 'Bleu-vert', absColor: '#f97316', percColor: '#06b6d4' }
+};
+
+let spMysteryC = null;
+
+function getSpectroState() {
+  const key = document.getElementById('sp-species').value;
+  const sp = SPECTRO_SPECIES[key];
+  const lambda = parseFloat(document.getElementById('sp-lambda').value);
+  const C_mmol = parseFloat(document.getElementById('sp-C').value);
+  const l = parseFloat(document.getElementById('sp-l').value);
+  const eps = sp.epsMax * Math.exp(-0.5 * Math.pow((lambda - sp.lmax) / sp.sigma, 2));
+  const A = eps * l * (C_mmol / 1000);
+  const T = Math.pow(10, -A);
+  return { key, sp, lambda, C_mmol, l, eps, A, T };
+}
+
+function updateSpectro() {
+  const st = getSpectroState();
+  document.getElementById('sp-lbl-lambda').textContent = `${st.lambda} nm`;
+  document.getElementById('sp-lbl-C').textContent = `${st.C_mmol.toFixed(1)} mmol/L`;
+  document.getElementById('sp-lbl-l').textContent = `${st.l.toFixed(1)} cm`;
+
+  document.getElementById('sp-val-A').textContent = st.A.toFixed(3);
+  document.getElementById('sp-val-T').textContent = (st.T * 100).toFixed(1) + ' %';
+  document.getElementById('sp-val-I').textContent = st.T.toFixed(3);
+  document.getElementById('sp-val-eps').textContent = `${Math.round(st.eps)} L·mol⁻¹·cm⁻¹`;
+
+  document.getElementById('sp-swatch-abs').style.background = st.sp.absColor;
+  document.getElementById('sp-txt-abs').textContent = st.sp.absName;
+  document.getElementById('sp-swatch-perc').style.background = st.sp.percColor;
+  document.getElementById('sp-txt-perc').textContent = st.sp.percName;
+
+  drawSpectroBench(st);
+  drawSpectroSpectrum(st);
+  drawSpectroCalibration(st);
+}
+
+function drawSpectroBench(st) {
+  const canvas = document.getElementById('cv-spectro-bench');
+  const { ctx, w, h } = setupCanvas(canvas);
+  ctx.clearRect(0, 0, w, h);
+
+  const midY = h * 0.52;
+  const xSource = w * 0.08;
+  const xMono = w * 0.30;
+  const xCuv = w * 0.58;
+  const xDet = w * 0.86;
+
+  // White beam: Source -> Monochromator
+  const gradW = ctx.createLinearGradient(xSource, midY, xMono, midY);
+  gradW.addColorStop(0, '#fef08a');
+  gradW.addColorStop(1, '#e2e8f0');
+  ctx.fillStyle = gradW;
+  ctx.fillRect(xSource + 20, midY - 12, xMono - xSource - 20, 24);
+
+  // Colored beam I0: Monochromator -> Cuvette
+  const beamCol = wavelengthToRGB(st.lambda);
+  const cuvW = 28 + st.l * 24;
+  ctx.fillStyle = beamCol;
+  ctx.globalAlpha = 0.85;
+  ctx.fillRect(xMono + 22, midY - 10, (xCuv - cuvW / 2) - (xMono + 22), 20);
+
+  // Transmitted beam I: Cuvette -> Detector
+  ctx.globalAlpha = Math.max(0.08, st.T * 0.9);
+  ctx.fillRect(xCuv + cuvW / 2, midY - 10, (xDet - 24) - (xCuv + cuvW / 2), 20);
+  ctx.globalAlpha = 1;
+
+  // Source lamp
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(xSource - 24, midY - 26, 44, 52);
+  ctx.beginPath();
+  ctx.arc(xSource + 14, midY, 14, 0, Math.PI * 2);
+  ctx.fillStyle = '#fde047';
+  ctx.fill();
+  ctx.fillStyle = '#0f172a';
+  ctx.font = '600 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Source blanche', xSource, midY + 46);
+
+  // Monochromator (Prism)
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(xMono - 24, midY - 32, 48, 64);
+  ctx.beginPath();
+  ctx.moveTo(xMono, midY - 18);
+  ctx.lineTo(xMono - 15, midY + 14);
+  ctx.lineTo(xMono + 15, midY + 14);
+  ctx.closePath();
+  ctx.fillStyle = beamCol;
+  ctx.fill();
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText(`Monochromateur`, xMono, midY + 46);
+  ctx.fillStyle = '#475569';
+  ctx.fillText(`λ = ${st.lambda} nm`, xMono, midY + 60);
+
+  // Cuvette
+  const [r, g, b] = st.sp.rgb;
+  const alphaSol = Math.min(0.88, 0.08 + (st.C_mmol / 10) * 0.78);
+  ctx.fillStyle = `rgba(${r},${g},${b},${alphaSol})`;
+  ctx.fillRect(xCuv - cuvW / 2, midY - 34, cuvW, 74);
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(xCuv - cuvW / 2, midY - 38, cuvW, 78);
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText(`Cuve (ℓ = ${st.l.toFixed(1)} cm)`, xCuv, midY + 56);
+  ctx.fillStyle = '#475569';
+  ctx.fillText(`C = ${st.C_mmol.toFixed(1)} mmol/L`, xCuv, midY + 70);
+
+  // Detector
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(xDet - 24, midY - 30, 56, 60);
+  ctx.fillStyle = '#10b981';
+  ctx.font = '700 13px monospace';
+  ctx.fillText(`A=${st.A.toFixed(2)}`, xDet + 4, midY + 4);
+  ctx.fillStyle = '#0f172a';
+  ctx.font = '600 11px sans-serif';
+  ctx.fillText('Détecteur', xDet + 4, midY + 46);
+
+  // Labels I0 and I
+  ctx.fillStyle = '#0f172a';
+  ctx.font = '700 12px sans-serif';
+  ctx.fillText('I₀', (xMono + xCuv - cuvW / 2) / 2, midY - 18);
+  ctx.fillText(`I (${(st.T * 100).toFixed(0)}%)`, (xCuv + cuvW / 2 + xDet - 24) / 2, midY - 18);
+}
+
+function drawSpectroSpectrum(st) {
+  const canvas = document.getElementById('cv-spectro-spec');
+  const { ctx, w, h } = setupCanvas(canvas);
+  ctx.clearRect(0, 0, w, h);
+
+  const pad = { l: 46, r: 16, t: 22, b: 32 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+
+  // Rainbow strip at bottom
+  for (let i = 0; i < pw; i += 2) {
+    const wl = 400 + (i / pw) * 350;
+    ctx.fillStyle = wavelengthToRGB(wl);
+    ctx.fillRect(pad.l + i, pad.t + ph, 2, 5);
+  }
+
+  // Axes
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t);
+  ctx.lineTo(pad.l, pad.t + ph);
+  ctx.lineTo(pad.l + pw, pad.t + ph);
+  ctx.stroke();
+
+  const maxA = 2.5;
+  // Curve
+  ctx.beginPath();
+  for (let wl = 400; wl <= 750; wl += 2) {
+    const eps = st.sp.epsMax * Math.exp(-0.5 * Math.pow((wl - st.sp.lmax) / st.sp.sigma, 2));
+    const A = Math.min(maxA, eps * st.l * (st.C_mmol / 1000));
+    const x = pad.l + ((wl - 400) / 350) * pw;
+    const y = pad.t + ph - (A / maxA) * ph;
+    if (wl === 400) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = st.sp.percColor;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Current lambda marker
+  const cx = pad.l + ((st.lambda - 400) / 350) * pw;
+  const cy = pad.t + ph - (Math.min(maxA, st.A) / maxA) * ph;
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = '#334155';
+  ctx.beginPath();
+  ctx.moveTo(cx, pad.t);
+  ctx.lineTo(cx, pad.t + ph);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+  ctx.fillStyle = wavelengthToRGB(st.lambda);
+  ctx.fill();
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Labels
+  ctx.fillStyle = '#0f172a';
+  ctx.font = '700 11px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('Spectre d\'absorption A = f(λ)', pad.l + 6, pad.t + 10);
+  ctx.textAlign = 'center';
+  ctx.font = '10px sans-serif';
+  [400, 500, 600, 700].forEach(wl => {
+    const x = pad.l + ((wl - 400) / 350) * pw;
+    ctx.fillText(wl + ' nm', x, h - 8);
+  });
+}
+
+function drawSpectroCalibration(st) {
+  const canvas = document.getElementById('cv-spectro-cal');
+  const { ctx, w, h } = setupCanvas(canvas);
+  ctx.clearRect(0, 0, w, h);
+
+  const pad = { l: 46, r: 16, t: 22, b: 32 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+
+  // Axes
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t);
+  ctx.lineTo(pad.l, pad.t + ph);
+  ctx.lineTo(pad.l + pw, pad.t + ph);
+  ctx.stroke();
+
+  const k = st.eps * st.l / 1000; // A per mmol/L
+  const maxA = Math.max(2.0, k * 10 * 1.1);
+
+  // Line A = k * C
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t + ph);
+  const yEnd = pad.t + ph - ((k * 10) / maxA) * ph;
+  ctx.lineTo(pad.l + pw, yEnd);
+  ctx.strokeStyle = '#2563eb';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Current C point
+  const px = pad.l + (st.C_mmol / 10) * pw;
+  const py = pad.t + ph - (st.A / maxA) * ph;
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = '#94a3b8';
+  ctx.beginPath();
+  ctx.moveTo(pad.l, py);
+  ctx.lineTo(px, py);
+  ctx.lineTo(px, pad.t + ph);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.beginPath();
+  ctx.arc(px, py, 5, 0, Math.PI * 2);
+  ctx.fillStyle = '#2563eb';
+  ctx.fill();
+
+  // Mystery point if active
+  if (spMysteryC !== null) {
+    const mA = k * spMysteryC;
+    const mx = pad.l + (spMysteryC / 10) * pw;
+    const my = pad.t + ph - (mA / maxA) * ph;
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = '#e11d48';
+    ctx.beginPath();
+    ctx.moveTo(pad.l, my);
+    ctx.lineTo(mx, my);
+    ctx.lineTo(mx, pad.t + ph);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.beginPath();
+    ctx.arc(mx, my, 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#e11d48';
+    ctx.fill();
+  }
+
+  ctx.fillStyle = '#0f172a';
+  ctx.font = '700 11px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`Droite d'étalonnage A = k·C (k = ${k.toFixed(3)} L·mmol⁻¹)`, pad.l + 6, pad.t + 10);
+  ctx.textAlign = 'center';
+  ctx.font = '10px sans-serif';
+  [0, 2, 4, 6, 8, 10].forEach(c => {
+    const x = pad.l + (c / 10) * pw;
+    ctx.fillText(c + ' mM', x, h - 8);
+  });
+}
+
+['sp-species', 'sp-lambda', 'sp-C', 'sp-l'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updateSpectro);
+});
+document.getElementById('btn-sp-lmax').addEventListener('click', () => {
+  const sp = SPECTRO_SPECIES[document.getElementById('sp-species').value];
+  document.getElementById('sp-lambda').value = sp.lmax;
+  updateSpectro();
+});
+document.getElementById('btn-spectro-mystery').addEventListener('click', () => {
+  const sp = SPECTRO_SPECIES[document.getElementById('sp-species').value];
+  document.getElementById('sp-lambda').value = sp.lmax;
+  spMysteryC = +(1.5 + Math.random() * 7.5).toFixed(1);
+  const st = getSpectroState();
+  const mA = (st.eps * st.l / 1000) * spMysteryC;
+  document.getElementById('sp-mystery-A').textContent = mA.toFixed(3);
+  document.getElementById('sp-mystery-box').style.display = 'block';
+  document.getElementById('sp-mystery-feedback').className = 'feedback-box';
+  document.getElementById('sp-mystery-input').value = '';
+  updateSpectro();
+});
+document.getElementById('btn-sp-check').addEventListener('click', () => {
+  const guess = parseFloat(document.getElementById('sp-mystery-input').value);
+  const fb = document.getElementById('sp-mystery-feedback');
+  if (isNaN(guess)) return;
+  if (Math.abs(guess - spMysteryC) <= 0.4) {
+    fb.className = 'feedback-box feedback-ok';
+    fb.textContent = `✅ Bravo ! La concentration exacte est bien ${spMysteryC.toFixed(1)} mmol/L.`;
+  } else {
+    fb.className = 'feedback-box feedback-err';
+    fb.textContent = `❌ Pas tout à fait (écart > 0,4 mmol/L). Lis l'abscisse du point rouge sur la droite d'étalonnage !`;
+  }
+});
+document.getElementById('btn-sp-close-mystery').addEventListener('click', () => {
+  spMysteryC = null;
+  document.getElementById('sp-mystery-box').style.display = 'none';
+  updateSpectro();
+});
+
+/* =========================================================
+   2. CONDUCTIMÉTRIE (KOHLRAUSCH + TITRAGE)
+   ========================================================= */
+const ELECTROLYTES = {
+  hcl:  { cat: { sym: 'H₃O⁺', l: 35.0, col: '#ef4444' }, ani: { sym: 'Cl⁻', l: 7.63, col: '#10b981' } },
+  naoh: { cat: { sym: 'Na⁺',  l: 5.01, col: '#f59e0b' }, ani: { sym: 'HO⁻', l: 19.8, col: '#3b82f6' } },
+  nacl: { cat: { sym: 'Na⁺',  l: 5.01, col: '#f59e0b' }, ani: { sym: 'Cl⁻', l: 7.63, col: '#10b981' } },
+  kcl:  { cat: { sym: 'K⁺',   l: 7.35, col: '#8b5cf6' }, ani: { sym: 'Cl⁻', l: 7.63, col: '#10b981' } }
+};
+
+let condMode = 'A';
+let ionParticles = [];
+
+function initIonParticles() {
+  ionParticles = [];
+  for (let i = 0; i < 40; i++) {
+    ionParticles.push({
+      x: Math.random(),
+      y: 0.12 + Math.random() * 0.76,
+      type: i % 2 === 0 ? 'cat' : 'ani'
+    });
+  }
+}
+initIonParticles();
+
+function updateCondModeA() {
+  const key = document.getElementById('co-elec').value;
+  const el = ELECTROLYTES[key];
+  const C_mmol = parseFloat(document.getElementById('co-C').value);
+  document.getElementById('co-lbl-C').textContent = `${C_mmol.toFixed(1)} mmol/L`;
+
+  // C in mol/m3 = C_mmol
+  const sigma_cat = (el.cat.l * 1e-3) * C_mmol; // S/m
+  const sigma_ani = (el.ani.l * 1e-3) * C_mmol; // S/m
+  const sigma = sigma_cat + sigma_ani;
+
+  document.getElementById('co-val-sigma-si').textContent = `${sigma.toFixed(3)} S·m⁻¹`;
+  document.getElementById('co-val-sigma-cm').textContent = `${(sigma * 10).toFixed(2)} mS·cm⁻¹`;
+  document.getElementById('co-val-molm3').textContent = `${C_mmol.toFixed(1)} mol·m⁻³`;
+
+  const tot = el.cat.l + el.ani.l;
+  const pCat = Math.round((el.cat.l / tot) * 100);
+  const pAni = 100 - pCat;
+  document.getElementById('co-contrib-bars').innerHTML = `
+    <div style="font-size:0.82rem; font-weight:600; margin-bottom:4px;">Contribution des ions à σ :</div>
+    <div style="display:flex; height:22px; border-radius:999px; overflow:hidden; font-size:0.74rem; font-weight:700; color:#fff;">
+      <div style="width:${pCat}%; background:${el.cat.col}; display:flex; align-items:center; justify-content:center;">${el.cat.sym} (${pCat}%)</div>
+      <div style="width:${pAni}%; background:${el.ani.col}; display:flex; align-items:center; justify-content:center;">${el.ani.sym} (${pAni}%)</div>
+    </div>
+    <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">
+      λ°(${el.cat.sym}) = ${el.cat.l} mS·m²·mol⁻¹ &nbsp;|&nbsp; λ°(${el.ani.sym}) = ${el.ani.l} mS·m²·mol⁻¹
+    </div>
+  `;
+}
+
+function animateConductiIons() {
+  if (activeTab === 'conducti' && condMode === 'A') {
+    const canvas = document.getElementById('cv-cond-ions');
+    const { ctx, w, h } = setupCanvas(canvas);
+    ctx.clearRect(0, 0, w, h);
+
+    const el = ELECTROLYTES[document.getElementById('co-elec').value];
+    const C_mmol = parseFloat(document.getElementById('co-C').value);
+    const activeCount = Math.round((C_mmol / 20) * ionParticles.length);
+
+    // Electrodes
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(14, 24, 16, h - 48);
+    ctx.fillRect(w - 30, 24, 16, h - 48);
+    ctx.fillStyle = '#fff';
+    ctx.font = '700 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('−', 22, h / 2 + 4);
+    ctx.fillText('+', w - 22, h / 2 + 4);
+
+    // Move & draw ions
+    for (let i = 0; i < activeCount; i++) {
+      const p = ionParticles[i];
+      const info = p.type === 'cat' ? el.cat : el.ani;
+      const dir = p.type === 'cat' ? -1 : 1; // cations toward -, anions toward +
+      const speed = (info.l / 35.0) * 0.0085;
+      p.x += dir * speed;
+      if (p.x < 0.08) p.x = 0.92;
+      if (p.x > 0.92) p.x = 0.08;
+
+      const px = p.x * w;
+      const py = p.y * h;
+      ctx.beginPath();
+      ctx.arc(px, py, 12, 0, Math.PI * 2);
+      ctx.fillStyle = info.col;
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = '700 9px sans-serif';
+      ctx.fillText(info.sym, px, py + 3);
+    }
+  }
+  requestAnimationFrame(animateConductiIons);
+}
+
+// Mode B : Titrage conductimétrique (10 mL HCl 0.10 M par NaOH 0.10 M dans 100 mL d'eau)
+let cotAutoTimer = null;
+function calcCondTitrSigma(Vb) {
+  // V0 = 100 mL total initial (dilution négligée ou prise en compte légère)
+  const Va = 10, Ca = 0.10, Cb = 0.10;
+  const Ve = 10.0;
+  const Vtot = 100 + Vb; // mL
+  const nCl = Va * Ca; // mmol
+  const nNa = Vb * Cb;
+  const nH3O = Math.max(0, Va * Ca - Vb * Cb);
+  const nHO = Math.max(0, Vb * Cb - Va * Ca);
+  // concentrations in mol/m3 = (n in mmol / Vtot in mL) * 1000
+  const f = 1000 / Vtot;
+  const sigma_Sm = (35.0 * nH3O + 7.63 * nCl + 5.01 * nNa + 19.8 * nHO) * f * 1e-3;
+  return { sigma_mScm: sigma_Sm * 10, nH3O, nCl, nNa, nHO, Ve };
+}
+
+function updateCondModeB() {
+  const Vb = parseFloat(document.getElementById('cot-Vb').value);
+  document.getElementById('cot-lbl-Vb').textContent = `${Vb.toFixed(1)} mL`;
+  const res = calcCondTitrSigma(Vb);
+  document.getElementById('cot-val-sigma').textContent = `${res.sigma_mScm.toFixed(2)} mS·cm⁻¹`;
+
+  const exp = document.getElementById('cot-explanation');
+  if (Vb < res.Ve) {
+    exp.innerHTML = `<strong>Avant l'équivalence (V<sub>b</sub> &lt; V<sub>E</sub>) :</strong> Les ions très conducteurs <strong>H₃O⁺</strong> (λ°=35,0) sont remplacés par des ions <strong>Na⁺</strong> (λ°=5,01) beaucoup moins conducteurs → <strong>σ diminue</strong>.`;
+  } else if (Math.abs(Vb - res.Ve) < 0.01) {
+    exp.innerHTML = `<strong>🎯 À l'équivalence (V<sub>b</sub> = V<sub>E</sub> = 10,0 mL) :</strong> Tous les ions H₃O⁺ ont été consommés. Il ne reste que Na⁺ et Cl⁻ : la conductivité passe par un <strong>minimum</strong>.`;
+  } else {
+    exp.innerHTML = `<strong>Après l'équivalence (V<sub>b</sub> &gt; V<sub>E</sub>) :</strong> On ajoute des ions <strong>Na⁺</strong> et <strong>HO⁻</strong> (λ°=19,8) en excès → <strong>σ augmente</strong>.`;
+  }
+
+  drawCondBeaker(Vb, res);
+  drawCondGraph(Vb);
+}
+
+function drawCondBeaker(Vb, res) {
+  const canvas = document.getElementById('cv-cond-beaker');
+  const { ctx, w, h } = setupCanvas(canvas);
+  ctx.clearRect(0, 0, w, h);
+
+  const cx = w * 0.5;
+  // Burette
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(cx - 10, 10, 20, 75);
+  const bFill = Math.max(5, 65 * (1 - Vb / 25));
+  ctx.fillStyle = '#93c5fd';
+  ctx.fillRect(cx - 8, 83 - bFill, 16, bFill);
+  ctx.fillStyle = '#0f172a';
+  ctx.font = '600 10px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('NaOH (0,10 M)', cx + 16, 45);
+
+  // Beaker
+  const bw = 150, bh = 120, bx = cx - bw / 2, by = h - bh - 16;
+  ctx.fillStyle = '#eff6ff';
+  ctx.fillRect(bx, by + 24, bw, bh - 24);
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(bx, by);
+  ctx.lineTo(bx, by + bh);
+  ctx.lineTo(bx + bw, by + bh);
+  ctx.lineTo(bx + bw, by);
+  ctx.stroke();
+
+  // Draw symbolic ions inside beaker
+  const drawBadges = (sym, count, col, rowY) => {
+    const n = Math.min(6, Math.ceil(count * 5));
+    for (let i = 0; i < n; i++) {
+      const ix = bx + 20 + i * 22;
+      ctx.beginPath();
+      ctx.arc(ix, rowY, 9, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = '700 7.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(sym, ix, rowY + 2.5);
+    }
+  };
+  drawBadges('H₃O⁺', res.nH3O, '#ef4444', by + 44);
+  drawBadges('Cl⁻',  res.nCl,  '#10b981', by + 68);
+  drawBadges('Na⁺',  res.nNa,  '#f59e0b', by + 92);
+  drawBadges('HO⁻',  res.nHO,  '#3b82f6', by + 110);
+}
+
+function drawCondGraph(Vb) {
+  const canvas = document.getElementById('cv-cond-graph');
+  const { ctx, w, h } = setupCanvas(canvas);
+  ctx.clearRect(0, 0, w, h);
+
+  const pad = { l: 48, r: 18, t: 20, b: 32 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t);
+  ctx.lineTo(pad.l, pad.t + ph);
+  ctx.lineTo(pad.l + pw, pad.t + ph);
+  ctx.stroke();
+
+  const maxS = 5.0;
+  // Full theoretical lines (faint)
+  ctx.beginPath();
+  for (let v = 0; v <= 25; v += 0.5) {
+    const s = calcCondTitrSigma(v).sigma_mScm;
+    const x = pad.l + (v / 25) * pw;
+    const y = pad.t + ph - (s / maxS) * ph;
+    if (v === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Traced curve up to Vb
+  ctx.beginPath();
+  for (let v = 0; v <= Vb; v += 0.5) {
+    const s = calcCondTitrSigma(v).sigma_mScm;
+    const x = pad.l + (v / 25) * pw;
+    const y = pad.t + ph - (s / maxS) * ph;
+    if (v === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#4f46e5';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Equivalence marker
+  const xE = pad.l + (10 / 25) * pw;
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = '#10b981';
+  ctx.beginPath();
+  ctx.moveTo(xE, pad.t);
+  ctx.lineTo(xE, pad.t + ph);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#059669';
+  ctx.font = '700 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('V_E = 10 mL', xE, pad.t + 12);
+
+  // Current point
+  const curS = calcCondTitrSigma(Vb).sigma_mScm;
+  const cx = pad.l + (Vb / 25) * pw;
+  const cy = pad.t + ph - (curS / maxS) * ph;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+  ctx.fillStyle = '#e11d48';
+  ctx.fill();
+
+  ctx.fillStyle = '#475569';
+  ctx.font = '10px sans-serif';
+  [0, 5, 10, 15, 20, 25].forEach(v => {
+    ctx.fillText(v + ' mL', pad.l + (v / 25) * pw, h - 8);
+  });
+}
+
+document.getElementById('btn-cond-modeA').addEventListener('click', () => {
+  condMode = 'A';
+  document.getElementById('btn-cond-modeA').classList.add('active');
+  document.getElementById('btn-cond-modeB').classList.remove('active');
+  document.getElementById('cond-panel-A').style.display = 'block';
+  document.getElementById('cond-panel-B').style.display = 'none';
+  updateCondModeA();
+});
+document.getElementById('btn-cond-modeB').addEventListener('click', () => {
+  condMode = 'B';
+  document.getElementById('btn-cond-modeB').classList.add('active');
+  document.getElementById('btn-cond-modeA').classList.remove('active');
+  document.getElementById('cond-panel-A').style.display = 'none';
+  document.getElementById('cond-panel-B').style.display = 'block';
+  updateCondModeB();
+});
+['co-elec', 'co-C'].forEach(id => document.getElementById(id).addEventListener('input', updateCondModeA));
+document.getElementById('cot-Vb').addEventListener('input', updateCondModeB);
+document.getElementById('btn-cot-drop').addEventListener('click', () => {
+  const el = document.getElementById('cot-Vb');
+  el.value = Math.min(25, parseFloat(el.value) + 0.5);
+  updateCondModeB();
+});
+document.getElementById('btn-cot-auto').addEventListener('click', () => {
+  if (cotAutoTimer) { clearInterval(cotAutoTimer); cotAutoTimer = null; return; }
+  cotAutoTimer = setInterval(() => {
+    const el = document.getElementById('cot-Vb');
+    const v = parseFloat(el.value);
+    if (v >= 25) { clearInterval(cotAutoTimer); cotAutoTimer = null; return; }
+    el.value = (v + 0.5).toFixed(1);
+    updateCondModeB();
+  }, 140);
+});
+document.getElementById('btn-cot-reset').addEventListener('click', () => {
+  if (cotAutoTimer) { clearInterval(cotAutoTimer); cotAutoTimer = null; }
+  document.getElementById('cot-Vb').value = 0;
+  updateCondModeB();
+});
+
+/* =========================================================
+   3. pH-MÉTRIE & TITRAGE ACIDO-BASIQUE
+   ========================================================= */
+let phAutoTimer = null;
+
+function computePH(Vb, Ca, Va, Cb, isWeak) {
+  const Kw = 1e-14;
+  const Ka = Math.pow(10, -4.8);
+  const Vtot = Va + Vb;
+  const ca = (Ca * Va) / Vtot;
+  const cb = (Cb * Vb) / Vtot;
+
+  if (!isWeak) {
+    // Charge balance: [H+] + cb = Kw/[H+] + ca => [H+]^2 + (cb - ca)[H+] - Kw = 0
+    const b = cb - ca;
+    const h = (-b + Math.sqrt(b * b + 4 * Kw)) / 2;
+    return -Math.log10(Math.max(1e-14, h));
+  } else {
+    // Weak acid + strong base exact cubic solved by bisection on pH in [0, 14]
+    let lo = 0, hi = 14;
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) / 2;
+      const h = Math.pow(10, -mid);
+      const lhs = h + cb;
+      const rhs = (Kw / h) + (ca * Ka) / (h + Ka);
+      if (lhs > rhs) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+}
+
+function getIndicatorColor(ind, pH) {
+  if (ind === 'none') return 'rgba(226, 232, 240, 0.35)';
+  if (ind === 'bbt') {
+    if (pH < 6.0) return 'rgba(250, 204, 21, 0.75)';
+    if (pH <= 7.6) return 'rgba(34, 197, 94, 0.75)';
+    return 'rgba(37, 99, 235, 0.75)';
+  }
+  if (ind === 'phen') {
+    if (pH < 8.2) return 'rgba(226, 232, 240, 0.35)';
+    if (pH <= 10.0) return 'rgba(244, 114, 182, 0.65)';
+    return 'rgba(219, 39, 119, 0.85)';
+  }
+  if (ind === 'hel') {
+    if (pH < 3.1) return 'rgba(239, 68, 68, 0.75)';
+    if (pH <= 4.4) return 'rgba(249, 115, 22, 0.75)';
+    return 'rgba(250, 204, 21, 0.75)';
+  }
+  return 'rgba(226, 232, 240, 0.35)';
+}
+
+function updatePH() {
+  const isWeak = document.getElementById('ph-system').value === 'weak';
+  const ind = document.getElementById('ph-indicator').value;
+  const Vb = parseFloat(document.getElementById('ph-Vb').value);
+  const Ca = parseFloat(document.getElementById('ph-Ca').value);
+  const Va = parseFloat(document.getElementById('ph-Va').value);
+  const Cb = parseFloat(document.getElementById('ph-Cb').value);
+
+  document.getElementById('ph-lbl-Vb').textContent = `${Vb.toFixed(1)} mL`;
+  document.getElementById('ph-lbl-Ca').textContent = Ca.toFixed(2);
+  document.getElementById('ph-lbl-Va').textContent = Va;
+  document.getElementById('ph-lbl-Cb').textContent = Cb.toFixed(2);
+
+  const Ve = (Ca * Va) / Cb;
+  const pH = computePH(Vb, Ca, Va, Cb, isWeak);
+  const pHe = computePH(Ve, Ca, Va, Cb, isWeak);
+
+  document.getElementById('ph-val-ph').textContent = pH.toFixed(2);
+  document.getElementById('ph-val-ve').textContent = `${Ve.toFixed(1)} mL`;
+  document.getElementById('ph-val-phe').textContent = pHe.toFixed(2);
+
+  // Species distribution
+  let pctA = 0;
+  if (isWeak) {
+    pctA = 100 / (1 + Math.pow(10, 4.8 - pH));
+  } else {
+    pctA = Math.min(100, (Vb / Ve) * 100);
+  }
+  const pctAH = 100 - pctA;
+  document.getElementById('ph-bar-ah').style.width = `${pctAH.toFixed(1)}%`;
+  document.getElementById('ph-bar-a').style.width = `${pctA.toFixed(1)}%`;
+  document.getElementById('ph-dist-txt').textContent = `${pctAH.toFixed(0)}% AH / ${pctA.toFixed(0)}% A⁻`;
+
+  drawPHBeaker(Vb, pH, ind);
+  drawPHGraph(Vb, Ca, Va, Cb, Ve, pHe, isWeak);
+}
+
+function drawPHBeaker(Vb, pH, ind) {
+  const canvas = document.getElementById('cv-ph-beaker');
+  const { ctx, w, h } = setupCanvas(canvas);
+  ctx.clearRect(0, 0, w, h);
+
+  const cx = w * 0.42;
+  // Beaker
+  const bw = 130, bh = 115, bx = cx - bw / 2, by = h - bh - 16;
+  ctx.fillStyle = getIndicatorColor(ind, pH);
+  ctx.fillRect(bx, by + 26, bw, bh - 26);
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(bx, by); ctx.lineTo(bx, by + bh); ctx.lineTo(bx + bw, by + bh); ctx.lineTo(bx + bw, by);
+  ctx.stroke();
+
+  // pH probe
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(cx + 22, by - 25, 10, 115);
+  ctx.beginPath();
+  ctx.arc(cx + 27, by + 90, 6, 0, Math.PI * 2);
+  ctx.fillStyle = '#38bdf8';
+  ctx.fill();
+
+  // Digital pH meter
+  const mx = w * 0.68, my = 46;
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(mx, my, 105, 68);
+  ctx.fillStyle = '#10b981';
+  ctx.font = '700 22px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(pH.toFixed(2), mx + 52, my + 44);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '600 10px sans-serif';
+  ctx.fillText('pH-MÈTRE', mx + 52, my + 18);
+
+  // Burette tip
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(cx - 8, 8, 16, 62);
+  ctx.fillStyle = '#60a5fa';
+  ctx.fillRect(cx - 6, 20, 12, 48);
+}
+
+function drawPHGraph(Vb, Ca, Va, Cb, Ve, pHe, isWeak) {
+  const canvas = document.getElementById('cv-ph-graph');
+  const { ctx, w, h } = setupCanvas(canvas);
+  ctx.clearRect(0, 0, w, h);
+
+  const pad = { l: 44, r: 20, t: 18, b: 30 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+
+  // Grid & Axes
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1;
+  [2, 4, 6, 7, 8, 10, 12].forEach(val => {
+    const y = pad.t + ph - (val / 14) * ph;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + pw, y); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(val, pad.l - 6, y + 3);
+  });
+  ctx.strokeStyle = '#64748b';
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, pad.t + ph); ctx.lineTo(pad.l + pw, pad.t + ph);
+  ctx.stroke();
+
+  // Derivative curve
+  if (document.getElementById('ph-chk-deriv').checked) {
+    ctx.beginPath();
+    let maxD = 0.1;
+    const pts = [];
+    for (let v = 0.2; v <= 24.8; v += 0.2) {
+      const d = (computePH(v + 0.1, Ca, Va, Cb, isWeak) - computePH(v - 0.1, Ca, Va, Cb, isWeak)) / 0.2;
+      if (d > maxD) maxD = d;
+      pts.push({ v, d });
+    }
+    pts.forEach((p, idx) => {
+      const x = pad.l + (p.v / 25) * pw;
+      const y = pad.t + ph - (p.d / maxD) * ph * 0.85;
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.75)';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+  }
+
+  // Parallel tangents
+  if (document.getElementById('ph-chk-tang').checked && Ve <= 24) {
+    const xE = pad.l + (Ve / 25) * pw;
+    const yE = pad.t + ph - (pHe / 14) * ph;
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 4]);
+    [-26, 0, 26].forEach(off => {
+      ctx.beginPath();
+      ctx.moveTo(xE - 40, yE + off + 14);
+      ctx.lineTo(xE + 40, yE + off - 14);
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+  }
+
+  // Main pH curve
+  ctx.beginPath();
+  for (let v = 0; v <= 25; v += 0.2) {
+    const val = computePH(v, Ca, Va, Cb, isWeak);
+    const x = pad.l + (v / 25) * pw;
+    const y = pad.t + ph - (val / 14) * ph;
+    if (v === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = '#2563eb';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Half-equivalence for weak acid
+  if (isWeak && document.getElementById('ph-chk-half').checked && Ve / 2 <= 25) {
+    const xH = pad.l + ((Ve / 2) / 25) * pw;
+    const yH = pad.t + ph - (4.8 / 14) * ph;
+    ctx.beginPath();
+    ctx.arc(xH, yH, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#8b5cf6';
+    ctx.fill();
+    ctx.fillStyle = '#6d28d9';
+    ctx.font = '700 10px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('V_E/2 (pH=pKa=4,8)', xH + 6, yH - 4);
+  }
+
+  // Current Vb point
+  const curPH = computePH(Vb, Ca, Va, Cb, isWeak);
+  const cx = pad.l + (Vb / 25) * pw;
+  const cy = pad.t + ph - (curPH / 14) * ph;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+  ctx.fillStyle = '#e11d48';
+  ctx.fill();
+
+  ctx.fillStyle = '#475569';
+  ctx.font = '10px sans-serif';
+  ctx.textAlign = 'center';
+  [0, 5, 10, 15, 20, 25].forEach(v => {
+    ctx.fillText(v + ' mL', pad.l + (v / 25) * pw, h - 8);
+  });
+}
+
+['ph-system', 'ph-indicator', 'ph-Vb', 'ph-Ca', 'ph-Va', 'ph-Cb', 'ph-chk-deriv', 'ph-chk-tang', 'ph-chk-half'].forEach(id => {
+  document.getElementById(id).addEventListener('input', updatePH);
+});
+document.getElementById('btn-ph-auto').addEventListener('click', () => {
+  if (phAutoTimer) { clearInterval(phAutoTimer); phAutoTimer = null; return; }
+  phAutoTimer = setInterval(() => {
+    const el = document.getElementById('ph-Vb');
+    const v = parseFloat(el.value);
+    if (v >= 25) { clearInterval(phAutoTimer); phAutoTimer = null; return; }
+    el.value = (v + 0.4).toFixed(1);
+    updatePH();
+  }, 100);
+});
+document.getElementById('btn-ph-reset').addEventListener('click', () => {
+  if (phAutoTimer) { clearInterval(phAutoTimer); phAutoTimer = null; }
+  document.getElementById('ph-Vb').value = 0;
+  updatePH();
+});
+
+/* =========================================================
+   4. CALCULATEUR DE PRÉCISION
+   ========================================================= */
+// Module Beer-Lambert
+document.getElementById('calc-bl-target').addEventListener('change', (e) => {
+  const t = e.target.value;
+  ['A', 'eps', 'l', 'C'].forEach(k => {
+    document.getElementById('bl-grp-' + k).style.display = (k === t) ? 'none' : 'block';
+  });
+});
+document.getElementById('btn-calc-bl').addEventListener('click', () => {
+  const t = document.getElementById('calc-bl-target').value;
+  const A = parseFloat(document.getElementById('calc-bl-A').value);
+  const eps = parseFloat(document.getElementById('calc-bl-eps').value);
+  const l = parseFloat(document.getElementById('calc-bl-l').value);
+  const C = parseFloat(document.getElementById('calc-bl-C').value);
+  let out = '';
+  if (t === 'A') {
+    const res = eps * l * C;
+    out = `Formule : A = ε · ℓ · C\nA = ${eps} × ${l} × ${sciNotation(C)}\n=> A = ${sciNotation(res, 4)}`;
+  } else if (t === 'C') {
+    const res = A / (eps * l);
+    out = `Formule : C = A / (ε · ℓ)\nC = ${A} / (${eps} × ${l})\n=> C = ${sciNotation(res, 4)} mol/L\n=> C = ${sciNotation(res * 1000, 4)} mmol/L`;
+  } else if (t === 'eps') {
+    const res = A / (l * C);
+    out = `Formule : ε = A / (ℓ · C)\nε = ${A} / (${l} × ${sciNotation(C)})\n=> ε = ${sciNotation(res, 4)} L·mol⁻¹·cm⁻¹`;
+  } else {
+    const res = A / (eps * C);
+    out = `Formule : ℓ = A / (ε · C)\nℓ = ${A} / (${eps} × ${sciNotation(C)})\n=> ℓ = ${sciNotation(res, 4)} cm`;
+  }
+  document.getElementById('out-calc-bl').textContent = out;
+});
+
+document.getElementById('conv-A').addEventListener('input', (e) => {
+  const A = parseFloat(e.target.value);
+  if (!isNaN(A)) document.getElementById('conv-T').value = (Math.pow(10, -A) * 100).toFixed(2);
+});
+document.getElementById('conv-T').addEventListener('input', (e) => {
+  const T = parseFloat(e.target.value);
+  if (!isNaN(T) && T > 0) document.getElementById('conv-A').value = (-Math.log10(T / 100)).toFixed(3);
+});
+
+// Module Kohlrausch
+const IONS_DB = [
+  { sym: '— Aucun —', l: 0 },
+  { sym: 'H₃O⁺ (35,0)', l: 35.0 },
+  { sym: 'HO⁻ (19,8)', l: 19.8 },
+  { sym: 'Na⁺ (5,01)', l: 5.01 },
+  { sym: 'K⁺ (7,35)', l: 7.35 },
+  { sym: 'Cl⁻ (7,63)', l: 7.63 },
+  { sym: 'NO₃⁻ (7,14)', l: 7.14 },
+  { sym: 'SO₄²⁻ (16,0)', l: 16.0 },
+  { sym: 'Ca²⁺ (11,9)', l: 11.9 }
+];
+
+const kohlWrap = document.getElementById('calc-kohl-rows');
+for (let i = 0; i < 4; i++) {
+  const row = document.createElement('div');
+  row.style.cssText = 'display:flex; gap:6px; margin-bottom:6px;';
+  const sel = document.createElement('select');
+  sel.id = 'kohl-ion-' + i;
+  IONS_DB.forEach((ion, idx) => {
+    const opt = document.createElement('option');
+    opt.value = ion.l;
+    opt.textContent = ion.sym;
+    if (i === 0 && idx === 1) opt.selected = true;
+    if (i === 1 && idx === 5) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  const inp = document.createElement('input');
+  inp.type = 'number';
+  inp.step = 'any';
+  inp.id = 'kohl-c-' + i;
+  inp.placeholder = 'Conc.';
+  inp.value = i < 2 ? '5.0' : '0';
+  inp.style.width = '95px';
+  row.appendChild(sel);
+  row.appendChild(inp);
+  kohlWrap.appendChild(row);
+}
+
+document.getElementById('btn-calc-kohl').addEventListener('click', () => {
+  const unit = document.getElementById('calc-kohl-unit').value;
+  const factor = unit === 'mol' ? 1000 : 1; // to mol/m3
+  let sigma = 0;
+  let lines = [`Conversion : [X] en mol·m⁻³ (×${factor})`];
+  for (let i = 0; i < 4; i++) {
+    const sel = document.getElementById('kohl-ion-' + i);
+    const l = parseFloat(sel.value);
+    const c = parseFloat(document.getElementById('kohl-c-' + i).value) || 0;
+    if (l > 0 && c > 0) {
+      const c_m3 = c * factor;
+      const contrib = (l * 1e-3) * c_m3;
+      sigma += contrib;
+      lines.push(`+ ${sel.options[sel.selectedIndex].text.split(' ')[0]} : ${(l*1e-3).toFixed(5)} × ${c_m3} = ${sciNotation(contrib, 3)} S·m⁻¹`);
+    }
+  }
+  lines.push(`=> σ = ${sciNotation(sigma, 4)} S·m⁻¹`);
+  lines.push(`=> σ = ${sciNotation(sigma * 10, 4)} mS·cm⁻¹`);
+  document.getElementById('out-calc-kohl').textContent = lines.join('\n');
+});
+
+// Module pH & Titrage
+document.getElementById('conv-ph').addEventListener('input', (e) => {
+  const ph = parseFloat(e.target.value);
+  if (!isNaN(ph)) document.getElementById('conv-h3o').value = Math.pow(10, -ph).toExponential(2);
+});
+document.getElementById('conv-h3o').addEventListener('input', (e) => {
+  const h = parseFloat(e.target.value);
+  if (!isNaN(h) && h > 0) document.getElementById('conv-ph').value = (-Math.log10(h)).toFixed(2);
+});
+
+document.getElementById('btn-calc-titr').addEventListener('click', () => {
+  const Cb = parseFloat(document.getElementById('ct-Cb').value);
+  const uCb = parseFloat(document.getElementById('ct-uCb').value) || 0;
+  const Ve = parseFloat(document.getElementById('ct-Ve').value);
+  const uVe = parseFloat(document.getElementById('ct-uVe').value) || 0;
+  const Va = parseFloat(document.getElementById('ct-Va').value);
+  const uVa = parseFloat(document.getElementById('ct-uVa').value) || 0;
+
+  const Ca = (Cb * Ve) / Va;
+  const rel = Math.sqrt(Math.pow(uCb / Cb, 2) + Math.pow(uVe / Ve, 2) + Math.pow(uVa / Va, 2));
+  const uCa = Ca * rel;
+
+  document.getElementById('out-calc-titr').textContent =
+    `C_A = (${Cb} × ${Ve}) / ${Va}\n` +
+    `=> C_A = ${sciNotation(Ca, 4)} mol/L\n` +
+    `Incertitude relative : ${(rel * 100).toFixed(2)} %\n` +
+    `=> u(C_A) = ${sciNotation(uCa, 2)} mol/L\n` +
+    `Résultat : (${Ca.toFixed(4)} ± ${uCa.toFixed(4)}) mol/L`;
+});
+
+/* =========================================================
+   INITIALISATION & REDIMENSIONNEMENT
+   ========================================================= */
+function redrawAll() {
+  updateSpectro();
+  updateCondModeA();
+  updateCondModeB();
+  updatePH();
+}
+
+window.addEventListener('resize', redrawAll);
+window.addEventListener('load', () => {
+  redrawAll();
+  document.getElementById('btn-calc-bl').click();
+  document.getElementById('btn-calc-kohl').click();
+  document.getElementById('btn-calc-titr').click();
+  animateConductiIons();
+});
+</script>
+</body>
+</html>

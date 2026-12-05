@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ondes Sonores, Intensité &amp; Effet Doppler — Terminale Spé Physique-Chimie</title>
+<style>
+  /* =========================================================================
+     DESIGN SYSTEM : LABORATOIRE DE PHYSIQUE MODERNE (100% AUTONOME)
+     ========================================================================= */
+  :root {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --surface-3: #0f172a;
+    --border: #334155;
+    --border-soft: #1f2937;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --cyan: #22d3ee;
+    --cyan-bg: rgba(34, 211, 238, 0.14);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.15);
+    --emerald: #10b981;
+    --emerald-bg: rgba(16, 185, 129, 0.15);
+    --rose: #f43f5e;
+    --rose-bg: rgba(244, 63, 94, 0.15);
+    --indigo: #818cf8;
+    --indigo-bg: rgba(129, 140, 248, 0.15);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.48;
+    min-height: 100vh;
+    padding-bottom: 32px;
+  }
+
+  /* =========================================================================
+     EN-TÊTE & NAVIGATION
+     ========================================================================= */
+  header {
+    background: linear-gradient(135deg, #070b14 0%, #111827 55%, #0c273b 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 18px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .header-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 11px; }
+
+  .brand-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(34,211,238,0.22), rgba(16,185,129,0.22));
+    border: 1px solid rgba(34,211,238,0.45);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  .brand h1 { font-size: 1.12rem; font-weight: 700; color: #fff; letter-spacing: -0.01em; }
+  .brand p { font-size: 0.78rem; color: #7dd3fc; }
+
+  .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .badge-level {
+    background: var(--emerald-bg);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #34d399;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .btn-mute-global {
+    background: var(--rose-bg);
+    border: 1px solid rgba(244, 63, 94, 0.55);
+    color: #fda4af;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn-mute-global:hover { background: var(--rose); color: #fff; }
+
+  nav.tabs {
+    max-width: 1360px;
+    margin: 12px auto 0;
+    padding: 0 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tab-btn {
+    flex: 1 1 190px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .tab-btn:hover { border-color: var(--cyan); color: #fff; background: var(--surface-2); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #0891b2, #2563eb);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(34, 211, 238, 0.25);
+  }
+
+  /* =========================================================================
+     LAYOUT & CARTES
+     ========================================================================= */
+  main { max-width: 1360px; margin: 14px auto 0; padding: 0 12px; }
+
+  .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+  .grid-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.48fr) minmax(320px, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 980px) { .grid-main { grid-template-columns: 1fr; } }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 11px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .card-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fff;
+    display: flex; align-items: center; gap: 7px;
+  }
+
+  /* =========================================================================
+     BARRES D'OUTILS, CONTRÔLES & BOUTONS
+     ========================================================================= */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .tool-btn {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-3);
+    color: #cbd5e1;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .tool-btn:hover { border-color: var(--cyan); color: #fff; }
+  .tool-btn.active { background: var(--cyan-bg); border-color: var(--cyan); color: var(--cyan); }
+  .tool-btn.active-amber { background: var(--amber-bg); border-color: var(--amber); color: var(--amber); }
+  .tool-btn.active-emerald { background: var(--emerald-bg); border-color: var(--emerald); color: #34d399; }
+  .tool-btn.active-rose { background: var(--rose-bg); border-color: var(--rose); color: #fda4af; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn-cyan { background: var(--cyan); color: #06202b; }
+  .btn-cyan:hover { background: #67e8f9; }
+  .btn-emerald { background: var(--emerald); color: #052e1e; }
+  .btn-emerald:hover { background: #34d399; }
+  .btn-amber { background: var(--amber); color: #1f1302; }
+  .btn-amber:hover { background: #fbbf24; }
+  .btn-rose { background: var(--rose); color: #fff; }
+  .btn-rose:hover { background: #fb7185; }
+  .btn-indigo { background: var(--indigo); color: #0b1120; }
+  .btn-outline { background: var(--surface-3); border-color: var(--border); color: #e2e8f0; }
+  .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); }
+  .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+  .control-group { margin-bottom: 11px; }
+  .control-label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 4px; gap: 6px;
+  }
+  .control-val {
+    font-family: var(--mono);
+    background: var(--cyan-bg);
+    color: var(--cyan);
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; height: 6px; }
+
+  select, input[type="number"], input[type="text"] {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: var(--font);
+    font-size: 0.85rem;
+    background: var(--surface-3);
+    color: #f8fafc;
+  }
+  select:focus, input[type="number"]:focus, input[type="text"]:focus {
+    outline: 2px solid var(--cyan); border-color: var(--cyan);
+  }
+
+  .inline-select { width: auto; padding: 4px 8px; font-size: 0.78rem; }
+
+  .mode-bar {
+    display: inline-flex; flex-wrap: wrap;
+    background: var(--surface-3); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 4px; gap: 4px; margin-bottom: 12px;
+  }
+  .mode-btn {
+    padding: 6px 13px; border: none; background: transparent; border-radius: 6px;
+    font-size: 0.83rem; font-weight: 600; color: var(--text-muted); cursor: pointer;
+  }
+  .mode-btn.active { background: var(--cyan); color: #06202b; font-weight: 700; }
+
+  /* =========================================================================
+     CANVAS, READOUTS NUMÉRIQUES, JAUGE dB & BADGES
+     ========================================================================= */
+  .canvas-box {
+    position: relative;
+    width: 100%;
+    background: #040812;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    touch-action: none;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  .osc-badge {
+    position: absolute; top: 8px; right: 10px;
+    padding: 3px 9px; border-radius: 999px;
+    font-family: var(--mono); font-size: 0.72rem; font-weight: 800;
+    pointer-events: none; letter-spacing: 0.04em;
+  }
+  .osc-run { background: rgba(16,185,129,0.22); color: #34d399; border: 1px solid #10b981; }
+  .osc-hold { background: rgba(244,63,94,0.25); color: #fda4af; border: 1px solid #f43f5e; }
+
+  .readout-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .readout-box {
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 8px;
+    text-align: center;
+  }
+  .readout-label {
+    font-size: 0.68rem; color: var(--text-muted);
+    font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+  }
+  .readout-val {
+    font-family: var(--mono); font-size: 0.94rem; font-weight: 700;
+    color: var(--cyan); margin-top: 2px;
+  }
+
+  .osc-readout {
+    background: #060d18;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+  }
+  .osc-readout-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 8px;
+  }
+  .osc-kv {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--surface-3); border: 1px solid var(--border-soft);
+    padding: 5px 8px; border-radius: 6px;
+  }
+
+  .db-gauge-wrap { margin-top: 10px; }
+  .db-bar {
+    position: relative; height: 20px; border-radius: 999px;
+    background: linear-gradient(90deg, #10b981 0%, #84cc16 32%, #f59e0b 60%, #f97316 76%, #f43f5e 90%, #9f1239 100%);
+    border: 1px solid var(--border);
+  }
+  .db-marker {
+    position: absolute; top: -4px; width: 4px; height: 28px;
+    background: #fff; border-radius: 2px; transform: translateX(-50%);
+    box-shadow: 0 0 8px rgba(0,0,0,0.8); transition: left 0.1s linear;
+  }
+  .db-ticks {
+    display: flex; justify-content: space-between;
+    font-size: 0.69rem; color: var(--text-muted); margin-top: 5px; font-weight: 600;
+  }
+
+  .hint-inline { font-size: 0.75rem; color: var(--text-muted); margin-top: 5px; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+  }
+  .pill-ok { background: var(--emerald-bg); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+  .pill-warn { background: var(--amber-bg); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
+  .pill-err { background: var(--rose-bg); color: #fda4af; border: 1px solid rgba(244,63,94,0.4); }
+  .pill-info { background: var(--cyan-bg); color: var(--cyan); border: 1px solid rgba(34,211,238,0.4); }
+
+  .feedback-box {
+    margin-top: 8px; padding: 8px 11px; border-radius: 7px;
+    font-size: 0.82rem; font-weight: 600; display: none;
+  }
+  .fb-ok { display: block; background: var(--emerald-bg); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.45); }
+  .fb-err { display: block; background: var(--rose-bg); color: #fda4af; border: 1px solid rgba(244,63,94,0.45); }
+
+  /* =========================================================================
+     FORMULES, CALCULATEURS & FUN FACTS
+     ========================================================================= */
+  .formula-box {
+    background: var(--indigo-bg);
+    border-left: 4px solid var(--indigo);
+    border-radius: var(--radius-sm);
+    padding: 10px 13px;
+    margin-top: 11px;
+    font-size: 0.88rem;
+  }
+  .formula-title {
+    font-weight: 700; color: var(--indigo);
+    font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 5px;
+  }
+  .math { font-family: "Times New Roman", Georgia, serif; font-size: 1.05rem; font-style: italic; color: #f8fafc; }
+  .math-row { display: flex; flex-wrap: wrap; gap: 15px; align-items: center; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.9em; }
+  .frac-num { border-bottom: 1.3px solid currentColor; padding: 0 4px 1px; line-height: 1.1; }
+  .frac-den { padding: 1px 4px 0; line-height: 1.1; }
+
+  .calc-steps {
+    background: #050a14; border: 1px solid var(--border);
+    color: #e2e8f0; font-family: var(--mono); font-size: 0.79rem;
+    padding: 10px 12px; border-radius: var(--radius-sm);
+    margin-top: 9px; line-height: 1.55; white-space: pre-wrap;
+  }
+
+  table.data-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 8px; }
+  table.data-table th, table.data-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+  table.data-table th { background: var(--surface-3); color: var(--cyan); font-weight: 700; }
+
+  .ff-card {
+    background: var(--surface-3); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px; transition: all 0.18s;
+  }
+  .ff-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+  .ff-icon { font-size: 1.6rem; margin-bottom: 6px; }
+  .ff-card h4 { font-size: 0.92rem; color: var(--cyan); margin-bottom: 6px; }
+  .ff-card p { font-size: 0.82rem; color: #cbd5e1; }
+</style>
+</head>
+<body>
+
+<!-- =========================================================================
+     EN-TÊTE COMPACT
+     ========================================================================= -->
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">🔊</div>
+      <div>
+        <h1>Ondes Sonores, Intensité &amp; Effet Doppler</h1>
+        <p>Propagation sphérique • Oscilloscope mesurable • Doppler Son &amp; Lumière</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="badge-level">Terminale Spécialité Physique-Chimie</span>
+      <button class="btn-mute-global" id="btn-global-mute">🔇 Couper le son</button>
+    </div>
+  </div>
+</header>
+
+<!-- =========================================================================
+     BARRE DE 5 ONGLETS
+     ========================================================================= -->
+<nav class="tabs" role="tablist">
+  <button class="tab-btn active" data-tab="sound" role="tab">1. Ondes &amp; Intensité (Propagation &amp; Oscillo)</button>
+  <button class="tab-btn" data-tab="doppler-son" role="tab">2. Doppler Acoustique &amp; Radar</button>
+  <button class="tab-btn" data-tab="doppler-lum" role="tab">3. Doppler-Fizeau (Lumière &amp; Exoplanète)</button>
+  <button class="tab-btn" data-tab="calc" role="tab">4. Calculateur de Précision</button>
+  <button class="tab-btn" data-tab="formules" role="tab">5. Formules Bac &amp; Fun Facts</button>
+</nav>
+
+<main>
+
+  <!-- =========================================================================
+       ONGLET 1 : ONDES SONORES, PROPAGATION SPHÉRIQUE, INTENSITÉ & OSCILLOSCOPE
+       ========================================================================= -->
+  <section id="tab-sound" class="tab-panel active">
+    <div class="grid-main">
+
+      <!-- COLONNE GAUCHE : 2 CANVAS INTERACTIFS -->
+      <div style="display:flex; flex-direction:column; gap:14px;">
+
+        <!-- A) CANVAS 1 : PROPAGATION SPHÉRIQUE 2D -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🌊 Propagation sphérique 2D &amp; Molécules d'air</div>
+            <span class="pill pill-info" id="p1-lam-pill">λ = 0.77 m</span>
+          </div>
+
+          <div class="toolbar">
+            <button class="btn btn-amber btn-sm" id="p1-btn-stop">⏸ Stopper le mouvement</button>
+            <button class="tool-btn" id="p1-btn-step">⏭ Pas (+Δt)</button>
+            <button class="tool-btn" id="p1-btn-ruler">📏 Règle A–B (mesurer λ)</button>
+            <button class="tool-btn active" id="p1-btn-mol">🫧 Molécules d'air</button>
+            <button class="tool-btn active" id="p1-btn-grid">▦ Grille (m)</button>
+            <button class="tool-btn" id="p1-btn-sync">🔗 Synchroniser Pause</button>
+          </div>
+
+          <div class="canvas-box" style="height:260px; cursor:crosshair;" title="Déplace le micro ou les poignées A/B de la règle !">
+            <canvas id="cv-p1-prop"></canvas>
+            <div class="osc-badge osc-run" id="p1-prop-badge">PROPAGATION : EN COURS</div>
+          </div>
+
+          <div class="hint-inline" id="p1-ruler-readout">
+            💡 Glisse le <strong>Microphone (🎤)</strong> pour changer r. La molécule <strong style="color:#f59e0b;">jaune</strong> oscille sur place sans transport de matière !
+          </div>
+        </div>
+
+        <!-- B) CANVAS 2 : OSCILLOSCOPE INTERACTIF DE PRÉCISION -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📈 Oscilloscope de précision p(t) au microphone</div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <button class="btn btn-rose btn-sm" id="osc-btn-hold">⏸ Stopper l'oscilloscope (HOLD)</button>
+              <button class="tool-btn" id="osc-btn-reset-cur">↺ Réinitialiser curseurs</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <label style="font-size:0.76rem; color:#94a3b8;">Base temps :
+              <select id="osc-tb" class="inline-select">
+                <option value="0.2">0.2 ms/div</option>
+                <option value="0.5">0.5 ms/div</option>
+                <option value="1" selected>1 ms/div</option>
+                <option value="2">2 ms/div</option>
+                <option value="5">5 ms/div</option>
+                <option value="10">10 ms/div</option>
+              </select>
+            </label>
+            <button class="tool-btn" id="osc-btn-auto">Auto-échelle</button>
+            <label style="font-size:0.76rem; color:#94a3b8;">Gain V :
+              <select id="osc-vg" class="inline-select">
+                <option value="auto" selected>Auto</option>
+                <option value="0.5">×0.5</option>
+                <option value="1">×1</option>
+                <option value="2">×2</option>
+                <option value="5">×5</option>
+              </select>
+            </label>
+            <button class="tool-btn active" id="osc-btn-tcur">📏 Curseurs Temps (t₁, t₂)</button>
+            <label style="font-size:0.76rem; color:#94a3b8;">n périodes :
+              <select id="osc-nper" class="inline-select">
+                <option value="1">n = 1</option>
+                <option value="2">n = 2</option>
+                <option value="3" selected>n = 3</option>
+                <option value="4">n = 4</option>
+                <option value="5">n = 5</option>
+              </select>
+            </label>
+            <button class="tool-btn" id="osc-btn-acur">↕ Curseurs Amplitude (A₁, A₂)</button>
+          </div>
+
+          <div class="canvas-box" style="height:245px; cursor:crosshair;" title="Glisse les poignées t₁, t₂, A₁, A₂ sur l'écran de l'oscilloscope !">
+            <canvas id="cv-p1-osc"></canvas>
+            <div class="osc-badge osc-run" id="osc-status-badge">RUN</div>
+          </div>
+
+          <!-- PANNEAU DE LECTURE NUMÉRIQUE -->
+          <div class="osc-readout">
+            <div class="osc-readout-grid">
+              <div class="osc-kv"><span style="color:#22d3ee;">t₁</span><strong id="osc-r-t1">2.00 ms</strong></div>
+              <div class="osc-kv"><span style="color:#f59e0b;">t₂</span><strong id="osc-r-t2">8.82 ms</strong></div>
+              <div class="osc-kv"><span style="color:#cbd5e1;">Δt = |t₂−t₁|</span><strong id="osc-r-dt">6.82 ms</strong></div>
+              <div class="osc-kv"><span style="color:#34d399;">T = Δt / n</span><strong id="osc-r-T">2.27 ms</strong></div>
+              <div class="osc-kv"><span style="color:#34d399;">f_mes = 1/T</span><strong id="osc-r-f">440.0 Hz</strong></div>
+              <div class="osc-kv" id="osc-kv-amp" style="display:none;"><span style="color:#f43f5e;">ΔA / A_max</span><strong id="osc-r-amp">—</strong></div>
+            </div>
+
+            <!-- DÉFI MESURE ECE -->
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:9px; padding-top:8px; border-top:1px solid var(--border-soft);">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="tool-btn" id="osc-btn-hidef">🙈 Mode Défi ECE (Masquer f réelle)</button>
+                <button class="btn btn-emerald btn-sm" id="osc-btn-check">🎯 Vérifier ma mesure</button>
+              </div>
+              <span style="font-size:0.74rem; color:#94a3b8;">Astuce ECE : fige l'oscillo (HOLD) et mesure sur n ≥ 3 périodes !</span>
+            </div>
+            <div id="osc-ece-fb" class="feedback-box"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLONNE DROITE : CONTRÔLES PHYSIQUES & SONOMÈTRE -->
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🎛️ Paramètres de la source sonore</div>
+            <button class="btn btn-rose btn-sm" id="p1-btn-audio">🔊 Écouter au micro</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Fréquence f</span>
+              <span class="control-val" id="p1-lbl-f">440 Hz (T = 2.27 ms)</span>
+            </div>
+            <input type="range" id="p1-f" min="100" max="2000" step="10" value="440">
+            <div class="btn-row">
+              <button class="btn btn-outline btn-sm p1-qf" data-f="220">220 Hz</button>
+              <button class="btn btn-outline btn-sm p1-qf" data-f="440">440 Hz (La3)</button>
+              <button class="btn btn-outline btn-sm p1-qf" data-f="680">680 Hz</button>
+              <button class="btn btn-outline btn-sm p1-qf" data-f="1000">1000 Hz</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Puissance acoustique P (échelle log)</span>
+              <span class="control-val" id="p1-lbl-P">1.00×10⁻³ W</span>
+            </div>
+            <input type="range" id="p1-logP" min="-6" max="1" step="0.1" value="-3">
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Nombre de sources identiques N</span>
+              <span class="control-val" id="p1-lbl-N">1 source (+0.0 dB)</span>
+            </div>
+            <input type="range" id="p1-N" min="1" max="10" step="1" value="1">
+          </div>
+
+          <div class="control-group">
+            <div class="control-label"><span>Célérité du son c (milieu)</span></div>
+            <select id="p1-c">
+              <option value="331">Air à 0 °C (c = 331 m·s⁻¹)</option>
+              <option value="340" selected>Air à 20 °C (c = 340 m·s⁻¹)</option>
+              <option value="1500">Eau de mer (c = 1500 m·s⁻¹)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label">
+              <span>Distance source → microphone r</span>
+              <span class="control-val" id="p1-lbl-r">3.00 m</span>
+            </div>
+            <input type="range" id="p1-r" min="0.5" max="8.0" step="0.1" value="3.0">
+          </div>
+        </div>
+
+        <!-- TABLEAU DE BORD INTENSITÉ & SONOMÈTRE -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📊 Sonomètre &amp; Intensité sonore</div>
+            <span class="pill pill-ok" id="p1-expo-pill">Exposition sûre</span>
+          </div>
+
+          <div class="readout-grid">
+            <div class="readout-box"><div class="readout-label">Distance r</div><div class="readout-val" id="p1-v-r">3.00 m</div></div>
+            <div class="readout-box"><div class="readout-label">Intensité I</div><div class="readout-val" id="p1-v-I">8.84×10⁻⁶</div></div>
+            <div class="readout-box"><div class="readout-label">Niveau L</div><div class="readout-val" id="p1-v-L" style="color:var(--emerald);">69.5 dB</div></div>
+          </div>
+
+          <div class="db-gauge-wrap">
+            <div style="display:flex; justify-content:space-between; font-size:0.75rem; margin-bottom:4px;">
+              <span style="color:#cbd5e1; font-weight:600;">Échelle des décibels (0 → 140 dB)</span>
+              <span id="p1-expo-txt" style="color:#34d399; font-weight:700;">Durée max : illimitée</span>
+            </div>
+            <div class="db-bar"><div class="db-marker" id="p1-db-mark" style="left:50%;"></div></div>
+            <div class="db-ticks">
+              <span>0 (Audib.)</span>
+              <span>40 (Biblio)</span>
+              <span>70 (Conv.)</span>
+              <span style="color:#f59e0b;">85 (Danger)</span>
+              <span style="color:#f43f5e;">120 (Douleur)</span>
+              <span>140</span>
+            </div>
+          </div>
+
+          <div class="formula-box">
+            <div class="formula-title">Formules clés</div>
+            <div class="math-row">
+              <span class="math">I = <span class="frac"><span class="frac-num">N · P</span><span class="frac-den">4π r²</span></span></span>
+              <span class="math">L = 10 · log(<span class="frac"><span class="frac-num">I</span><span class="frac-den">I₀</span></span>)</span>
+              <span class="math">λ = <span class="frac"><span class="frac-num">c</span><span class="frac-den">f</span></span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       ONGLET 2 : EFFET DOPPLER ACOUSTIQUE & DÉFI RADAR
+       ========================================================================= -->
+  <section id="tab-doppler-son" class="tab-panel">
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-header">
+        <div class="card-title">🚑 Simulation 2D de l'Effet Doppler Acoustique</div>
+        <div class="toolbar" style="margin-bottom:0;">
+          <button class="btn btn-amber btn-sm" id="d2-btn-play">⏸ Pause</button>
+          <button class="btn btn-outline btn-sm" id="d2-btn-reset">🔄 Relancer passage</button>
+          <button class="btn btn-rose btn-sm" id="d2-btn-audio">🔊 Audio Doppler en direct</button>
+        </div>
+      </div>
+
+      <div class="canvas-box" style="height:240px;">
+        <canvas id="cv-d2-sim"></canvas>
+      </div>
+
+      <div class="grid-3" style="margin-top:12px; margin-bottom:0;">
+        <div>
+          <div class="control-label"><span>Source mobile</span></div>
+          <select id="d2-veh">
+            <option value="ambulance">🚑 Ambulance (35 m/s)</option>
+            <option value="f1">🏎️ Voiture de course (95 m/s)</option>
+            <option value="jet">✈️ Avion supersonique (Mach &gt; 1)</option>
+          </select>
+        </div>
+        <div>
+          <div class="control-label"><span>Vitesse v_s</span><span class="control-val" id="d2-lbl-vs">40 m/s (M = 0.12)</span></div>
+          <input type="range" id="d2-vs" min="0" max="450" step="5" value="40">
+        </div>
+        <div>
+          <div class="control-label"><span>Fréquence f_E | Pos. obs.</span><span class="control-val" id="d2-lbl-fe">500 Hz</span></div>
+          <div style="display:flex; gap:6px;">
+            <input type="range" id="d2-fe" min="200" max="1200" step="20" value="500">
+            <input type="range" id="d2-obsx" min="20" max="80" step="2" value="50" title="Position horizontale de l'observateur">
+          </div>
+        </div>
+      </div>
+
+      <div class="readout-grid">
+        <div class="readout-box"><div class="readout-label">f_R (Approche)</div><div class="readout-val" id="d2-v-app" style="color:var(--cyan);">567 Hz</div></div>
+        <div class="readout-box"><div class="readout-label">f_R (Éloignement)</div><div class="readout-val" id="d2-v-elo" style="color:var(--rose);">447 Hz</div></div>
+        <div class="readout-box"><div class="readout-label">T_E (émis)</div><div class="readout-val" id="d2-v-te">2.00 ms</div></div>
+        <div class="readout-box"><div class="readout-label">T_R (instantané)</div><div class="readout-val" id="d2-v-tr" style="color:var(--emerald);">2.00 ms</div></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Graphique f_R(t) -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">📉 Fréquence perçue f_R(t) au passage</div></div>
+        <div class="canvas-box" style="height:190px;"><canvas id="cv-d2-fr"></canvas></div>
+      </div>
+
+      <!-- Mini-oscilloscope comparatif mesurable -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📈 Oscillo comparatif : Émis (pointillés) vs Perçu (plein)</div>
+          <button class="btn btn-amber btn-sm" id="d2-osc-hold">⏸ Pause Oscillo</button>
+        </div>
+        <div class="canvas-box" style="height:150px; cursor:ew-resize;" title="Glisse t₁ et t₂ pour mesurer T_E ou T_R !">
+          <canvas id="cv-d2-osc"></canvas>
+          <div class="osc-badge osc-run" id="d2-osc-badge">RUN</div>
+        </div>
+        <div class="hint-inline" id="d2-osc-read" style="font-family:var(--mono); color:var(--cyan);">
+          Curseurs : Δt = 2.00 ms → f_mes = 500 Hz (glisse t₁ / t₂ sur l'écran)
+        </div>
+      </div>
+    </div>
+
+    <!-- DÉFI RADAR DOPPLER (BAC) -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🎯 Défi Radar Doppler (Type Bac — Double effet Doppler)</div>
+        <button class="btn btn-indigo btn-sm" id="d2-radar-new">🎲 Générer un véhicule</button>
+      </div>
+      <div id="d2-radar-desc" style="font-size:0.88rem; color:#e2e8f0; margin-bottom:10px;"></div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <input type="number" id="d2-radar-ans" step="0.1" placeholder="Vitesse calculée en km/h" style="max-width:220px;">
+        <button class="btn btn-emerald btn-sm" id="d2-radar-check">Valider ma réponse</button>
+      </div>
+      <div id="d2-radar-fb" class="feedback-box"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       ONGLET 3 : EFFET DOPPLER-FIZEAU (LUMIÈRE & EXOPLANÈTE)
+       ========================================================================= -->
+  <section id="tab-doppler-lum" class="tab-panel">
+    <div class="mode-bar">
+      <button class="mode-btn active" data-lmode="balmer">🌈 Mode 1 : Spectres Balmer (Redshift / Blueshift)</button>
+      <button class="mode-btn" data-lmode="exo">🪐 Mode 2 : Détection d'Exoplanète (Vitesses radiales)</button>
+    </div>
+
+    <!-- MODE 1 : BALMER -->
+    <div id="lmode-balmer">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-header">
+          <div class="card-title">🔭 Spectres d'absorption de l'Hydrogène (Hα, Hβ, Hγ, Hδ)</div>
+          <span class="pill pill-info" id="d3-shift-pill">Redshift (Éloignement)</span>
+        </div>
+        <div class="canvas-box" style="height:230px; cursor:crosshair;" title="Survole le spectre pour lire λ, Δλ et z !">
+          <canvas id="cv-d3-spec"></canvas>
+        </div>
+        <div class="hint-inline" id="d3-hover-info" style="font-family:var(--mono);">
+          💡 Déplace la souris sur le spectre pour mesurer précisément λ (nm), Δλ par rapport à Hα (656.3 nm) et z = Δλ/λ₀.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="control-group">
+          <div class="control-label">
+            <span>Vitesse radiale v_r (− approche / + éloignement)</span>
+            <span class="control-val" id="d3-lbl-vr">+12 000 km/s (+0.040 c)</span>
+          </div>
+          <input type="range" id="d3-vr" min="-30000" max="30000" step="500" value="12000">
+          <div class="btn-row">
+            <button class="btn btn-outline btn-sm d3-qvr" data-vr="-300">🌌 Andromède (−300 km/s)</button>
+            <button class="btn btn-outline btn-sm d3-qvr" data-vr="0">⭐ Repos (0 km/s)</button>
+            <button class="btn btn-outline btn-sm d3-qvr" data-vr="18000">🔭 Galaxie lointaine (+18 000 km/s)</button>
+          </div>
+        </div>
+        <div class="readout-grid">
+          <div class="readout-box"><div class="readout-label">Hα observée</div><div class="readout-val" id="d3-v-ha">682.6 nm</div></div>
+          <div class="readout-box"><div class="readout-label">Décalage Δλ (Hα)</div><div class="readout-val" id="d3-v-dl">+26.3 nm</div></div>
+          <div class="readout-box"><div class="readout-label">Redshift z = Δλ/λ₀</div><div class="readout-val" id="d3-v-z">+0.0400</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODE 2 : EXOPLANÈTE -->
+    <div id="lmode-exo" style="display:none;">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🪐 Orbite Étoile + Exoplanète (Centre de masse)</div>
+            <button class="btn btn-amber btn-sm" id="exo-btn-play">⏸ Pause</button>
+          </div>
+          <div class="canvas-box" style="height:240px;"><canvas id="cv-exo-orb"></canvas></div>
+          <div class="grid-2" style="margin-top:10px; margin-bottom:0;">
+            <div>
+              <div class="control-label"><span>Masse planète</span><span class="control-val" id="exo-lbl-m">2.0 M_Jup</span></div>
+              <input type="range" id="exo-m" min="0.5" max="5.0" step="0.5" value="2.0">
+            </div>
+            <div>
+              <div class="control-label"><span>Période orbitale</span><span class="control-val" id="exo-lbl-T">4.2 jours</span></div>
+              <input type="range" id="exo-T" min="2.0" max="10.0" step="0.2" value="4.2">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">📈 Vitesse radiale v_r(t) &amp; Oscillation spectrale</div></div>
+          <div class="canvas-box" style="height:165px; margin-bottom:10px;"><canvas id="cv-exo-vr"></canvas></div>
+          <div class="canvas-box" style="height:95px;"><canvas id="cv-exo-spec"></canvas></div>
+          <div class="hint-inline">💡 L'étoile s'approche (Blueshift) puis s'éloigne (Redshift) périodiquement sous l'attraction gravitationnelle de la planète.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       ONGLET 4 : CALCULATEUR DE PRÉCISION (5 MODULES BAC / ECE)
+       ========================================================================= -->
+  <section id="tab-calc" class="tab-panel">
+    <div class="grid-3">
+      <!-- 1. Intensité & dB -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">1. Intensité I ↔ Niveau L (dB)</div></div>
+        <select id="c1-mode" style="margin-bottom:8px;">
+          <option value="ItoL">I (W·m⁻²) → L (dB)</option>
+          <option value="LtoI">L (dB) → I (W·m⁻²)</option>
+          <option value="Pr">Puissance P (W) &amp; r (m) → I et L</option>
+        </select>
+        <div class="control-group"><div class="control-label"><span id="c1-l1">Intensité I (W·m⁻²)</span></div><input type="text" id="c1-v1" value="1e-5"></div>
+        <div class="control-group" id="c1-g2" style="display:none;"><div class="control-label"><span>Distance r (m)</span></div><input type="number" id="c1-v2" value="5"></div>
+        <button class="btn btn-cyan" style="width:100%;" id="btn-c1">Calculer</button>
+        <div class="calc-steps" id="out-c1"></div>
+      </div>
+
+      <!-- 2. Atténuation & Somme dB -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">2. Atténuation &amp; Somme de dB</div></div>
+        <select id="c2-mode" style="margin-bottom:8px;">
+          <option value="att">Atténuation géom. L(r₁) → L(r₂)</option>
+          <option value="sum2">Somme de 2 sources L₁ + L₂ (dB)</option>
+          <option value="sumN">N sources identiques de niveau L₁</option>
+        </select>
+        <div class="control-group"><div class="control-label"><span id="c2-l1">L₁ (dB)</span></div><input type="number" id="c2-v1" value="80"></div>
+        <div class="control-group"><div class="control-label"><span id="c2-l2">r₁ (m)</span></div><input type="number" id="c2-v2" value="2"></div>
+        <div class="control-group" id="c2-g3"><div class="control-label"><span>r₂ (m)</span></div><input type="number" id="c2-v3" value="10"></div>
+        <button class="btn btn-cyan" style="width:100%;" id="btn-c2">Calculer</button>
+        <div class="calc-steps" id="out-c2"></div>
+      </div>
+
+      <!-- 3. Doppler Acoustique -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">3. Effet Doppler Acoustique</div></div>
+        <select id="c3-mode" style="margin-bottom:8px;">
+          <option value="fr">Calculer f_R (approche &amp; éloignement)</option>
+          <option value="vs">Calculer v_s depuis f_E et f_R</option>
+        </select>
+        <div class="control-group"><div class="control-label"><span>f_E (Hz)</span></div><input type="number" id="c3-fe" value="500"></div>
+        <div class="control-group"><div class="control-label"><span id="c3-l2">Vitesse v_s (m/s)</span></div><input type="number" id="c3-v2" value="30"></div>
+        <div class="control-group"><div class="control-label"><span>Célérité c (m/s)</span></div><input type="number" id="c3-c" value="340"></div>
+        <button class="btn btn-indigo" style="width:100%;" id="btn-c3">Calculer</button>
+        <div class="calc-steps" id="out-c3"></div>
+      </div>
+
+      <!-- 4. Radar routier -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">4. Radar Routier (Double Doppler)</div></div>
+        <select id="c4-mode" style="margin-bottom:8px;">
+          <option value="v">Calculer v depuis Δf mesuré</option>
+          <option value="df">Calculer Δf depuis v (km/h)</option>
+        </select>
+        <div class="control-group"><div class="control-label"><span>Fréquence radar f_E (Hz)</span></div><input type="text" id="c4-fe" value="2.4125e10"></div>
+        <div class="control-group"><div class="control-label"><span id="c4-l2">Décalage Δf (Hz)</span></div><input type="number" id="c4-v2" value="5812"></div>
+        <div class="control-group"><div class="control-label"><span>Célérité c (m/s, EM = 3e8)</span></div><input type="text" id="c4-c" value="3e8"></div>
+        <button class="btn btn-amber" style="width:100%;" id="btn-c4">Calculer Radar</button>
+        <div class="calc-steps" id="out-c4"></div>
+      </div>
+
+      <!-- 5. Doppler-Fizeau optique -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">5. Doppler-Fizeau Optique</div></div>
+        <div class="control-group"><div class="control-label"><span>λ₀ au repos (nm)</span></div><input type="number" id="c5-l0" step="any" value="656.3"></div>
+        <div class="control-group"><div class="control-label"><span>λ_obs mesurée (nm)</span></div><input type="number" id="c5-lobs" step="any" value="660.7"></div>
+        <button class="btn btn-emerald" style="width:100%;" id="btn-c5">Calculer v_r &amp; Δλ</button>
+        <div class="calc-steps" id="out-c5"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       ONGLET 5 : FORMULES BAC & 6 FUN FACTS
+       ========================================================================= -->
+  <section id="tab-formules" class="tab-panel">
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header"><div class="card-title">📋 Fiche Mémo Officielle — Terminale Spécialité Physique-Chimie</div></div>
+      <table class="data-table">
+        <thead><tr><th>Notion</th><th>Formules exigibles</th><th>Unités &amp; Conditions</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Ondes sonores</strong></td>
+            <td><span class="math">λ = c · T = c / f</span></td>
+            <td>λ (m), c (m·s⁻¹), T (s), f (Hz). Dans l'air à 20 °C : c ≈ 340 m·s⁻¹.</td>
+          </tr>
+          <tr>
+            <td><strong>Intensité &amp; dB</strong></td>
+            <td><span class="math">I = P / (4π r²)</span> &nbsp;|&nbsp; <span class="math">L = 10·log(I / I₀)</span> &nbsp;|&nbsp; <span class="math">I = I₀·10^(L/10)</span></td>
+            <td>I₀ = 1,0×10⁻¹² W·m⁻². Les <strong>intensités I s'additionnent</strong>, jamais les dB ! Doubler les sources = +3 dB.</td>
+          </tr>
+          <tr>
+            <td><strong>Atténuation</strong></td>
+            <td><span class="math">A = L₁ − L₂ = 10·log(I₁ / I₂)</span></td>
+            <td>Atténuation géométrique (sphérique) : A = 20·log(r₂/r₁). Doubler r ⇒ −6 dB.</td>
+          </tr>
+          <tr>
+            <td><strong>Doppler Acoustique</strong></td>
+            <td><span class="math">f_R = f_E · c / (c − v_s)</span> (approche) &nbsp;|&nbsp; <span class="math">f_R = f_E · c / (c + v_s)</span> (éloign.)</td>
+            <td>Valable pour v_s &lt; c. Approche : son plus aigu (f_R &gt; f_E).</td>
+          </tr>
+          <tr>
+            <td><strong>Doppler-Fizeau</strong></td>
+            <td><span class="math">Δλ / λ₀ = (λ_obs − λ₀) / λ₀ = v_r / c</span></td>
+            <td>Approximation non-relativiste valable si <strong>v_r ≪ c</strong> (c = 3,00×10⁸ m·s⁻¹).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">🌍 6 Fun Facts Scientifiques</div></div>
+      <div class="grid-3" style="margin-bottom:0;">
+        <div class="ff-card"><div class="ff-icon">✈️</div><h4>1. Le mur du son &amp; le cône de Mach</h4><p>Lorsqu'un avion dépasse 340 m/s, il va plus vite que le son qu'il émet. Les fronts d'onde s'empilent en un cône de Mach : on voit passer l'avion en silence, puis le « bang » nous frappe une fraction de seconde après !</p></div>
+        <div class="ff-card"><div class="ff-icon">🦇</div><h4>2. La chauve-souris et le Doppler biologique</h4><p>En volant vers une proie, l'écho ultrasonore est décalé vers les aigus. Certaines chauves-souris baissent volontairement la fréquence de leur cri en vol pour que l'écho revienne pile sur leur fréquence d'audition optimale !</p></div>
+        <div class="ff-card"><div class="ff-icon">🛫</div><h4>3. Le piège des décibels : 2 avions = +3 dB</h4><p>Deux avions au décollage (120 dB chacun) ne font pas 240 dB, mais seulement 123 dB ! Comme L = 10·log(I/I₀), doubler l'intensité I n'ajoute que 10·log(2) ≈ +3 dB.</p></div>
+        <div class="ff-card"><div class="ff-icon">🌌</div><h4>4. Edwin Hubble et l'expansion de l'Univers</h4><p>En 1929, Hubble observa que les raies spectrales des galaxies lointaines étaient décalées vers le rouge (Redshift) : presque toutes s'éloignent de nous, prouvant que l'Univers est en expansion !</p></div>
+        <div class="ff-card"><div class="ff-icon">🪐</div><h4>5. 51 Pegasi b (Prix Nobel 2019)</h4><p>En 1995, Michel Mayor et Didier Queloz ont détecté la première exoplanète en mesurant par effet Doppler-Fizeau une minuscule oscillation de 56 m/s (200 km/h) de son étoile !</p></div>
+        <div class="ff-card"><div class="ff-icon">🚂</div><h4>6. Le concert sur un train en marche (1845)</h4><p>Pour tester la théorie de Christian Doppler, Buys Ballot fit jouer des trompettistes sur un wagon plat tiré par une locomotive à vapeur aux Pays-Bas, tandis que des musiciens sur le quai notaient la hauteur perçue !</p></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* =========================================================================
+   1. UTILITAIRES CANVAS HiDPI, COULEURS & FORMATAGE
+   ========================================================================= */
+function setupCanvas(cv) {
+  const rect = cv.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(240, Math.floor(rect.width));
+  const h = Math.max(90, Math.floor(rect.height));
+  if (cv.width !== w * dpr || cv.height !== h * dpr) {
+    cv.width = w * dpr;
+    cv.height = h * dpr;
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+
+function getNormPos(cv, clientX, clientY) {
+  const rect = cv.getBoundingClientRect();
+  return {
+    nx: Math.max(0.01, Math.min(0.99, (clientX - rect.left) / rect.width)),
+    ny: Math.max(0.01, Math.min(0.99, (clientY - rect.top) / rect.height))
+  };
+}
+
+function fmtSci(v, sig = 3) {
+  if (!isFinite(v)) return '—';
+  if (v === 0) return '0';
+  const a = Math.abs(v);
+  if (a >= 0.01 && a < 10000) return Number(v.toPrecision(sig)).toString();
+  return v.toExponential(sig - 1).replace('e', '×10^');
+}
+
+function wlToRGB(wl) {
+  let r = 0, g = 0, b = 0;
+  if (wl >= 380 && wl < 440) { r = -(wl - 440) / 60; b = 1; }
+  else if (wl >= 440 && wl < 490) { g = (wl - 440) / 50; b = 1; }
+  else if (wl >= 490 && wl < 510) { g = 1; b = -(wl - 510) / 20; }
+  else if (wl >= 510 && wl < 580) { r = (wl - 510) / 70; g = 1; }
+  else if (wl >= 580 && wl < 645) { r = 1; g = -(wl - 645) / 65; }
+  else if (wl >= 645 && wl <= 780) { r = 1; }
+  let f = 1;
+  if (wl < 420) f = 0.3 + 0.7 * (wl - 380) / 40;
+  else if (wl > 700) f = 0.3 + 0.7 * (780 - wl) / 80;
+  return `rgb(${Math.round(r * 255 * f)},${Math.round(g * 255 * f)},${Math.round(b * 255 * f)})`;
+}
+
+/* =========================================================================
+   2. GESTION AUDIO WEB AUDIO API (SINGLETON PROPRE, ZÉRO CLIC)
+   ========================================================================= */
+const AudioMgr = {
+  ctx: null, osc: null, gain: null, owner: null, maxGain: 0.16,
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    return this.ctx;
+  },
+  toggle(owner, freq, ampRatio) {
+    if (this.owner === owner) { this.stop(); return; }
+    this.stop();
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = owner === 'd2' ? 'sawtooth' : 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(Math.max(0.001, Math.min(this.maxGain, ampRatio * this.maxGain)), now + 0.04);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now);
+    this.osc = osc; this.gain = gain; this.owner = owner;
+    this.syncUI();
+  },
+  update(owner, freq, ampRatio) {
+    if (this.owner !== owner || !this.ctx || !this.osc || !this.gain) return;
+    const now = this.ctx.currentTime;
+    this.osc.frequency.linearRampToValueAtTime(Math.max(60, Math.min(2400, freq)), now + 0.04);
+    this.gain.gain.linearRampToValueAtTime(Math.max(0.0005, Math.min(this.maxGain, ampRatio * this.maxGain)), now + 0.04);
+  },
+  stop() {
+    if (this.osc && this.ctx) {
+      try {
+        const now = this.ctx.currentTime;
+        this.gain.gain.linearRampToValueAtTime(0.0001, now + 0.03);
+        const o = this.osc;
+        setTimeout(() => { try { o.stop(); o.disconnect(); } catch (e) {} }, 50);
+      } catch (e) {}
+    }
+    this.osc = null; this.gain = null; this.owner = null;
+    this.syncUI();
+  },
+  syncUI() {
+    const b1 = document.getElementById('p1-btn-audio');
+    const b2 = document.getElementById('d2-btn-audio');
+    if (b1) {
+      b1.textContent = this.owner === 'p1' ? '🔇 Couper audio' : '🔊 Écouter au micro';
+      b1.className = this.owner === 'p1' ? 'btn btn-emerald btn-sm' : 'btn btn-rose btn-sm';
+    }
+    if (b2) {
+      b2.textContent = this.owner === 'd2' ? '🔇 Couper audio Doppler' : '🔊 Audio Doppler en direct';
+      b2.className = this.owner === 'd2' ? 'btn btn-emerald btn-sm' : 'btn btn-rose btn-sm';
+    }
+  }
+};
+document.getElementById('btn-global-mute').addEventListener('click', () => AudioMgr.stop());
+
+/* =========================================================================
+   3. NAVIGATION ONGLETS
+   ========================================================================= */
+let activeTab = 'sound';
+let activeLMode = 'balmer';
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    AudioMgr.stop();
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    activeTab = btn.dataset.tab;
+    document.getElementById('tab-' + activeTab).classList.add('active');
+    if (activeTab === 'doppler-lum') drawD3Spec();
+  });
+});
+
+document.querySelectorAll('[data-lmode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-lmode]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeLMode = btn.dataset.lmode;
+    document.getElementById('lmode-balmer').style.display = activeLMode === 'balmer' ? 'block' : 'none';
+    document.getElementById('lmode-exo').style.display = activeLMode === 'exo' ? 'block' : 'none';
+    if (activeLMode === 'balmer') drawD3Spec();
+  });
+});
+
+/* =========================================================================
+   4. ONGLET 1 : PROPAGATION SPHÉRIQUE 2D + OSCILLOSCOPE MESURABLE
+   ========================================================================= */
+const p1 = {
+  // Propagation state
+  propPlaying: true,
+  tProp: 0,
+  showMol: true,
+  showGrid: true,
+  showRuler: false,
+  syncPause: false,
+  worldW: 9.0, // mètres
+  worldH: 4.4,
+  srcX: 0.14, srcY: 0.5,
+  micX: 0.48, micY: 0.5,
+  ruler: { ax: 0.34, ay: 0.76, bx: 0.60, by: 0.76 },
+  propDrag: null,
+
+  // Oscilloscope state (indépendant !)
+  oscRun: true,
+  tOsc: 0,
+  showTCur: true,
+  showACur: false,
+  t1: 0.20, t2: 0.88, // normalisés [0..1] sur les 10 divisions
+  a1: 0.24, a2: 0.76, // normalisés [0..1] sur les 8 divisions
+  oscDrag: null,
+  oscHover: null,
+  hideF: false
+};
+
+function getP1Params() {
+  const f = parseFloat(document.getElementById('p1-f').value);
+  const P = Math.pow(10, parseFloat(document.getElementById('p1-logP').value));
+  const N = parseInt(document.getElementById('p1-N').value, 10);
+  const c = parseFloat(document.getElementById('p1-c').value);
+  const dx = (p1.micX - p1.srcX) * p1.worldW;
+  const dy = (p1.micY - p1.srcY) * p1.worldH;
+  const r = Math.max(0.3, Math.hypot(dx, dy));
+  const lam = c / f;
+  const I0 = 1e-12;
+  const I = (N * P) / (4 * Math.PI * r * r);
+  const L = Math.max(0, 10 * Math.log10(Math.max(I0, I) / I0));
+  return { f, P, N, c, r, lam, I, L };
+}
+
+function updateP1UI() {
+  const p = getP1Params();
+  document.getElementById('p1-lbl-f').textContent = p1.hideF ? '??? Hz (Masquée — Défi ECE)' : `${p.f} Hz (T = ${(1000 / p.f).toFixed(2)} ms)`;
+  document.getElementById('p1-lbl-P').textContent = `${fmtSci(p.P, 3)} W`;
+  document.getElementById('p1-lbl-N').textContent = `${p.N} source${p.N > 1 ? 's' : ''} (+${(10 * Math.log10(p.N)).toFixed(1)} dB)`;
+  document.getElementById('p1-lbl-r').textContent = `${p.r.toFixed(2)} m`;
+  document.getElementById('p1-lam-pill').textContent = p1.hideF ? 'λ = ??? m' : `λ = ${p.lam.toFixed(2)} m`;
+
+  document.getElementById('p1-v-r').textContent = `${p.r.toFixed(2)} m`;
+  document.getElementById('p1-v-I').textContent = `${fmtSci(p.I, 3)} W/m²`;
+  document.getElementById('p1-v-L').textContent = `${p.L.toFixed(1)} dB`;
+
+  document.getElementById('p1-db-mark').style.left = `${Math.max(0, Math.min(100, (p.L / 140) * 100))}%`;
+  const pill = document.getElementById('p1-expo-pill');
+  const txt = document.getElementById('p1-expo-txt');
+  if (p.L >= 120) { pill.className = 'pill pill-err'; pill.textContent = 'Seuil de douleur !'; txt.textContent = 'Risque immédiat'; txt.style.color = '#f43f5e'; }
+  else if (p.L >= 100) { pill.className = 'pill pill-err'; pill.textContent = 'Très dangereux'; txt.textContent = 'Durée max : 15 min'; txt.style.color = '#f43f5e'; }
+  else if (p.L >= 85) { pill.className = 'pill pill-warn'; pill.textContent = 'Seuil de danger'; txt.textContent = 'Durée max : 8 h'; txt.style.color = '#f59e0b'; }
+  else { pill.className = 'pill pill-ok'; pill.textContent = 'Exposition sûre'; txt.textContent = 'Durée max : illimitée'; txt.style.color = '#34d399'; }
+
+  const ampRatio = Math.max(0.02, Math.min(1, p.L / 120));
+  AudioMgr.update('p1', p.f, ampRatio);
+}
+
+// Boutons Propagation
+function setPropPlaying(val) {
+  p1.propPlaying = val;
+  const b = document.getElementById('p1-btn-stop');
+  const badge = document.getElementById('p1-prop-badge');
+  b.textContent = val ? '⏸ Stopper le mouvement' : '▶ Reprendre';
+  b.className = val ? 'btn btn-amber btn-sm' : 'btn btn-emerald btn-sm';
+  badge.textContent = val ? 'PROPAGATION : EN COURS' : 'PROPAGATION : FIGÉE';
+  badge.className = val ? 'osc-badge osc-run' : 'osc-badge osc-hold';
+  if (!val) AudioMgr.stop();
+}
+
+function setOscRunning(val) {
+  p1.oscRun = val;
+  const b = document.getElementById('osc-btn-hold');
+  const badge = document.getElementById('osc-status-badge');
+  b.textContent = val ? '⏸ Stopper l\'oscilloscope (HOLD)' : '▶ Lancer (RUN)';
+  b.className = val ? 'btn btn-rose btn-sm' : 'btn btn-emerald btn-sm';
+  badge.textContent = val ? 'RUN' : 'HOLD / FIGÉ';
+  badge.className = val ? 'osc-badge osc-run' : 'osc-badge osc-hold';
+}
+
+document.getElementById('p1-btn-stop').addEventListener('click', () => {
+  const next = !p1.propPlaying;
+  setPropPlaying(next);
+  if (p1.syncPause) setOscRunning(next);
+});
+document.getElementById('osc-btn-hold').addEventListener('click', () => {
+  const next = !p1.oscRun;
+  setOscRunning(next);
+  if (p1.syncPause) setPropPlaying(next);
+});
+document.getElementById('p1-btn-sync').addEventListener('click', (e) => {
+  p1.syncPause = !p1.syncPause;
+  e.target.classList.toggle('active', p1.syncPause);
+});
+document.getElementById('p1-btn-step').addEventListener('click', () => {
+  if (p1.propPlaying) setPropPlaying(false);
+  p1.tProp += 0.35;
+  drawP1Prop();
+});
+document.getElementById('p1-btn-ruler').addEventListener('click', (e) => {
+  p1.showRuler = !p1.showRuler;
+  e.target.classList.toggle('active-amber', p1.showRuler);
+});
+document.getElementById('p1-btn-mol').addEventListener('click', (e) => {
+  p1.showMol = !p1.showMol;
+  e.target.classList.toggle('active', p1.showMol);
+});
+document.getElementById('p1-btn-grid').addEventListener('click', (e) => {
+  p1.showGrid = !p1.showGrid;
+  e.target.classList.toggle('active', p1.showGrid);
+});
+document.getElementById('p1-btn-audio').addEventListener('click', () => {
+  const p = getP1Params();
+  AudioMgr.toggle('p1', p.f, Math.max(0.02, Math.min(1, p.L / 120)));
+});
+
+// Contrôles sliders Onglet 1
+['p1-f', 'p1-logP', 'p1-N', 'p1-c'].forEach(id => document.getElementById(id).addEventListener('input', updateP1UI));
+document.getElementById('p1-r').addEventListener('input', (e) => {
+  const r = parseFloat(e.target.value);
+  p1.micX = Math.min(0.96, p1.srcX + r / p1.worldW);
+  p1.micY = p1.srcY;
+  updateP1UI();
+});
+document.querySelectorAll('.p1-qf').forEach(b => b.addEventListener('click', () => {
+  document.getElementById('p1-f').value = b.dataset.f;
+  updateP1UI();
+}));
+
+// Pointer Events sur Propagation 2D (Micro + Règle A-B)
+const cvP1Prop = document.getElementById('cv-p1-prop');
+cvP1Prop.addEventListener('pointerdown', (e) => {
+  cvP1Prop.setPointerCapture(e.pointerId);
+  const { nx, ny } = getNormPos(cvP1Prop, e.clientX, e.clientY);
+  const dA = p1.showRuler ? Math.hypot(nx - p1.ruler.ax, ny - p1.ruler.ay) : 9;
+  const dB = p1.showRuler ? Math.hypot(nx - p1.ruler.bx, ny - p1.ruler.by) : 9;
+  const dM = Math.hypot(nx - p1.micX, ny - p1.micY);
+  const minD = Math.min(dA, dB, dM);
+  if (minD < 0.08 && minD === dA) p1.propDrag = 'A';
+  else if (minD < 0.08 && minD === dB) p1.propDrag = 'B';
+  else { p1.propDrag = 'mic'; p1.micX = Math.max(p1.srcX + 0.05, nx); p1.micY = ny; updateP1UI(); }
+});
+cvP1Prop.addEventListener('pointermove', (e) => {
+  if (!p1.propDrag) return;
+  const { nx, ny } = getNormPos(cvP1Prop, e.clientX, e.clientY);
+  if (p1.propDrag === 'A') { p1.ruler.ax = nx; p1.ruler.ay = ny; }
+  else if (p1.propDrag === 'B') { p1.ruler.bx = nx; p1.ruler.by = ny; }
+  else if (p1.propDrag === 'mic') {
+    p1.micX = Math.max(p1.srcX + 0.05, nx);
+    p1.micY = ny;
+    const p = getP1Params();
+    document.getElementById('p1-r').value = Math.min(8, Math.max(0.5, p.r)).toFixed(1);
+    updateP1UI();
+  }
+});
+cvP1Prop.addEventListener('pointerup', () => { p1.propDrag = null; });
+
+function drawP1Prop() {
+  const p = getP1Params();
+  const { ctx, w, h } = setupCanvas(cvP1Prop);
+  ctx.clearRect(0, 0, w, h);
+
+  // Grille (1 m)
+  if (p1.showGrid) {
+    ctx.strokeStyle = 'rgba(148,163,184,0.14)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 1; x < p1.worldW; x++) { const px = (x / p1.worldW) * w; ctx.moveTo(px, 0); ctx.lineTo(px, h); }
+    for (let y = 1; y < p1.worldH; y++) { const py = (y / p1.worldH) * h; ctx.moveTo(0, py); ctx.lineTo(w, py); }
+    ctx.stroke();
+  }
+
+  const sx = p1.srcX * w, sy = p1.srcY * h;
+  const pxPerM = w / p1.worldW;
+  const lamPx = Math.max(18, p.lam * pxPerM);
+  const maxR = Math.hypot(w, h);
+
+  // Fronts d'onde sphériques (compression)
+  const shift = ((p1.tProp * 18) % lamPx);
+  for (let r = shift; r < maxR; r += lamPx) {
+    const alpha = Math.max(0.06, 0.72 * (1 - r / maxR));
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(34, 211, 238, ${alpha})`;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+  }
+
+  // Molécules d'air oscillant longitudinalement (radialement)
+  if (p1.showMol) {
+    const kPx = (2 * Math.PI) / lamPx;
+    const ampPx = Math.min(10, 2.5 + (p.L / 130) * 7.5);
+    for (let row = -3; row <= 3; row++) {
+      for (let col = 1; col <= 18; col++) {
+        const bx = sx + col * (w * 0.82 / 18);
+        const by = sy + row * 28;
+        const dx = bx - sx, dy = by - sy;
+        const r = Math.hypot(dx, dy) || 1;
+        const disp = ampPx * Math.sin(kPx * r - p1.tProp * (2 * Math.PI * 18 / lamPx));
+        const mx = bx + (dx / r) * disp;
+        const my = by + (dy / r) * disp;
+        const isWitness = (row === 0 && col === 6);
+        ctx.beginPath();
+        ctx.arc(mx, my, isWitness ? 4.5 : 2.1, 0, Math.PI * 2);
+        ctx.fillStyle = isWitness ? '#f59e0b' : 'rgba(226, 232, 240, 0.58)';
+        ctx.fill();
+      }
+    }
+  }
+
+  // Ligne de visée source -> micro
+  const mx = p1.micX * w, my = p1.micY * h;
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = 'rgba(244, 63, 94, 0.65)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(mx, my); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#fda4af'; ctx.font = '700 11px monospace'; ctx.textAlign = 'center';
+  ctx.fillText(`r = ${p.r.toFixed(2)} m`, (sx + mx) / 2, (sy + my) / 2 - 8);
+
+  // Source sonore
+  ctx.beginPath(); ctx.arc(sx, sy, 13, 0, Math.PI * 2);
+  ctx.fillStyle = '#22d3ee'; ctx.fill();
+  ctx.fillStyle = '#06202b'; ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(p.N > 1 ? `×${p.N}` : 'S', sx, sy + 3.5);
+
+  // Microphone
+  ctx.beginPath(); ctx.arc(mx, my, 12, 0, Math.PI * 2);
+  ctx.fillStyle = '#f43f5e'; ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = '12px sans-serif'; ctx.fillText('🎤', mx, my + 4);
+
+  // Règle A–B interactive (mesurer λ)
+  if (p1.showRuler) {
+    const ax = p1.ruler.ax * w, ay = p1.ruler.ay * h;
+    const bx = p1.ruler.bx * w, by = p1.ruler.by * h;
+    const dM = Math.hypot((p1.ruler.bx - p1.ruler.ax) * p1.worldW, (p1.ruler.by - p1.ruler.ay) * p1.worldH);
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+    [[ax, ay, 'A'], [bx, by, 'B']].forEach(([x, y, l]) => {
+      ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2);
+      ctx.fillStyle = '#f59e0b'; ctx.fill();
+      ctx.strokeStyle = '#0b1120'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#0b1120'; ctx.font = '700 10px sans-serif'; ctx.fillText(l, x, y + 3.5);
+    });
+    const txt = `d(A–B) = ${dM.toFixed(2)} m`;
+    const tx = (ax + bx) / 2, ty = (ay + by) / 2 - 12;
+    ctx.font = '700 11px monospace';
+    const tw = ctx.measureText(txt).width + 12;
+    ctx.fillStyle = 'rgba(11,17,32,0.9)'; ctx.fillRect(tx - tw / 2, ty - 11, tw, 18);
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1; ctx.strokeRect(tx - tw / 2, ty - 11, tw, 18);
+    ctx.fillStyle = '#fde68a'; ctx.fillText(txt, tx, ty + 2);
+    document.getElementById('p1-ruler-readout').innerHTML =
+      `📏 <strong>Règle A–B :</strong> d = <span style="color:#f59e0b;font-family:var(--mono);">${dM.toFixed(2)} m</span>` +
+      (p1.hideF ? '' : ` (soit ${(dM / p.lam).toFixed(2)} λ) — Place A et B sur deux fronts consécutifs pour mesurer λ !`);
+  }
+}
+
+// OSCILLOSCOPE INTERACTIF DE PRÉCISION
+const cvP1Osc = document.getElementById('cv-p1-osc');
+document.getElementById('osc-btn-tcur').addEventListener('click', (e) => {
+  p1.showTCur = !p1.showTCur; e.target.classList.toggle('active', p1.showTCur);
+});
+document.getElementById('osc-btn-acur').addEventListener('click', (e) => {
+  p1.showACur = !p1.showACur; e.target.classList.toggle('active-rose', p1.showACur);
+  document.getElementById('osc-kv-amp').style.display = p1.showACur ? 'flex' : 'none';
+});
+document.getElementById('osc-btn-reset-cur').addEventListener('click', () => {
+  p1.t1 = 0.20; p1.t2 = 0.80; p1.a1 = 0.22; p1.a2 = 0.78;
+});
+document.getElementById('osc-btn-auto').addEventListener('click', () => {
+  const f = parseFloat(document.getElementById('p1-f').value);
+  const Tms = 1000 / f;
+  const targetTb = (Tms * 3.5) / 10; // ~3.5 périodes sur 10 div
+  const opts = [0.2, 0.5, 1, 2, 5, 10];
+  let best = opts[0];
+  for (const o of opts) if (Math.abs(o - targetTb) < Math.abs(best - targetTb)) best = o;
+  document.getElementById('osc-tb').value = best;
+});
+document.getElementById('osc-btn-hidef').addEventListener('click', (e) => {
+  p1.hideF = !p1.hideF;
+  e.target.classList.toggle('active-amber', p1.hideF);
+  document.getElementById('osc-ece-fb').className = 'feedback-box';
+  if (p1.hideF) {
+    const randF = Math.round((200 + Math.random() * 1000) / 10) * 10;
+    document.getElementById('p1-f').value = randF;
+  }
+  updateP1UI();
+});
+document.getElementById('osc-btn-check').addEventListener('click', () => {
+  const p = getP1Params();
+  const tb = parseFloat(document.getElementById('osc-tb').value);
+  const n = parseInt(document.getElementById('osc-nper').value, 10);
+  const dt = Math.abs(p1.t2 - p1.t1) * 10 * tb;
+  const fMes = dt > 0 ? (1000 / (dt / n)) : 0;
+  const errPct = Math.abs(fMes - p.f) / p.f * 100;
+  const fb = document.getElementById('osc-ece-fb');
+  if (errPct <= 3.0) {
+    fb.className = 'feedback-box fb-ok';
+    fb.textContent = `✅ Bravo ! Mesure validée : f_mes = ${fMes.toFixed(1)} Hz vs f_réelle = ${p.f} Hz (écart relatif : ${errPct.toFixed(1)} %).`;
+  } else {
+    fb.className = 'feedback-box fb-err';
+    fb.textContent = `❌ Écart de ${errPct.toFixed(1)} % (f_mes = ${fMes.toFixed(1)} Hz). Vérifie que t₁ et t₂ encadrent bien exactement n = ${n} période(s) complète(s) !`;
+  }
+});
+
+// Pointer Events sur l'Oscilloscope
+cvP1Osc.addEventListener('pointerdown', (e) => {
+  cvP1Osc.setPointerCapture(e.pointerId);
+  const { nx, ny } = getNormPos(cvP1Osc, e.clientX, e.clientY);
+  const dt1 = p1.showTCur ? Math.abs(nx - p1.t1) : 9;
+  const dt2 = p1.showTCur ? Math.abs(nx - p1.t2) : 9;
+  const da1 = p1.showACur ? Math.abs(ny - p1.a1) : 9;
+  const da2 = p1.showACur ? Math.abs(ny - p1.a2) : 9;
+  const minD = Math.min(dt1, dt2, da1, da2);
+  if (minD < 0.08) {
+    if (minD === dt1) p1.oscDrag = 't1';
+    else if (minD === dt2) p1.oscDrag = 't2';
+    else if (minD === da1) p1.oscDrag = 'a1';
+    else p1.oscDrag = 'a2';
+  }
+});
+cvP1Osc.addEventListener('pointermove', (e) => {
+  const { nx, ny } = getNormPos(cvP1Osc, e.clientX, e.clientY);
+  p1.oscHover = { nx, ny };
+  if (!p1.oscDrag) return;
+  if (p1.oscDrag === 't1') p1.t1 = nx;
+  else if (p1.oscDrag === 't2') p1.t2 = nx;
+  else if (p1.oscDrag === 'a1') p1.a1 = ny;
+  else if (p1.oscDrag === 'a2') p1.a2 = ny;
+});
+cvP1Osc.addEventListener('pointerup', () => { p1.oscDrag = null; });
+cvP1Osc.addEventListener('pointerleave', () => { p1.oscHover = null; });
+
+function drawP1Osc() {
+  const p = getP1Params();
+  const { ctx, w, h } = setupCanvas(cvP1Osc);
+  ctx.clearRect(0, 0, w, h);
+
+  // Fond écran oscilloscope labo
+  ctx.fillStyle = '#041216';
+  ctx.fillRect(0, 0, w, h);
+
+  // Grille 10 div horizontales x 8 div verticales
+  ctx.strokeStyle = 'rgba(34, 211, 238, 0.16)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 1; i < 10; i++) { const x = (i / 10) * w; ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+  for (let j = 1; j < 8; j++) { const y = (j / 8) * h; ctx.moveTo(0, y); ctx.lineTo(w, y); }
+  ctx.stroke();
+
+  // Axes centraux + sous-graduations
+  ctx.strokeStyle = 'rgba(34, 211, 238, 0.42)';
+  ctx.beginPath();
+  ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+  ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+  ctx.stroke();
+
+  const tb = parseFloat(document.getElementById('osc-tb').value); // ms/div
+  const totalMs = 10 * tb;
+  const vgSel = document.getElementById('osc-vg').value;
+  const baseAmp = Math.max(0.12, Math.min(1, p.L / 110));
+  const gain = vgSel === 'auto' ? (0.78 / Math.max(0.2, baseAmp)) : parseFloat(vgSel);
+  const ampDiv = Math.min(3.6, baseAmp * gain * 2.2); // en divisions (sur 4 max)
+  const ampPx = (ampDiv / 4) * (h / 2);
+
+  // Signal sinusoïdal p(t)
+  ctx.beginPath();
+  for (let px = 0; px < w; px += 1.5) {
+    const tMs = (px / w) * totalMs;
+    const val = Math.sin(2 * Math.PI * (p.f / 1000) * tMs - p1.tOsc);
+    const y = h / 2 - val * ampPx;
+    if (px === 0) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+  }
+  ctx.strokeStyle = '#34d399';
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+
+  // Curseurs Temps t1, t2
+  const n = parseInt(document.getElementById('osc-nper').value, 10);
+  const t1Ms = p1.t1 * totalMs;
+  const t2Ms = p1.t2 * totalMs;
+  const dtMs = Math.abs(t2Ms - t1Ms);
+  const Tms = dtMs / n;
+  const fMes = Tms > 0.001 ? 1000 / Tms : 0;
+
+  document.getElementById('osc-r-t1').textContent = `${t1Ms.toFixed(2)} ms`;
+  document.getElementById('osc-r-t2').textContent = `${t2Ms.toFixed(2)} ms`;
+  document.getElementById('osc-r-dt').textContent = `${dtMs.toFixed(2)} ms`;
+  document.getElementById('osc-r-T').textContent = `${Tms.toFixed(2)} ms`;
+  document.getElementById('osc-r-f').textContent = `${fMes.toFixed(1)} Hz`;
+
+  if (p1.showTCur) {
+    [[p1.t1, '#22d3ee', 't₁'], [p1.t2, '#f59e0b', 't₂']].forEach(([nx, col, lbl]) => {
+      const x = nx * w;
+      ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.setLineDash([5, 3]);
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = col;
+      ctx.fillRect(x - 11, 2, 22, 16);
+      ctx.fillStyle = '#06202b'; ctx.font = '700 10px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(lbl, x, 13);
+    });
+  }
+
+  // Curseurs Amplitude A1, A2
+  if (p1.showACur) {
+    const a1Div = (0.5 - p1.a1) * 8;
+    const a2Div = (0.5 - p1.a2) * 8;
+    const dA = Math.abs(a2Div - a1Div);
+    document.getElementById('osc-r-amp').textContent = `${dA.toFixed(2)} div / ${(dA / 2).toFixed(2)} div`;
+    [[p1.a1, '#f43f5e', 'A₁'], [p1.a2, '#10b981', 'A₂']].forEach(([ny, col, lbl]) => {
+      const y = ny * h;
+      ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.setLineDash([5, 3]);
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = col;
+      ctx.fillRect(2, y - 8, 22, 16);
+      ctx.fillStyle = '#0b1120'; ctx.font = '700 10px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(lbl, 13, y + 3.5);
+    });
+  }
+
+  // Réticule de lecture rapide au survol
+  if (p1.oscHover) {
+    const hx = p1.oscHover.nx * w, hy = p1.oscHover.ny * h;
+    const ht = (p1.oscHover.nx * totalMs).toFixed(2);
+    const hu = ((0.5 - p1.oscHover.ny) * 8).toFixed(2);
+    ctx.fillStyle = 'rgba(11,17,32,0.85)';
+    ctx.fillRect(8, h - 22, 165, 17);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '600 10px monospace'; ctx.textAlign = 'left';
+    ctx.fillText(`Survol: t=${ht}ms | u=${hu}div`, 13, h - 10);
+  }
+}
+
+/* =========================================================================
+   5. ONGLET 2 : EFFET DOPPLER ACOUSTIQUE + OSCILLO COMPARATIF + RADAR
+   ========================================================================= */
+const d2 = {
+  playing: true, srcX: 30, fronts: [], hist: [], frame: 0,
+  fInst: 500, oscRun: true, tOsc: 0, c1: 0.25, c2: 0.75, oscDrag: null,
+  radarTrueKmh: 112, radarLimit: 90, radarFe: 24.125e9, radarDf: 5000
+};
+
+function resetD2() { d2.srcX = 25; d2.fronts = []; d2.hist = []; d2.frame = 0; }
+
+document.getElementById('d2-veh').addEventListener('change', (e) => {
+  const v = e.target.value;
+  document.getElementById('d2-vs').value = v === 'ambulance' ? 35 : (v === 'f1' ? 95 : 390);
+  resetD2();
+});
+document.getElementById('d2-btn-play').addEventListener('click', (e) => {
+  d2.playing = !d2.playing;
+  e.target.textContent = d2.playing ? '⏸ Pause' : '▶ Reprendre';
+  if (!d2.playing) AudioMgr.stop();
+});
+document.getElementById('d2-btn-reset').addEventListener('click', resetD2);
+document.getElementById('d2-btn-audio').addEventListener('click', () => AudioMgr.toggle('d2', d2.fInst, 0.5));
+document.getElementById('d2-osc-hold').addEventListener('click', (e) => {
+  d2.oscRun = !d2.oscRun;
+  e.target.textContent = d2.oscRun ? '⏸ Pause Oscillo' : '▶ Reprendre Oscillo';
+  const b = document.getElementById('d2-osc-badge');
+  b.textContent = d2.oscRun ? 'RUN' : 'HOLD';
+  b.className = d2.oscRun ? 'osc-badge osc-run' : 'osc-badge osc-hold';
+});
+
+const cvD2Osc = document.getElementById('cv-d2-osc');
+cvD2Osc.addEventListener('pointerdown', (e) => {
+  cvD2Osc.setPointerCapture(e.pointerId);
+  const { nx } = getNormPos(cvD2Osc, e.clientX, e.clientY);
+  d2.oscDrag = Math.abs(nx - d2.c1) < Math.abs(nx - d2.c2) ? 'c1' : 'c2';
+  d2[d2.oscDrag] = nx;
+});
+cvD2Osc.addEventListener('pointermove', (e) => {
+  if (!d2.oscDrag) return;
+  d2[d2.oscDrag] = getNormPos(cvD2Osc, e.clientX, e.clientY).nx;
+});
+cvD2Osc.addEventListener('pointerup', () => { d2.oscDrag = null; });
+
+function drawD2() {
+  const vs = parseFloat(document.getElementById('d2-vs').value);
+  const fe = parseFloat(document.getElementById('d2-fe').value);
+  const obsPct = parseFloat(document.getElementById('d2-obsx').value) / 100;
+  const c = 340;
+
+  document.getElementById('d2-lbl-vs').textContent = `${vs} m/s (M = ${(vs / c).toFixed(2)})`;
+  document.getElementById('d2-lbl-fe').textContent = `${fe} Hz`;
+  const fApp = vs < c ? fe * c / (c - vs) : Infinity;
+  const fElo = fe * c / (c + vs);
+  document.getElementById('d2-v-app').textContent = isFinite(fApp) ? `${Math.round(fApp)} Hz` : 'Supersonique';
+  document.getElementById('d2-v-elo').textContent = `${Math.round(fElo)} Hz`;
+  document.getElementById('d2-v-te').textContent = `${(1000 / fe).toFixed(2)} ms`;
+
+  // Canvas 2D Doppler
+  const { ctx, w, h } = setupCanvas(document.getElementById('cv-d2-sim'));
+  ctx.clearRect(0, 0, w, h);
+  const srcY = h * 0.40, obsX = w * obsPct, obsY = h * 0.78;
+  const sc = 2.6 / 340;
+
+  if (d2.playing) {
+    d2.frame++;
+    d2.srcX += vs * sc;
+    if (d2.srcX > w + 40) resetD2();
+    const every = Math.max(6, Math.round(18 - (fe / 1200) * 10));
+    if (d2.frame % every === 0) d2.fronts.push({ x: d2.srcX, y: srcY, r: 0 });
+    d2.fronts.forEach(f => f.r += c * sc);
+    d2.fronts = d2.fronts.filter(f => f.r < w * 1.15);
+
+    const dx = obsX - d2.srcX, dy = obsY - srcY;
+    const dist = Math.hypot(dx, dy) || 1;
+    const vRad = vs * (dx / dist);
+    d2.fInst = vRad < c * 0.94 ? fe * c / (c - vRad) : fe * 2.4;
+    d2.hist.push(d2.fInst);
+    if (d2.hist.length > 220) d2.hist.shift();
+    AudioMgr.update('d2', d2.fInst, Math.max(0.05, Math.min(1, 70 / (dist + 40))));
+  }
+  document.getElementById('d2-v-tr').textContent = `${(1000 / d2.fInst).toFixed(2)} ms`;
+
+  d2.fronts.forEach(f => {
+    const a = Math.max(0.06, 0.72 * (1 - f.r / (w * 0.9)));
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(34, 211, 238, ${a})`; ctx.lineWidth = 1.6; ctx.stroke();
+  });
+
+  if (vs >= c) {
+    const ang = Math.asin(c / vs);
+    ctx.strokeStyle = 'rgba(244, 63, 94, 0.85)'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(d2.srcX, srcY); ctx.lineTo(d2.srcX - 240 * Math.cos(ang), srcY - 240 * Math.sin(ang));
+    ctx.moveTo(d2.srcX, srcY); ctx.lineTo(d2.srcX - 240 * Math.cos(ang), srcY + 240 * Math.sin(ang));
+    ctx.stroke();
+  }
+
+  const veh = document.getElementById('d2-veh').value;
+  ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(veh === 'ambulance' ? '🚑' : (veh === 'f1' ? '🏎️' : '✈️'), d2.srcX, srcY + 8);
+  ctx.beginPath(); ctx.arc(obsX, obsY, 12, 0, Math.PI * 2);
+  ctx.fillStyle = '#10b981'; ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '12px sans-serif'; ctx.fillText('👂', obsX, obsY + 4);
+
+  // Graph f_R(t)
+  const gr = setupCanvas(document.getElementById('cv-d2-fr'));
+  gr.ctx.clearRect(0, 0, gr.w, gr.h);
+  const fMin = fe * 0.5, fMax = fe * 1.8;
+  const yFe = gr.h - ((fe - fMin) / (fMax - fMin)) * (gr.h - 24) - 12;
+  gr.ctx.setLineDash([4, 4]); gr.ctx.strokeStyle = '#64748b';
+  gr.ctx.beginPath(); gr.ctx.moveTo(0, yFe); gr.ctx.lineTo(gr.w, yFe); gr.ctx.stroke();
+  gr.ctx.setLineDash([]);
+  if (d2.hist.length > 1) {
+    gr.ctx.beginPath();
+    d2.hist.forEach((fv, idx) => {
+      const x = (idx / 220) * gr.w;
+      const y = gr.h - ((Math.max(fMin, Math.min(fMax, fv)) - fMin) / (fMax - fMin)) * (gr.h - 24) - 12;
+      if (idx === 0) gr.ctx.moveTo(x, y); else gr.ctx.lineTo(x, y);
+    });
+    gr.ctx.strokeStyle = '#f43f5e'; gr.ctx.lineWidth = 2.4; gr.ctx.stroke();
+  }
+
+  // Mini-oscillo comparatif mesurable (6 ms pleine largeur)
+  const osc = setupCanvas(cvD2Osc);
+  osc.ctx.clearRect(0, 0, osc.w, osc.h);
+  const totMs = 6.0;
+  const plot = (freq, col, dashed) => {
+    osc.ctx.beginPath();
+    if (dashed) osc.ctx.setLineDash([4, 4]);
+    for (let x = 0; x < osc.w; x += 2) {
+      const tMs = (x / osc.w) * totMs;
+      const y = osc.h / 2 - Math.sin(2 * Math.PI * (freq / 1000) * tMs - d2.tOsc) * (osc.h * 0.34);
+      if (x === 0) osc.ctx.moveTo(x, y); else osc.ctx.lineTo(x, y);
+    }
+    osc.ctx.strokeStyle = col; osc.ctx.lineWidth = dashed ? 1.5 : 2.2; osc.ctx.stroke();
+    osc.ctx.setLineDash([]);
+  };
+  plot(fe, '#94a3b8', true);
+  plot(d2.fInst, '#22d3ee', false);
+
+  [d2.c1, d2.c2].forEach((nx, i) => {
+    const x = nx * osc.w;
+    osc.ctx.strokeStyle = i === 0 ? '#f59e0b' : '#10b981';
+    osc.ctx.lineWidth = 1.8;
+    osc.ctx.beginPath(); osc.ctx.moveTo(x, 0); osc.ctx.lineTo(x, osc.h); osc.ctx.stroke();
+  });
+  const dt = Math.abs(d2.c2 - d2.c1) * totMs;
+  document.getElementById('d2-osc-read').textContent =
+    `Curseurs : Δt = ${dt.toFixed(2)} ms → f_mes = ${dt > 0.05 ? (1000 / dt).toFixed(1) : '—'} Hz (glisse t₁ / t₂)`;
+}
+
+// Défi Radar Routier
+function newRadarChallenge() {
+  const limits = [80, 90, 110, 130];
+  d2.radarLimit = limits[Math.floor(Math.random() * limits.length)];
+  d2.radarTrueKmh = Math.round(d2.radarLimit - 12 + Math.random() * 38);
+  const vMs = d2.radarTrueKmh / 3.6;
+  d2.radarFe = 24.125e9; // 24.125 GHz
+  d2.radarDf = Math.round((2 * d2.radarFe * vMs) / 3e8);
+  document.getElementById('d2-radar-desc').innerHTML =
+    `Un radar routier (f_E = <strong>24,125 GHz</strong>, c = 3,00×10⁸ m·s⁻¹) mesure un décalage double-Doppler <strong>Δf = ${d2.radarDf} Hz</strong> sur une route limitée à <strong>${d2.radarLimit} km/h</strong>. Calcule la vitesse du véhicule en km/h :`;
+  document.getElementById('d2-radar-ans').value = '';
+  document.getElementById('d2-radar-fb').className = 'feedback-box';
+}
+document.getElementById('d2-radar-new').addEventListener('click', newRadarChallenge);
+document.getElementById('d2-radar-check').addEventListener('click', () => {
+  const g = parseFloat(document.getElementById('d2-radar-ans').value);
+  const fb = document.getElementById('d2-radar-fb');
+  if (isNaN(g)) return;
+  const infraction = d2.radarTrueKmh > d2.radarLimit ? '🚨 En excès de vitesse !' : '✅ Respecte la limitation.';
+  if (Math.abs(g - d2.radarTrueKmh) <= 2.5) {
+    fb.className = 'feedback-box fb-ok';
+    fb.textContent = `✅ Bravo ! v = (Δf·c)/(2·f_E) = ${(d2.radarTrueKmh / 3.6).toFixed(1)} m/s = ${d2.radarTrueKmh} km/h. ${infraction}`;
+  } else {
+    fb.className = 'feedback-box fb-err';
+    fb.textContent = `❌ Pas tout à fait (réponse : ${d2.radarTrueKmh} km/h). Formule : v = (Δf · c) / (2 · f_E), puis × 3,6 pour convertir en km/h.`;
+  }
+});
+
+/* =========================================================================
+   6. ONGLET 3 : DOPPLER-FIZEAU (BALMER & EXOPLANÈTE)
+   ========================================================================= */
+const BALMER = [
+  { name: 'Hδ', l0: 410.2 }, { name: 'Hγ', l0: 434.0 },
+  { name: 'Hβ', l0: 486.1 }, { name: 'Hα', l0: 656.3 }
+];
+let d3HoverWl = null;
+const exo = { playing: true, ang: 0, hist: [] };
+
+function drawD3Spec() {
+  const vrKms = parseFloat(document.getElementById('d3-vr').value);
+  const z = vrKms / 300000;
+  document.getElementById('d3-lbl-vr').textContent = `${vrKms >= 0 ? '+' : ''}${vrKms} km/s (${z >= 0 ? '+' : ''}${z.toFixed(3)} c)`;
+  const haObs = 656.3 * (1 + z);
+  document.getElementById('d3-v-ha').textContent = `${haObs.toFixed(1)} nm`;
+  document.getElementById('d3-v-dl').textContent = `${haObs - 656.3 >= 0 ? '+' : ''}${(haObs - 656.3).toFixed(1)} nm`;
+  document.getElementById('d3-v-z').textContent = `${z >= 0 ? '+' : ''}${z.toFixed(4)}`;
+
+  const pill = document.getElementById('d3-shift-pill');
+  if (z > 0.0005) { pill.className = 'pill pill-err'; pill.textContent = '🔴 Redshift (Éloignement)'; }
+  else if (z < -0.0005) { pill.className = 'pill pill-info'; pill.textContent = '🔵 Blueshift (Approche)'; }
+  else { pill.className = 'pill pill-ok'; pill.textContent = '⚪ Repos (v_r = 0)'; }
+
+  const cv = document.getElementById('cv-d3-spec');
+  const { ctx, w, h } = setupCanvas(cv);
+  ctx.clearRect(0, 0, w, h);
+  const padL = 110, padR = 16, pw = w - padL - padR;
+  const minW = 380, maxW = 760;
+
+  const drawBand = (y, bh, shift, lbl) => {
+    for (let i = 0; i < pw; i += 2) {
+      ctx.fillStyle = wlToRGB(minW + (i / pw) * (maxW - minW));
+      ctx.fillRect(padL + i, y, 2, bh);
+    }
+    BALMER.forEach(l => {
+      const wl = l.l0 * (1 + shift);
+      if (wl >= minW && wl <= maxW) {
+        const x = padL + ((wl - minW) / (maxW - minW)) * pw;
+        ctx.fillStyle = '#040812'; ctx.fillRect(x - 1.5, y, 3, bh);
+        ctx.fillStyle = '#f8fafc'; ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(l.name, x, y - 4);
+      }
+    });
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(lbl, padL - 10, y + bh / 2 + 4);
+  };
+  drawBand(30, 56, 0, 'Labo (repos)');
+  drawBand(114, 56, z, 'Astre observé');
+
+  ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace'; ctx.textAlign = 'center';
+  [400, 450, 500, 550, 600, 650, 700, 750].forEach(wl => {
+    ctx.fillText(wl + 'nm', padL + ((wl - minW) / (maxW - minW)) * pw, h - 10);
+  });
+
+  if (d3HoverWl !== null) {
+    const hx = padL + ((d3HoverWl - minW) / (maxW - minW)) * pw;
+    ctx.strokeStyle = '#fff'; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(hx, 14); ctx.lineTo(hx, h - 22); ctx.stroke();
+    ctx.setLineDash([]);
+    const dl = d3HoverWl - 656.3;
+    document.getElementById('d3-hover-info').textContent =
+      `Réticule : λ = ${d3HoverWl.toFixed(1)} nm | Δλ(vs Hα) = ${dl >= 0 ? '+' : ''}${dl.toFixed(1)} nm | z = ${(dl / 656.3).toFixed(4)}`;
+  }
+}
+
+const cvD3Spec = document.getElementById('cv-d3-spec');
+cvD3Spec.addEventListener('pointermove', (e) => {
+  const rect = cvD3Spec.getBoundingClientRect();
+  const rel = (e.clientX - rect.left - 110) / (rect.width - 126);
+  d3HoverWl = (rel >= 0 && rel <= 1) ? (380 + rel * 380) : null;
+  drawD3Spec();
+});
+cvD3Spec.addEventListener('pointerleave', () => { d3HoverWl = null; drawD3Spec(); });
+document.getElementById('d3-vr').addEventListener('input', drawD3Spec);
+document.querySelectorAll('.d3-qvr').forEach(b => b.addEventListener('click', () => {
+  document.getElementById('d3-vr').value = b.dataset.vr; drawD3Spec();
+}));
+
+document.getElementById('exo-btn-play').addEventListener('click', (e) => {
+  exo.playing = !exo.playing;
+  e.target.textContent = exo.playing ? '⏸ Pause' : '▶ Reprendre';
+});
+
+function drawExo() {
+  const m = parseFloat(document.getElementById('exo-m').value);
+  const T = parseFloat(document.getElementById('exo-T').value);
+  document.getElementById('exo-lbl-m').textContent = `${m.toFixed(1)} M_Jup`;
+  document.getElementById('exo-lbl-T').textContent = `${T.toFixed(1)} jours`;
+
+  if (exo.playing) {
+    exo.ang += 0.04 * (4.2 / T);
+    const vr = m * 60 * Math.sin(exo.ang); // m/s
+    exo.hist.push(vr);
+    if (exo.hist.length > 180) exo.hist.shift();
+  }
+
+  // Orbite
+  const orb = setupCanvas(document.getElementById('cv-exo-orb'));
+  orb.ctx.clearRect(0, 0, orb.w, orb.h);
+  const cx = orb.w * 0.45, cy = orb.h * 0.5;
+  const rStar = 8 + m * 3.5, rPlan = 78;
+  orb.ctx.strokeStyle = 'rgba(148,163,184,0.3)'; orb.ctx.setLineDash([4, 4]);
+  orb.ctx.beginPath(); orb.ctx.arc(cx, cy, rPlan, 0, Math.PI * 2); orb.ctx.stroke();
+  orb.ctx.beginPath(); orb.ctx.arc(cx, cy, rStar, 0, Math.PI * 2); orb.ctx.stroke();
+  orb.ctx.setLineDash([]);
+  const sx = cx - rStar * Math.cos(exo.ang), sy = cy - rStar * Math.sin(exo.ang);
+  const px = cx + rPlan * Math.cos(exo.ang), py = cy + rPlan * Math.sin(exo.ang);
+  orb.ctx.beginPath(); orb.ctx.arc(sx, sy, 14, 0, Math.PI * 2); orb.ctx.fillStyle = '#facc15'; orb.ctx.fill();
+  orb.ctx.beginPath(); orb.ctx.arc(px, py, 6 + m * 0.7, 0, Math.PI * 2); orb.ctx.fillStyle = '#22d3ee'; orb.ctx.fill();
+  orb.ctx.fillStyle = '#e2e8f0'; orb.ctx.font = '700 11px sans-serif'; orb.ctx.textAlign = 'right';
+  orb.ctx.fillText('🔭 Vers la Terre →', orb.w - 10, cy + 4);
+
+  // Courbe v_r(t)
+  const vrC = setupCanvas(document.getElementById('cv-exo-vr'));
+  vrC.ctx.clearRect(0, 0, vrC.w, vrC.h);
+  vrC.ctx.strokeStyle = 'rgba(148,163,184,0.3)';
+  vrC.ctx.beginPath(); vrC.ctx.moveTo(0, vrC.h / 2); vrC.ctx.lineTo(vrC.w, vrC.h / 2); vrC.ctx.stroke();
+  if (exo.hist.length > 1) {
+    vrC.ctx.beginPath();
+    exo.hist.forEach((v, i) => {
+      const x = (i / 180) * vrC.w;
+      const y = vrC.h / 2 - (v / 320) * (vrC.h * 0.42);
+      if (i === 0) vrC.ctx.moveTo(x, y); else vrC.ctx.lineTo(x, y);
+    });
+    vrC.ctx.strokeStyle = '#22d3ee'; vrC.ctx.lineWidth = 2.2; vrC.ctx.stroke();
+  }
+
+  // Spectre oscillant (amplifié visuellement)
+  const sp = setupCanvas(document.getElementById('cv-exo-spec'));
+  sp.ctx.clearRect(0, 0, sp.w, sp.h);
+  for (let x = 0; x < sp.w; x += 2) {
+    sp.ctx.fillStyle = wlToRGB(400 + (x / sp.w) * 320);
+    sp.ctx.fillRect(x, 18, 2, sp.h - 32);
+  }
+  const shift = 0.015 * m * Math.sin(exo.ang);
+  BALMER.forEach(l => {
+    const x = ((l.l0 * (1 + shift) - 400) / 320) * sp.w;
+    sp.ctx.fillStyle = '#040812'; sp.ctx.fillRect(x - 1.5, 18, 3, sp.h - 32);
+  });
+}
+
+/* =========================================================================
+   7. ONGLET 4 : 5 CALCULATEURS DE PRÉCISION
+   ========================================================================= */
+document.getElementById('c1-mode').addEventListener('change', (e) => {
+  const m = e.target.value;
+  document.getElementById('c1-l1').textContent = m === 'ItoL' ? 'Intensité I (W·m⁻²)' : (m === 'LtoI' ? 'Niveau L (dB)' : 'Puissance P (W)');
+  document.getElementById('c1-v1').value = m === 'ItoL' ? '1e-5' : (m === 'LtoI' ? '75' : '0.01');
+  document.getElementById('c1-g2').style.display = m === 'Pr' ? 'block' : 'none';
+});
+document.getElementById('btn-c1').addEventListener('click', () => {
+  const m = document.getElementById('c1-mode').value, v1 = parseFloat(document.getElementById('c1-v1').value), v2 = parseFloat(document.getElementById('c1-v2').value), I0 = 1e-12;
+  let o = '';
+  if (m === 'ItoL') o = `L = 10·log(I/I₀)\n=> L = ${(10 * Math.log10(v1 / I0)).toFixed(2)} dB`;
+  else if (m === 'LtoI') o = `I = I₀·10^(L/10)\n=> I = ${fmtSci(I0 * Math.pow(10, v1 / 10), 3)} W·m⁻²`;
+  else { const I = v1 / (4 * Math.PI * v2 * v2); o = `I = P/(4πr²) = ${fmtSci(I, 3)} W·m⁻²\n=> L = ${(10 * Math.log10(I / I0)).toFixed(2)} dB`; }
+  document.getElementById('out-c1').textContent = o;
+});
+
+document.getElementById('c2-mode').addEventListener('change', (e) => {
+  const m = e.target.value;
+  document.getElementById('c2-l2').textContent = m === 'att' ? 'r₁ (m)' : (m === 'sum2' ? 'L₂ (dB)' : 'Nombre de sources N');
+  document.getElementById('c2-v2').value = m === 'att' ? '2' : (m === 'sum2' ? '80' : '2');
+  document.getElementById('c2-g3').style.display = m === 'att' ? 'block' : 'none';
+});
+document.getElementById('btn-c2').addEventListener('click', () => {
+  const m = document.getElementById('c2-mode').value, v1 = parseFloat(document.getElementById('c2-v1').value), v2 = parseFloat(document.getElementById('c2-v2').value), v3 = parseFloat(document.getElementById('c2-v3').value);
+  let o = '';
+  if (m === 'att') { const A = 20 * Math.log10(v3 / v2); o = `A = 20·log(r₂/r₁) = ${A.toFixed(2)} dB\n=> L(r₂) = ${(v1 - A).toFixed(2)} dB`; }
+  else if (m === 'sum2') { const L = 10 * Math.log10(Math.pow(10, v1 / 10) + Math.pow(10, v2 / 10)); o = `L_tot = 10·log(10^(L₁/10)+10^(L₂/10))\n=> L_tot = ${L.toFixed(2)} dB`; }
+  else { o = `L_tot = L₁ + 10·log(N)\n=> L_tot = ${(v1 + 10 * Math.log10(v2)).toFixed(2)} dB`; }
+  document.getElementById('out-c2').textContent = o;
+});
+
+document.getElementById('c3-mode').addEventListener('change', (e) => {
+  document.getElementById('c3-l2').textContent = e.target.value === 'fr' ? 'Vitesse v_s (m/s)' : 'Fréquence reçue f_R (Hz)';
+  document.getElementById('c3-v2').value = e.target.value === 'fr' ? '30' : '548';
+});
+document.getElementById('btn-c3').addEventListener('click', () => {
+  const m = document.getElementById('c3-mode').value, fe = parseFloat(document.getElementById('c3-fe').value), v2 = parseFloat(document.getElementById('c3-v2').value), c = parseFloat(document.getElementById('c3-c').value);
+  let o = '';
+  if (m === 'fr') o = `Approche : f_R = ${(fe * c / (c - v2)).toFixed(2)} Hz\nÉloignement : f_R = ${(fe * c / (c + v2)).toFixed(2)} Hz`;
+  else {
+    const v = v2 > fe ? c * (1 - fe / v2) : c * (fe / v2 - 1);
+    o = `${v2 > fe ? 'Approche' : 'Éloignement'}\nv_s = ${v.toFixed(2)} m/s = ${(v * 3.6).toFixed(1)} km/h`;
+  }
+  document.getElementById('out-c3').textContent = o;
+});
+
+document.getElementById('c4-mode').addEventListener('change', (e) => {
+  document.getElementById('c4-l2').textContent = e.target.value === 'v' ? 'Décalage Δf (Hz)' : 'Vitesse v (km/h)';
+  document.getElementById('c4-v2').value = e.target.value === 'v' ? '5812' : '130';
+});
+document.getElementById('btn-c4').addEventListener('click', () => {
+  const m = document.getElementById('c4-mode').value, fe = parseFloat(document.getElementById('c4-fe').value), v2 = parseFloat(document.getElementById('c4-v2').value), c = parseFloat(document.getElementById('c4-c').value);
+  if (m === 'v') {
+    const v = (v2 * c) / (2 * fe);
+    document.getElementById('out-c4').textContent = `v = (Δf·c)/(2·f_E)\n=> v = ${v.toFixed(2)} m/s = ${(v * 3.6).toFixed(1)} km/h`;
+  } else {
+    const df = (2 * fe * (v2 / 3.6)) / c;
+    document.getElementById('out-c4').textContent = `Δf = 2·f_E·v / c\n=> Δf = ${df.toFixed(1)} Hz`;
+  }
+});
+
+document.getElementById('btn-c5').addEventListener('click', () => {
+  const l0 = parseFloat(document.getElementById('c5-l0').value), lobs = parseFloat(document.getElementById('c5-lobs').value);
+  const dl = lobs - l0, z = dl / l0, vr = z * 3e8;
+  document.getElementById('out-c5').textContent =
+    `Δλ = ${dl >= 0 ? '+' : ''}${dl.toFixed(3)} nm | z = ${z.toExponential(3)}\nv_r = ${fmtSci(vr, 3)} m/s = ${(vr / 1000).toFixed(1)} km/s (${dl > 0 ? 'Redshift' : 'Blueshift'})`;
+});
+
+/* =========================================================================
+   8. BOUCLE D'ANIMATION 60 FPS & INITIALISATION
+   ========================================================================= */
+function mainLoop() {
+  if (activeTab === 'sound') {
+    if (p1.propPlaying) p1.tProp += 0.08;
+    if (p1.oscRun) p1.tOsc += 0.14;
+    drawP1Prop();
+    drawP1Osc();
+  } else if (activeTab === 'doppler-son') {
+    if (d2.oscRun) d2.tOsc += 0.14;
+    drawD2();
+  } else if (activeTab === 'doppler-lum' && activeLMode === 'exo') {
+    drawExo();
+  }
+  requestAnimationFrame(mainLoop);
+}
+
+window.addEventListener('load', () => {
+  updateP1UI();
+  newRadarChallenge();
+  drawD3Spec();
+  ['btn-c1', 'btn-c2', 'btn-c3', 'btn-c4', 'btn-c5'].forEach(id => document.getElementById(id).click());
+  mainLoop();
+});
+</script>
+</body>
+</html>

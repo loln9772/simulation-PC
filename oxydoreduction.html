@@ -1,0 +1,162 @@
+<!-- Fichier : simulation_oxydoreduction.html -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Oxydoréduction - Simulation Interactive</title>
+    <!-- Chargement des CDN nécessaires -->
+    <script src="https://unpkg.com/react@17/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState } = React;
+
+        const App = () => {
+            const [activeTab, setActiveTab] = useState(0);
+
+            // État de la Simulation
+            const [nCu2, setNCu2] = useState(2.5);
+            const [nZn, setNZn] = useState(4.0);
+            const xmax = Math.min(nCu2, nZn);
+            const nCu_final = xmax;
+            const nZn2_final = xmax;
+            const nCu2_final = nCu2 - xmax;
+            const nZn_final = nZn - xmax;
+
+            // État du Jeu (Titrage)
+            const [vMno4, setVmno4] = useState(0);
+            const vEq = 12.5; 
+            const color = vMno4 < vEq ? '#e2e8f0' : (vMno4 === vEq ? '#d8b4e2' : '#9f7aea'); 
+
+            // État du Quiz
+            const [score, setScore] = useState(null);
+
+            const renderSimulation = () => (
+                <div className="p-6 bg-white rounded-lg shadow-md">
+                    <h2 className="text-2xl font-bold mb-4 text-blue-700">Simulation : Réaction Cu²⁺ / Zn</h2>
+                    <p className="mb-4 text-lg">Demi-équations : <br/>
+                       Cu²⁺(aq) + 2e⁻ ⇌ Cu(s) <br/>
+                       Zn(s) ⇌ Zn²⁺(aq) + 2e⁻ <br/>
+                       <b>Équation bilan : Cu²⁺(aq) + Zn(s) → Cu(s) + Zn²⁺(aq)</b>
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-6">
+                        <div>
+                            <label className="block mb-2 font-semibold">Quantité initiale Cu²⁺ (mol) : {nCu2.toFixed(1)}</label>
+                            <input type="range" min="0" max="5" step="0.5" value={nCu2} onChange={(e) => setNCu2(parseFloat(e.target.value))} className="w-full mb-6 cursor-pointer" />
+                            
+                            <label className="block mb-2 font-semibold">Quantité initiale Zn (mol) : {nZn.toFixed(1)}</label>
+                            <input type="range" min="0" max="5" step="0.5" value={nZn} onChange={(e) => setNZn(parseFloat(e.target.value))} className="w-full mb-6 cursor-pointer" />
+                            
+                            <div className="mt-6 p-4 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 rounded">
+                                <strong className="text-lg">📝 À NOTER SUR TON BROUILLON :</strong><br/>
+                                Règle Cu²⁺ sur 2.5 mol et Zn sur 4.0 mol.<br/> 
+                                1. Quel est le <b>réactif limitant</b> ?<br/> 
+                                2. Quelle est la <b>quantité finale de Cu</b> formé ?
+                            </div>
+                        </div>
+                        <div className="flex justify-around items-end h-64 bg-gray-50 p-4 border rounded">
+                            <div className="flex flex-col items-center w-1/5">
+                                <div className="w-full bg-blue-500 transition-all duration-300" style={{height: `${(nCu2_final / 5) * 100}%`}}></div>
+                                <span className="mt-2 font-bold text-sm">Cu²⁺</span>
+                                <span className="text-xs">{nCu2_final.toFixed(1)} mol</span>
+                            </div>
+                            <div className="flex flex-col items-center w-1/5">
+                                <div className="w-full bg-gray-500 transition-all duration-300" style={{height: `${(nZn_final / 5) * 100}%`}}></div>
+                                <span className="mt-2 font-bold text-sm">Zn</span>
+                                <span className="text-xs">{nZn_final.toFixed(1)} mol</span>
+                            </div>
+                            <div className="flex flex-col items-center w-1/5">
+                                <div className="w-full bg-yellow-600 transition-all duration-300" style={{height: `${(nCu_final / 5) * 100}%`}}></div>
+                                <span className="mt-2 font-bold text-sm">Cu</span>
+                                <span className="text-xs">{nCu_final.toFixed(1)} mol</span>
+                            </div>
+                            <div className="flex flex-col items-center w-1/5">
+                                <div className="w-full bg-gray-300 transition-all duration-300" style={{height: `${(nZn2_final / 5) * 100}%`}}></div>
+                                <span className="mt-2 font-bold text-sm">Zn²⁺</span>
+                                <span className="text-xs">{nZn2_final.toFixed(1)} mol</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+
+            const renderGame = () => (
+                <div className="p-6 bg-white rounded-lg shadow-md">
+                    <h2 className="text-2xl font-bold mb-4 text-green-700">Jeu / Application : Titrage des ions Fer II</h2>
+                    <p className="mb-4">Tu dois déterminer le volume équivalent lors du titrage des ions Fe²⁺ par les ions permanganate (MnO₄⁻, violets).</p>
+                    <div className="flex flex-col items-center">
+                        <div className="w-40 h-56 border-4 border-b-8 border-gray-400 rounded-b-3xl relative mb-4 overflow-hidden shadow-inner flex items-end justify-center" style={{backgroundColor: color}}>
+                            <div className="absolute bottom-0 w-full bg-white opacity-20" style={{height: `${Math.min(100, (vMno4 / 20) * 100)}%`}}></div>
+                            {vMno4 >= vEq && <span className="absolute top-1/2 text-white font-bold drop-shadow-md">Équivalence !</span>}
+                        </div>
+                        <p className="text-2xl font-bold mb-4">Volume versé : <span className="text-purple-700">{vMno4.toFixed(1)} mL</span></p>
+                        <div className="flex space-x-4 mb-6">
+                            <button className="px-6 py-3 bg-purple-600 text-white font-bold rounded-lg shadow hover:bg-purple-700 transition" onClick={() => setVmno4(v => parseFloat((v + 0.5).toFixed(1)))}>+ 0.5 mL 💧</button>
+                            <button className="px-6 py-3 bg-red-500 text-white font-bold rounded-lg shadow hover:bg-red-600 transition" onClick={() => setVmno4(0)}>Vider 🔄</button>
+                        </div>
+                    </div>
+                    <div className="p-4 bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 rounded">
+                        <strong className="text-lg">📝 À NOTER SUR TON BROUILLON :</strong><br/>
+                        Ajoute la solution goutte à goutte. Quel est le volume exact où la solution change de couleur et reste violette ?
+                    </div>
+                </div>
+            );
+
+            const renderChallenge = () => {
+                return (
+                    <div className="p-6 bg-white rounded-lg shadow-md">
+                        <h2 className="text-2xl font-bold mb-4 text-red-700">Mode Défi : Test express</h2>
+                        <p className="mb-6">Vérifie tes connaissances sur le vocabulaire avant le QCM final.</p>
+                        <form onSubmit={(e) => { e.preventDefault(); setScore("100%"); }}>
+                            <div className="mb-6 p-4 bg-gray-50 rounded">
+                                <p className="font-bold text-lg mb-3">1. Un oxydant est une espèce chimique capable de :</p>
+                                <label className="block mb-2 cursor-pointer"><input type="radio" name="q1" value="gagner" required className="mr-2" /> Gagner un ou plusieurs électrons</label>
+                                <label className="block cursor-pointer"><input type="radio" name="q1" value="perdre" className="mr-2" /> Perdre un ou plusieurs électrons</label>
+                            </div>
+                            <div className="mb-6 p-4 bg-gray-50 rounded">
+                                <p className="font-bold text-lg mb-3">2. Dans la demi-équation Cu²⁺ + 2e⁻ ⇌ Cu, l'espèce Cu est :</p>
+                                <label className="block mb-2 cursor-pointer"><input type="radio" name="q2" value="ox" required className="mr-2" /> L'oxydant</label>
+                                <label className="block cursor-pointer"><input type="radio" name="q2" value="red" className="mr-2" /> Le réducteur</label>
+                            </div>
+                            <button type="submit" className="px-6 py-2 bg-blue-600 text-white font-bold rounded hover:bg-blue-700 shadow">Vérifier mes réponses</button>
+                        </form>
+                        {score && (
+                            <div className="mt-6 p-4 bg-green-100 border-l-4 border-green-500 text-green-800 font-bold rounded">
+                                ✅ Bravo, vous avez révisé les bases ! N'oubliez pas de répondre au QCM Pronote avec vos notes de brouillon.
+                            </div>
+                        )}
+                    </div>
+                );
+            };
+
+            return (
+                <div className="max-w-4xl mx-auto my-8 font-sans">
+                    <header className="mb-8 text-center bg-gradient-to-r from-blue-800 to-indigo-900 text-white p-6 rounded-lg shadow-lg">
+                        <h1 className="text-4xl font-extrabold mb-2">Oxydoréduction : La Grande Enquête</h1>
+                        <p className="text-xl opacity-90">Simule, Joue et Relève le défi !</p>
+                    </header>
+                    <div className="flex mb-6 bg-white rounded-lg shadow overflow-hidden">
+                        <button className={`flex-1 py-4 font-bold text-lg transition-colors ${activeTab === 0 ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-100'}`} onClick={() => setActiveTab(0)}>1. 📊 Simulation</button>
+                        <button className={`flex-1 py-4 font-bold text-lg transition-colors ${activeTab === 1 ? 'bg-green-600 text-white' : 'text-gray-600 hover:bg-gray-100'}`} onClick={() => setActiveTab(1)}>2. 🧪 Mission</button>
+                        <button className={`flex-1 py-4 font-bold text-lg transition-colors ${activeTab === 2 ? 'bg-red-600 text-white' : 'text-gray-600 hover:bg-gray-100'}`} onClick={() => setActiveTab(2)}>3. 🏆 Défi</button>
+                    </div>
+                    <main>
+                        {activeTab === 0 && renderSimulation()}
+                        {activeTab === 1 && renderGame()}
+                        {activeTab === 2 && renderChallenge()}
+                    </main>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
